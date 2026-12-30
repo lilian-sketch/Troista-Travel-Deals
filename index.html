@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StayAndDrive</title>
+  <title>troisttraveldeals</title>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
 </head>
@@ -131,3 +131,242 @@
       <a id="cac-link" href="#" target="_blank" class="text-blue-600 underline hidden">View CAC Certificate</a>
     </div>
   </footer>
+  <script>
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let activeFlight = null;
+
+    function tab(name) {
+      ['rentals', 'flights', 'account', 'support', 'admin'].forEach(s =>
+        document.getElementById('sec-' + s).classList.add('hidden')
+      );
+      document.getElementById('sec-' + name).classList.remove('hidden');
+      if (name === 'flights') loadFlights();
+      if (name === 'account') loadAccount();
+      if (name === 'support') loadTickets();
+      if (name === 'admin') loadAdmin();
+    }
+
+    async function loadBrand() {
+      const { data } = await sb.from('company_settings').select('*').eq('id', 1).single();
+      if (!data) return;
+      document.getElementById('brand-title').innerText = data.brand_name;
+      document.getElementById('cac-badge').innerText = 'CAC: ' + data.cac_registration_number;
+      document.getElementById('footer-copy').innerText = data.copyright_notice;
+      if (data.cac_certificate_url) {
+        const link = document.getElementById('cac-link');
+        link.href = data.cac_certificate_url;
+        link.classList.remove('hidden');
+      }
+    }
+
+    function ytEmbed(url) {
+      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      return m ? `https://youtube.com{m[1]}` : null;
+    }
+
+    async function loadRentals() {
+      const { data } = await sb.from('listings').select('*').eq('is_available', true).order('created_at', { ascending: false });
+      document.getElementById('rentals-box').innerHTML = (data || []).map(item => {
+        const vid = ytEmbed(item.youtube_url);
+        return `
+          <div class="bg-white rounded border overflow-hidden">
+            ${vid ? `<iframe src="${vid}" class="w-full h-40" allowfullscreen></iframe>` : `<img src="${item.image_url || 'https://placehold.co'}" class="w-full h-40 object-cover" />`}
+            <div class="p-3">
+              <span class="text-xs font-bold uppercase text-blue-600">${item.category}</span>
+              <h3 class="font-bold">${item.title}</h3>
+              <p class="text-xs text-gray-500">${item.location} • ₦${Number(item.price_per_day).toLocaleString()}/day</p>
+              <button onclick="bookRental('${item.id}', ${item.price_per_day})" class="mt-2 w-full bg-blue-600 text-white py-1.5 rounded text-xs">Book Now</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function bookRental(listingId, price) {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return tab('account');
+      const code = 'TKT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const today = new Date().toISOString().split('T')[0];
+      const { error } = await sb.from('bookings').insert([{
+        ticket_code: code,
+        customer_id: user.id,
+        listing_id: listingId,
+        start_date: today,
+        end_date: today,
+        total_amount: price,
+        payment_method: 'Paystack'
+      }]);
+      alert(error ? error.message : 'Rental Booked! Ticket: ' + code);
+    }
+
+    async function loadFlights() {
+      const { data } = await sb.from('flight_routes').select('*').order('departure_time', { ascending: true });
+      document.getElementById('flights-box').innerHTML = (data || []).map(f => `
+        <div class="bg-white p-4 rounded border flex justify-between items-center">
+          <div>
+            <span class="text-xs font-bold uppercase text-blue-600">${f.flight_type} ${f.is_cheap_deal ? '• CHEAP DEAL' : ''}</span>
+            <h3 class="font-bold">${f.origin} → ${f.destination} (${f.airline})</h3>
+            <p class="text-xs text-gray-500">₦${Number(f.base_price_ngn).toLocaleString()}</p>
+          </div>
+          <button onclick='openFlight(${JSON.stringify(f).replace(/'/g, "&#39;")})' class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs">Select</button>
+        </div>`).join('');
+    }
+
+    function openFlight(f) {
+      activeFlight = f;
+      document.getElementById('sel-flight').innerText = `${f.origin} → ${f.destination} (₦${Number(f.base_price_ngn).toLocaleString()})`;
+      document.getElementById('flight-form').classList.remove('hidden');
+    }
+
+    async function bookFlight(e) {
+      e.preventDefault();
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return tab('account');
+      const ref = 'FLT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const { error } = await sb.from('flight_orders').insert([{
+        booking_ref: ref,
+        customer_id: user.id,
+        route_id: activeFlight.id,
+        passenger_name: document.getElementById('f-pass').value,
+        passport_number: document.getElementById('f-ppt').value,
+        amount_ngn: activeFlight.base_price_ngn,
+        currency: document.getElementById('f-curr').value,
+        foreign_amount: Number(document.getElementById('f-famt').value) || null,
+        payment_method: document.getElementById('f-pay').value,
+        payment_proof_note: document.getElementById('f-note').value
+      }]);
+      alert(error ? error.message : 'Flight Order Created! Ref: ' + ref);
+      tab('account');
+    }
+
+    async function signup() {
+      const { error } = await sb.auth.signUp({
+        email: document.getElementById('u-email').value,
+        password: document.getElementById('u-pass').value
+      });
+      alert(error ? error.message : 'Signed up! Now click Log In.');
+    }
+
+    async function login() {
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('u-email').value,
+        password: document.getElementById('u-pass').value
+      });
+      if (error) return alert(error.message);
+      loadAccount();
+    }
+
+    async function saveKyc() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return alert('Log in first');
+      await sb.from('profiles').update({
+        full_name: document.getElementById('p-name').value,
+        nationality: document.getElementById('p-nat').value,
+        residential_address: document.getElementById('p-addr').value,
+        passport_or_nin_number: document.getElementById('p-idnum').value
+      }).eq('id', user.id);
+
+      const doc = document.getElementById('k-doc').files[0];
+      const selfie = document.getElementById('k-selfie').files[0];
+      if (doc && selfie) {
+        const dp = `${user.id}/id-${Date.now()}-${doc.name}`;
+        const sp = `${user.id}/selfie-${Date.now()}-${selfie.name}`;
+        await sb.storage.from('kyc-docs').upload(dp, doc);
+        await sb.storage.from('kyc-docs').upload(sp, selfie);
+        await sb.from('kyc_verifications').insert([{
+          user_id: user.id,
+          id_type: 'NIN',
+          id_number: document.getElementById('p-idnum').value,
+          document_path: dp,
+          selfie_path: sp
+        }]);
+      }
+      alert('Legal profile & KYC saved!');
+    }
+
+    async function loadAccount() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      const [{ data: bks }, { data: flts }] = await Promise.all([
+        sb.from('bookings').select('*').eq('customer_id', user.id),
+        sb.from('flight_orders').select('*').eq('customer_id', user.id)
+      ]);
+      document.getElementById('my-orders').innerHTML =
+        (bks || []).map(b => `<div class="p-2 border rounded">Rental Ticket: <b>${b.ticket_code}</b> (${b.status})</div>`).join('') +
+        (flts || []).map(f => `<div class="p-2 border rounded">Flight Ref: <b>${f.booking_ref}</b> • ${f.currency} • ${f.payment_method} (${f.payment_status})</div>`).join('');
+    }
+
+    async function sendTicket(e) {
+      e.preventDefault();
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return tab('account');
+      const { error } = await sb.from('support_tickets').insert([{
+        user_id: user.id,
+        category: document.getElementById('t-cat').value,
+        reference_code: document.getElementById('t-ref').value,
+        subject: document.getElementById('t-sub').value,
+        message: document.getElementById('t-msg').value
+      }]);
+      alert(error ? error.message : 'Support ticket submitted!');
+      loadTickets();
+    }
+
+    async function loadTickets() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      const { data } = await sb.from('support_tickets').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+      document.getElementById('tickets-box').innerHTML = (data || []).map(t => `
+        <div class="p-2 border rounded">
+          <b>[${t.status.toUpperCase()}] ${t.subject}</b> (${t.category})
+          <p>${t.message}</p>
+          ${t.admin_reply ? `<p class="text-blue-600 mt-1">Admin: ${t.admin_reply}</p>` : ''}
+        </div>`).join('');
+    }
+
+    async function saveBrand(e) {
+      e.preventDefault();
+      let certUrl = null;
+      const file = document.getElementById('c-cert').files[0];
+      if (file) {
+        const path = `cac-${Date.now()}-${file.name}`;
+        await sb.storage.from('company-docs').upload(path, file);
+        certUrl = sb.storage.from('company-docs').getPublicUrl(path).data.publicUrl;
+      }
+      const updates = {
+        brand_name: document.getElementById('c-name').value,
+        copyright_notice: document.getElementById('c-copy').value,
+        cac_registration_number: document.getElementById('c-cac').value
+      };
+      if (certUrl) updates.cac_certificate_url = certUrl;
+      const { error } = await sb.from('company_settings').update(updates).eq('id', 1);
+      alert(error ? error.message : 'Company settings updated!');
+      loadBrand();
+    }
+
+    async function saveListing(e) {
+      e.preventDefault();
+      const { error } = await sb.from('listings').insert([{
+        category: document.getElementById('l-cat').value,
+        title: document.getElementById('l-title').value,
+        location: document.getElementById('l-loc').value,
+        price_per_day: Number(document.getElementById('l-price').value),
+        youtube_url: document.getElementById('l-yt').value,
+        is_verified: true
+      }]);
+      alert(error ? error.message : 'Listing published!');
+      loadRentals();
+    }
+
+    async function loadAdmin() {
+      const { data: logs } = await sb.from('security_compliance_logs').select('*').order('created_at', { ascending: false }).limit(15);
+      document.getElementById('logs-box').innerHTML = (logs || []).map(l =>
+        `<div class="p-1.5 bg-gray-100 rounded">[${l.severity.toUpperCase()} • ${l.event_type}] ${l.description}</div>`
+      ).join('');
+    }
+
+    loadBrand();
+    loadRentals();
+  </script>
+</body>
+</html>
