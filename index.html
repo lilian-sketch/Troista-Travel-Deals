@@ -1,398 +1,133 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>troistatraveldeals | Verified House & Car Rentals</title>
+  <title>StayAndDrive</title>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
 </head>
-<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen">
-
-  <header class="bg-white border-b px-6 py-4 sticky top-0 z-10">
-    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
-      <h1 class="text-xl font-bold text-blue-600">StayAndDrive</h1>
-      <nav class="flex flex-wrap gap-4 text-sm font-medium">
-        <button onclick="showTab('explore')" class="hover:text-blue-600">Explore</button>
-        <button onclick="showTab('blog')" class="hover:text-blue-600">Blog</button>
-        <button onclick="showTab('login')" class="hover:text-blue-600">Login / Sign Up</button>
-        <button onclick="showTab('dashboard')" class="hover:text-blue-600">Customer &amp; KYC</button>
-        <button onclick="showTab('admin')" class="hover:text-blue-600">Admin</button>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+  <header class="bg-white border-b p-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h1 id="brand-title" class="text-xl font-bold text-blue-600">StayAndDrive</h1>
+        <p id="cac-badge" class="text-xs text-gray-500">CAC: RC-000000</p>
+      </div>
+      <nav class="flex flex-wrap gap-3 text-sm font-medium">
+        <button onclick="tab('rentals')">Houses &amp; Cars</button>
+        <button onclick="tab('flights')">Flights</button>
+        <button onclick="tab('account')">Profile &amp; KYC</button>
+        <button onclick="tab('support')">Support</button>
+        <button onclick="tab('admin')">Admin</button>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto w-full flex-1 p-6">
-    <!-- EXPLORE HOUSES & CARS -->
-    <section id="tab-explore">
-      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <h2 class="text-2xl font-bold">Verified Houses &amp; Cars</h2>
-        <div class="flex gap-2">
-          <button onclick="loadListings('all')" class="px-3 py-1.5 rounded bg-blue-600 text-white text-sm">All</button>
-          <button onclick="loadListings('house')" class="px-3 py-1.5 rounded bg-white border text-sm">Houses</button>
-          <button onclick="loadListings('car')" class="px-3 py-1.5 rounded bg-white border text-sm">Cars</button>
-        </div>
-      </div>
-      <div id="listings-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+  <main class="max-w-6xl mx-auto w-full flex-1 p-5 space-y-6">
+    <!-- HOUSES & CARS -->
+    <section id="sec-rentals">
+      <h2 class="text-xl font-bold mb-3">Verified Houses &amp; Cars</h2>
+      <div id="rentals-box" class="grid gap-4 md:grid-cols-3"></div>
     </section>
 
-    <!-- LOGIN / SIGN UP -->
-    <section id="tab-login" class="hidden max-w-md mx-auto bg-white p-6 rounded-xl border space-y-3">
-      <h2 class="text-xl font-bold">Account Login / Sign Up</h2>
-      <input id="auth-name" placeholder="Full Name (for Sign Up)" class="w-full border rounded p-2" />
-      <input id="auth-email" type="email" placeholder="Email Address" class="w-full border rounded p-2" />
-      <input id="auth-pass" type="password" placeholder="Password" class="w-full border rounded p-2" />
-      <div class="flex gap-2">
-        <button onclick="signIn()" class="flex-1 bg-blue-600 text-white py-2 rounded font-semibold">Log In</button>
-        <button onclick="signUp()" class="flex-1 bg-gray-800 text-white py-2 rounded font-semibold">Sign Up</button>
-      </div>
-    </section>
-
-    <!-- BOOKING & PAYMENT OPTIONS -->
-    <section id="tab-book" class="hidden max-w-lg mx-auto bg-white p-6 rounded-xl border">
-      <h2 id="book-title" class="text-xl font-bold mb-1">Book</h2>
-      <p id="book-price" class="text-sm text-gray-600 mb-4"></p>
-      <form onsubmit="confirmBooking(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold">Start Date</label>
-            <input id="start-date" required type="date" class="w-full border rounded p-2" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold">End Date</label>
-            <input id="end-date" required type="date" class="w-full border rounded p-2" />
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-semibold">Payment Option</label>
-          <select id="pay-method" class="w-full border rounded p-2 mt-1">
-            <option>Flutterwave (Card / Transfer / USSD)</option>
-            <option>Paystack</option>
-            <option>Direct Bank Transfer</option>
-            <option>Pay at Check-in / Pickup</option>
-          </select>
-        </div>
-        <button type="submit" class="w-full bg-green-600 text-white py-2.5 rounded-lg font-bold">Confirm &amp; Get Ticket</button>
-      </form>
-    </section>
-
-    <!-- CUSTOMER DASHBOARD & KYC -->
-    <section id="tab-dashboard" class="hidden grid gap-6 md:grid-cols-2">
-      <div class="bg-white p-5 rounded-xl border space-y-3">
-        <h3 class="text-lg font-bold">KYC Anti-Scam Verification</h3>
-        <p id="kyc-status" class="text-xs font-bold text-blue-600 uppercase">Status: Loading...</p>
-        <form onsubmit="submitKyc(event)" class="space-y-3">
-          <select id="kyc-type" class="w-full border rounded p-2">
-            <option value="NIN">NIN</option>
-            <option value="Drivers License">Driver's License</option>
-            <option value="International Passport">International Passport</option>
-            <option value="Voters Card">Voter's Card</option>
-          </select>
-          <input id="kyc-num" required placeholder="ID Number" class="w-full border rounded p-2" />
-          <label class="block text-xs font-semibold">Government ID Photo <input id="kyc-doc" type="file" accept="image/*" required class="mt-1 block w-full" /></label>
-          <label class="block text-xs font-semibold">Selfie Holding ID <input id="kyc-selfie" type="file" accept="image/*" required class="mt-1 block w-full" /></label>
-          <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-semibold">Submit KYC</button>
-        </form>
-      </div>
-      <div class="bg-white p-5 rounded-xl border">
-        <h3 class="text-lg font-bold mb-3">My Booking Tickets</h3>
-        <div id="tickets-list" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- BLOG POSTS -->
-    <section id="tab-blog" class="hidden max-w-3xl mx-auto space-y-4">
-      <h2 class="text-2xl font-bold">Travel Guides &amp; Blog</h2>
-      <div id="blog-list" class="space-y-4"></div>
-    </section>
-
-    <!-- ADMIN DASHBOARD -->
-    <section id="tab-admin" class="hidden grid gap-6 md:grid-cols-2">
-      <form onsubmit="addListing(event)" class="bg-white p-5 rounded-xl border space-y-3">
-        <h3 class="text-lg font-bold">Admin: Add House or Car</h3>
-        <select id="new-cat" class="w-full border rounded p-2">
-          <option value="house">House / Apartment</option>
-          <option value="car">Car Rental</option>
+    <!-- FLIGHTS & MULTI-CURRENCY ORDERS -->
+    <section id="sec-flights" class="hidden space-y-4">
+      <h2 class="text-xl font-bold">Local &amp; International Flights</h2>
+      <div id="flights-box" class="grid gap-4 md:grid-cols-2"></div>
+      <form onsubmit="bookFlight(event)" id="flight-form" class="hidden bg-white p-4 rounded border space-y-2 max-w-md">
+        <h3 id="sel-flight" class="font-bold"></h3>
+        <input id="f-pass" required placeholder="Passenger Full Name" class="w-full border p-2 rounded" />
+        <input id="f-ppt" placeholder="Passport Number (International)" class="w-full border p-2 rounded" />
+        <select id="f-curr" class="w-full border p-2 rounded">
+          <option value="NGN">NGN</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option>
         </select>
-        <input id="new-title" required placeholder="Title" class="w-full border rounded p-2" />
-        <input id="new-loc" required placeholder="Location (e.g. Maitama, Abuja)" class="w-full border rounded p-2" />
-        <input id="new-price" required type="number" placeholder="Price per day (₦)" class="w-full border rounded p-2" />
-        <label class="block text-xs font-semibold">Cover Photo <input id="new-photo" type="file" accept="image/*" class="mt-1 block w-full" /></label>
-        <input id="new-yt" placeholder="YouTube Tour URL" class="w-full border rounded p-2" />
-        <textarea id="new-desc" placeholder="Description" class="w-full border rounded p-2"></textarea>
-        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-semibold">Publish Listing</button>
+        <input id="f-famt" type="number" step="0.01" placeholder="Foreign Amount (if non-NGN)" class="w-full border p-2 rounded" />
+        <select id="f-pay" class="w-full border p-2 rounded">
+          <option value="Paystack">Paystack</option><option value="Stripe">Stripe</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option>
+        </select>
+        <input id="f-note" placeholder="Payment Proof / Reference Note" class="w-full border p-2 rounded" />
+        <button class="w-full bg-green-600 text-white py-2 rounded font-bold">Order Flight</button>
       </form>
+    </section>
 
-      <div class="space-y-4">
-        <form onsubmit="addPost(event)" class="bg-white p-5 rounded-xl border space-y-3">
-          <h3 class="text-lg font-bold">Admin: Publish Blog Post</h3>
-          <input id="post-title" required placeholder="Post Title" class="w-full border rounded p-2" />
-          <textarea id="post-body" required rows="3" placeholder="Write your guide or update..." class="w-full border rounded p-2"></textarea>
-          <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-semibold">Publish Blog</button>
-        </form>
-        <div class="bg-white p-5 rounded-xl border">
-          <h3 class="text-lg font-bold mb-2">Pending KYC Verifications</h3>
-          <div id="admin-kyc" class="space-y-2 text-xs"></div>
+    <!-- PROFILE, LEGAL IDENTITY & KYC -->
+    <section id="sec-account" class="hidden grid gap-6 md:grid-cols-2">
+      <div class="bg-white p-4 rounded border space-y-2">
+        <h3 class="font-bold">Login / Sign Up</h3>
+        <input id="u-email" type="email" placeholder="Email" class="w-full border p-2 rounded" />
+        <input id="u-pass" type="password" placeholder="Password" class="w-full border p-2 rounded" />
+        <div class="flex gap-2">
+          <button onclick="login()" class="flex-1 bg-blue-600 text-white py-2 rounded">Log In</button>
+          <button onclick="signup()" class="flex-1 bg-gray-800 text-white py-2 rounded">Sign Up</button>
         </div>
-        <div class="bg-white p-5 rounded-xl border">
-          <h3 class="text-lg font-bold mb-2">Admin Audit Logs</h3>
-          <div id="admin-logs" class="space-y-1 text-xs"></div>
-        </div>
+        <hr class="my-2" />
+        <h3 class="font-bold">Legal Identity &amp; KYC</h3>
+        <input id="p-name" placeholder="Legal Full Name" class="w-full border p-2 rounded" />
+        <input id="p-nat" placeholder="Nationality" class="w-full border p-2 rounded" />
+        <input id="p-addr" placeholder="Residential Address" class="w-full border p-2 rounded" />
+        <input id="p-idnum" placeholder="NIN / Passport Number" class="w-full border p-2 rounded" />
+        <input id="k-doc" type="file" accept="image/*" class="w-full text-xs" />
+        <input id="k-selfie" type="file" accept="image/*" class="w-full text-xs" />
+        <button onclick="saveKyc()" class="w-full bg-blue-600 text-white py-2 rounded">Save Identity &amp; Submit KYC</button>
+      </div>
+      <div class="bg-white p-4 rounded border">
+        <h3 class="font-bold mb-2">My Orders &amp; Tickets</h3>
+        <div id="my-orders" class="space-y-2 text-xs"></div>
       </div>
     </section>
 
-    <!-- PRIVACY POLICY -->
-    <section id="tab-privacy" class="hidden max-w-2xl mx-auto bg-white p-6 rounded-xl border space-y-3">
-      <h2 class="text-2xl font-bold">Privacy Policy</h2>
-      <p class="text-sm text-gray-600">We collect your name, email, booking dates, and encrypted KYC verification documents strictly to prevent fraud and issue rental tickets. KYC files are stored in private, access-controlled Supabase buckets and are never shared with third parties.</p>
+    <!-- IN-APP SUPPORT TICKETS -->
+    <section id="sec-support" class="hidden grid gap-6 md:grid-cols-2">
+      <form onsubmit="sendTicket(event)" class="bg-white p-4 rounded border space-y-2">
+        <h3 class="font-bold">Open Support Ticket</h3>
+        <select id="t-cat" class="w-full border p-2 rounded">
+          <option value="return_flight_request">Return Flight Request</option>
+          <option value="date_change">Date Change</option>
+          <option value="payment_refund">Payment Refund</option>
+          <option value="kyc_appeal">KYC Appeal</option>
+          <option value="rental_dispute">Rental Dispute</option>
+        </select>
+        <input id="t-ref" placeholder="Booking / Flight Reference" class="w-full border p-2 rounded" />
+        <input id="t-sub" required placeholder="Subject" class="w-full border p-2 rounded" />
+        <textarea id="t-msg" required placeholder="Describe your request..." class="w-full border p-2 rounded"></textarea>
+        <button class="w-full bg-blue-600 text-white py-2 rounded">Submit Ticket</button>
+      </form>
+      <div class="bg-white p-4 rounded border">
+        <h3 class="font-bold mb-2">Ticket History</h3>
+        <div id="tickets-box" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="sec-admin" class="hidden grid gap-6 md:grid-cols-2">
+      <form onsubmit="saveBrand(event)" class="bg-white p-4 rounded border space-y-2">
+        <h3 class="font-bold">Company &amp; CAC Settings</h3>
+        <input id="c-name" placeholder="Brand Name" class="w-full border p-2 rounded" />
+        <input id="c-copy" placeholder="Copyright Notice" class="w-full border p-2 rounded" />
+        <input id="c-cac" placeholder="CAC RC Number" class="w-full border p-2 rounded" />
+        <input id="c-cert" type="file" accept="image/*" class="w-full text-xs" />
+        <button class="w-full bg-blue-600 text-white py-2 rounded">Update Company Info</button>
+      </form>
+      <form onsubmit="saveListing(event)" class="bg-white p-4 rounded border space-y-2">
+        <h3 class="font-bold">Add House / Car Listing</h3>
+        <select id="l-cat" class="w-full border p-2 rounded"><option value="house">House</option><option value="car">Car</option></select>
+        <input id="l-title" required placeholder="Title" class="w-full border p-2 rounded" />
+        <input id="l-loc" required placeholder="Location" class="w-full border p-2 rounded" />
+        <input id="l-price" required type="number" placeholder="Price/Day (NGN)" class="w-full border p-2 rounded" />
+        <input id="l-yt" placeholder="YouTube URL" class="w-full border p-2 rounded" />
+        <button class="w-full bg-green-600 text-white py-2 rounded">Publish Listing</button>
+      </form>
+      <div class="bg-white p-4 rounded border md:col-span-2">
+        <h3 class="font-bold mb-2">Security Compliance &amp; Audit Logs</h3>
+        <div id="logs-box" class="space-y-1 text-xs"></div>
+      </div>
     </section>
   </main>
 
-  <!-- SUPPORT & TICKET BOT -->
-  <div class="fixed bottom-4 right-4 z-50">
-    <div id="bot-box" class="hidden w-72 bg-white border rounded-xl shadow-xl mb-2 overflow-hidden">
-      <div class="bg-blue-600 text-white px-4 py-2 text-sm font-bold flex justify-between">
-        <span>Travel &amp; Ticket Bot</span>
-        <button onclick="document.getElementById('bot-box').classList.add('hidden')">✕</button>
-      </div>
-      <div id="bot-msgs" class="p-3 h-48 overflow-y-auto text-xs space-y-2">
-        <div class="bg-gray-100 p-2 rounded">Hi! Ask about houses, cars, kyc, or paste a Ticket ID (TKT-...).</div>
-      </div>
-      <form onsubmit="askBot(event)" class="flex border-t p-2">
-        <input id="bot-input" placeholder="Ask or type TKT-..." class="flex-1 text-xs outline-none" />
-        <button type="submit" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">Send</button>
-      </form>
-    </div>
-    <button onclick="document.getElementById('bot-box').classList.toggle('hidden')" class="bg-blue-600 text-white px-4 py-2.5 rounded-full shadow-lg text-sm font-semibold">Chat Bot</button>
-  </div>
-
-  <!-- COPYRIGHT & PRIVACY FOOTER -->
-  <footer class="bg-white border-t px-6 py-4 text-xs text-gray-500">
+  <footer class="bg-white border-t p-4 text-xs text-gray-600">
     <div class="max-w-6xl mx-auto flex justify-between items-center">
-      <span>&copy; 2026 StayAndDrive Travel &amp; Rentals. All rights reserved.</span>
-      <button onclick="showTab('privacy')" class="text-blue-600 underline">Privacy Policy</button>
+      <span id="footer-copy">&copy; 2026 StayAndDrive. All rights reserved.</span>
+      <a id="cac-link" href="#" target="_blank" class="text-blue-600 underline hidden">View CAC Certificate</a>
     </div>
   </footer>
-
-  <script>
-    // PASTE YOUR SUPABASE URL & ANON KEY BELOW:
-    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let selectedListing = null;
-
-    function showTab(name) {
-      ['explore', 'login', 'book', 'dashboard', 'blog', 'admin', 'privacy'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      if (name === 'dashboard') loadDashboard();
-      if (name === 'blog') loadBlog();
-      if (name === 'admin') loadAdmin();
-    }
-
-    async function signUp() {
-      const { error } = await sb.auth.signUp({
-        email: document.getElementById('auth-email').value,
-        password: document.getElementById('auth-pass').value,
-        options: { data: { full_name: document.getElementById('auth-name').value } }
-      });
-      alert(error ? error.message : 'Account created! Now click Log In.');
-    }
-
-    async function signIn() {
-      const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById('auth-email').value,
-        password: document.getElementById('auth-pass').value
-      });
-      if (error) return alert(error.message);
-      showTab('dashboard');
-    }
-
-    function ytEmbed(url) {
-      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-      return m ? `https://youtube.com{m[1]}` : null;
-    }
-
-    async function loadListings(filter = 'all') {
-      showTab('explore');
-      let q = sb.from('listings').select('*').eq('is_available', true).order('created_at', { ascending: false });
-      if (filter !== 'all') q = q.eq('category', filter);
-      const { data } = await q;
-      document.getElementById('listings-grid').innerHTML = (data || []).map(item => {
-        const video = ytEmbed(item.youtube_url);
-        return `
-          <div class="bg-white rounded-xl border overflow-hidden shadow-sm">
-            ${video ? `<iframe src="${video}" class="w-full h-44" allowfullscreen></iframe>` : `<img src="${item.image_url || 'https://placehold.co'}" class="w-full h-44 object-cover" />`}
-            <div class="p-4">
-              <div class="flex gap-2 items-center">
-                <span class="text-xs font-bold uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${item.category}</span>
-                ${item.is_verified ? '<span class="text-xs font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded">Verified</span>' : ''}
-              </div>
-              <h3 class="font-bold text-lg mt-1">${item.title}</h3>
-              <p class="text-xs text-gray-500">${item.location}</p>
-              <p class="text-sm text-gray-600 mt-2">${item.description || ''}</p>
-              <div class="mt-4 flex justify-between items-center">
-                <span class="font-bold">₦${Number(item.price_per_day).toLocaleString()}/day</span>
-                <button onclick='openBook(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm">Book Now</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function openBook(item) {
-      selectedListing = item;
-      document.getElementById('book-title').innerText = 'Book: ' + item.title;
-      document.getElementById('book-price').innerText = `₦${Number(item.price_per_day).toLocaleString()}/day — ${item.location}`;
-      showTab('book');
-    }
-
-    async function confirmBooking(e) {
-      e.preventDefault();
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return showTab('login');
-      const code = 'TKT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const { error } = await sb.from('bookings').insert([{
-        ticket_code: code,
-        customer_id: user.id,
-        listing_id: selectedListing.id,
-        start_date: document.getElementById('start-date').value,
-        end_date: document.getElementById('end-date').value,
-        total_amount: selectedListing.price_per_day,
-        payment_method: document.getElementById('pay-method').value
-      }]);
-      if (error) return alert(error.message);
-      alert('Booking Confirmed! Ticket: ' + code);
-      showTab('dashboard');
-    }
-
-    async function loadDashboard() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return showTab('login');
-      const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).single();
-      document.getElementById('kyc-status').innerText = 'Status: ' + (prof?.kyc_status || 'unverified');
-      const { data: bks } = await sb.from('bookings').select('*, listings(title)').eq('customer_id', user.id).order('created_at', { ascending: false });
-      document.getElementById('tickets-list').innerHTML = (bks || []).map(b => `
-        <div class="p-3 rounded-lg border-2 border-dashed border-blue-600">
-          <p class="text-xs font-bold text-blue-600">${b.ticket_code}</p>
-          <p class="font-bold">${b.listings?.title}</p>
-          <p class="text-xs text-gray-500">${b.start_date} to ${b.end_date} • ${b.payment_method}</p>
-          <button onclick="window.print()" class="mt-2 bg-blue-600 text-white px-2 py-1 rounded text-xs">Print Ticket</button>
-        </div>`).join('');
-    }
-
-    async function submitKyc(e) {
-      e.preventDefault();
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return showTab('login');
-      const doc = document.getElementById('kyc-doc').files[0];
-      const selfie = document.getElementById('kyc-selfie').files[0];
-      const docPath = `${user.id}/id-${Date.now()}-${doc.name}`;
-      const selfiePath = `${user.id}/selfie-${Date.now()}-${selfie.name}`;
-      await sb.storage.from('kyc-docs').upload(docPath, doc);
-      await sb.storage.from('kyc-docs').upload(selfiePath, selfie);
-      await sb.from('kyc_verifications').insert([{
-        user_id: user.id,
-        id_type: document.getElementById('kyc-type').value,
-        id_number: document.getElementById('kyc-num').value,
-        document_path: docPath,
-        selfie_path: selfiePath
-      }]);
-      alert('KYC Submitted for Admin Review!');
-      loadDashboard();
-    }
-
-    async function addListing(e) {
-      e.preventDefault();
-      let imageUrl = '';
-      const file = document.getElementById('new-photo').files[0];
-      if (file) {
-        const path = `${Date.now()}-${file.name}`;
-        const { error: upErr } = await sb.storage.from('listing-media').upload(path, file);
-        if (!upErr) {
-          imageUrl = sb.storage.from('listing-media').getPublicUrl(path).data.publicUrl;
-        }
-      }
-      const { error } = await sb.from('listings').insert([{
-        category: document.getElementById('new-cat').value,
-        title: document.getElementById('new-title').value,
-        location: document.getElementById('new-loc').value,
-        price_per_day: Number(document.getElementById('new-price').value),
-        image_url: imageUrl,
-        youtube_url: document.getElementById('new-yt').value,
-        description: document.getElementById('new-desc').value,
-        is_verified: true
-      }]);
-      alert(error ? error.message : 'Listing Published!');
-      loadListings('all');
-    }
-
-    async function addPost(e) {
-      e.preventDefault();
-      const title = document.getElementById('post-title').value;
-      const { error } = await sb.from('posts').insert([{
-        title,
-        slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
-        content: document.getElementById('post-body').value
-      }]);
-      alert(error ? error.message : 'Blog Published!');
-      showTab('blog');
-    }
-
-    async function loadBlog() {
-      const { data } = await sb.from('posts').select('*').order('created_at', { ascending: false });
-      document.getElementById('blog-list').innerHTML = (data || []).map(p => `
-        <article class="bg-white p-5 rounded-xl border">
-          <h3 class="font-bold text-xl">${p.title}</h3>
-          <p class="text-sm text-gray-700 mt-2 whitespace-pre-line">${p.content}</p>
-        </article>`).join('');
-    }
-
-    async function loadAdmin() {
-      const { data: kycs } = await sb.from('kyc_verifications').select('*, profiles(email)').eq('status', 'pending');
-      document.getElementById('admin-kyc').innerHTML = (kycs || []).map(k => `
-        <div class="p-2 border rounded flex justify-between items-center gap-2">
-          <span>${k.profiles?.email} (${k.id_type}: ${k.id_number})</span>
-          <div class="flex gap-1">
-            <button onclick="viewKycDoc('${k.document_path}')" class="text-blue-600 underline">ID</button>
-            <button onclick="approveKyc('${k.id}')" class="bg-green-600 text-white px-2 py-0.5 rounded">Approve</button>
-          </div>
-        </div>`).join('');
-
-      const { data: logs } = await sb.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(10);
-      document.getElementById('admin-logs').innerHTML = (logs || []).map(l => `
-        <div class="p-1.5 bg-gray-100 rounded">[${l.action} • ${l.target_table}] ${l.target_id}</div>`).join('');
-    }
-
-    async function viewKycDoc(path) {
-      const { data } = await sb.storage.from('kyc-docs').createSignedUrl(path, 60);
-      if (data?.signedUrl) window.open(data.signedUrl, '_blank');
-    }
-
-    async function approveKyc(id) {
-      await sb.from('kyc_verifications').update({ status: 'verified' }).eq('id', id);
-      loadAdmin();
-    }
-
-    async function askBot(e) {
-      e.preventDefault();
-      const input = document.getElementById('bot-input');
-      const q = input.value.trim();
-      if (!q) return;
-      const box = document.getElementById('bot-msgs');
-      box.innerHTML += `<div class="bg-blue-600 text-white p-2 rounded ml-6">${q}</div>`;
-      input.value = '';
-      let reply = 'Log in, submit KYC, and book any verified house or car.';
-      if (q.toUpperCase().startsWith('TKT-')) {
-        const { data } = await sb.from('bookings').select('*, listings(title)').eq('ticket_code', q.toUpperCase()).single();
-        reply = data ? `Ticket ${data.ticket_code} is CONFIRMED for ${data.listings?.title}.` : 'Ticket not found.';
-      }
-      box.innerHTML += `<div class="bg-gray-100 p-2 rounded">${reply}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    loadListings('all');
-  </script>
-</body>
-</html>
