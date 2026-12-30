@@ -25,26 +25,58 @@
   </header>
 
   <main class="max-w-6xl mx-auto w-full flex-1 p-5 space-y-6">
-    <section id="sec-rentals">
-      <div class="flex justify-between items-center mb-3">
-        <h2 class="text-xl font-bold">Verified Houses &amp; Cars</h2>
-        <div class="flex gap-2 text-xs">
+       <section id="sec-rentals">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <h2 class="text-xl font-bold">Verified Houses, Cars &amp; Tours</h2>
+        <div class="flex flex-wrap gap-2 text-xs">
           <button onclick="loadRentals('all')" class="px-3 py-1 bg-blue-600 text-white rounded">All</button>
           <button onclick="loadRentals('house')" class="px-3 py-1 bg-white border rounded">Houses</button>
           <button onclick="loadRentals('car')" class="px-3 py-1 bg-white border rounded">Cars</button>
+          <button onclick="loadRentals('tour')" class="px-3 py-1 bg-white border rounded">Tours &amp; Fun</button>
         </div>
       </div>
+
       <div id="rentals-box" class="grid gap-4 md:grid-cols-3"></div>
-      <form onsubmit="confirmRental(event)" id="rental-form" class="hidden mt-4 bg-white p-4 rounded border space-y-2 max-w-md">
-        <h3 id="sel-rental" class="font-bold"></h3>
+
+      <form onsubmit="confirmRental(event)" id="rental-form" class="hidden mt-4 bg-white p-4 rounded border space-y-3 max-w-md">
+        <h3 id="sel-rental" class="font-bold text-lg"></h3>
         <p id="rental-total" class="text-sm font-semibold text-blue-600"></p>
+
         <div class="grid grid-cols-2 gap-2">
-          <input id="r-start" required type="date" onchange="calcRental()" class="border p-2 rounded" />
-          <input id="r-end" required type="date" onchange="calcRental()" class="border p-2 rounded" />
+          <div>
+            <label class="block text-xs font-semibold mb-1">Start Date</label>
+            <input id="r-start" required type="date" onchange="calcRental()" class="w-full border p-2 rounded" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">End Date</label>
+            <input id="r-end" required type="date" onchange="calcRental()" class="w-full border p-2 rounded" />
+          </div>
         </div>
-        <select id="r-curr" class="w-full border p-2 rounded">
-          <option value="NGN">NGN</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option>
-        </select>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Currency</label>
+          <select id="r-curr" class="w-full border p-2 rounded">
+            <option value="NGN">NGN (₦)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Payment Method</label>
+          <select id="r-pay" class="w-full border p-2 rounded">
+            <option value="Paystack">Paystack</option>
+            <option value="Stripe">Stripe</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+
+        <input id="r-note" placeholder="Payment Reference / Proof Note" class="w-full border p-2 rounded" />
+        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded font-bold">Confirm &amp; Get Ticket</button>
+      </form>
+    </section>
         <select id="r-pay" class="w-full border p-2 rounded">
           <option value="Paystack">Paystack</option><option value="Stripe">Stripe</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option>
         </select>
@@ -117,7 +149,7 @@
       </div>
     </section>
 
-    <section id="sec-admin" class="hidden grid gap-6 md:grid-cols-2">
+        <section id="sec-admin" class="hidden grid gap-6 md:grid-cols-2">
       <form onsubmit="saveBrand(event)" class="bg-white p-4 rounded border space-y-2">
         <h3 class="font-bold">Company &amp; CAC Settings</h3>
         <input id="c-name" placeholder="Brand Name" class="w-full border p-2 rounded" />
@@ -127,11 +159,15 @@
         <button class="w-full bg-blue-600 text-white py-2 rounded">Update Company Info</button>
       </form>
       <form onsubmit="saveListing(event)" class="bg-white p-4 rounded border space-y-2">
-        <h3 class="font-bold">Add House / Car Listing</h3>
-        <select id="l-cat" class="w-full border p-2 rounded"><option value="house">House</option><option value="car">Car</option></select>
+        <h3 class="font-bold">Add House, Car, or Tour</h3>
+        <select id="l-cat" class="w-full border p-2 rounded">
+          <option value="house">House / Apartment</option>
+          <option value="car">Car Rental</option>
+          <option value="tour">Tour / Fun Place</option>
+        </select>
         <input id="l-title" required placeholder="Title" class="w-full border p-2 rounded" />
         <input id="l-loc" required placeholder="Location" class="w-full border p-2 rounded" />
-        <input id="l-price" required type="number" placeholder="Price/Day (NGN)" class="w-full border p-2 rounded" />
+        <input id="l-price" required type="number" placeholder="Price/Day or Ticket (NGN)" class="w-full border p-2 rounded" />
         <input id="l-photo" type="file" accept="image/*" class="w-full text-xs" />
         <input id="l-yt" placeholder="YouTube URL" class="w-full border p-2 rounded" />
         <button class="w-full bg-green-600 text-white py-2 rounded">Publish Listing</button>
