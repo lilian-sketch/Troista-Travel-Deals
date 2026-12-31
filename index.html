@@ -3,113 +3,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[Trousta Travel Deals] - Hotels, Cars, Flights, Tours</title>
-<meta name="description" content="Book Hotels, Cars, Flights, Tours in Nigeria & Worldwide. Verified & Legit.">
+<title>Travel Booking - Hotels, Cars, Flights & Tours</title>
 <style>
-:root{--navy:#0A1931;--gold:#D4AF37;--ash:#E5E7EB;--light:#F3F4F6;--white:#fff}
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:var(--light);color:#111}
-header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;position:sticky;top:0;z-index:100}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
-.logo img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:cover}
-.logo span{color:var(--gold)}
-header nav{display:flex;gap:14px;align-items:center}
-header a{color:#fff;text-decoration:none;font-size:14px}
-header select{padding:6px;border-radius:8px;border:none}
-.btn-gold{background:var(--gold);color:#0A1931;border:none;padding:9px 16px;border-radius:20px;font-weight:800;cursor:pointer}
-.btn-outline{background:transparent;color:#fff;border:1px solid var(--gold);padding:8px 14px;border-radius:20px;cursor:pointer}
-.hero{background:var(--navy);color:#fff;text-align:center;padding:40px 16px 60px}
-.hero h1{font-size:32px;line-height:1.2}
-.hero h1 span{color:var(--gold)}
-.hero p{margin:12px 0 20px;color:#ddd}
-.search-box{background:#fff;border-radius:16px;max-width:900px;margin:0 auto;padding:14px;display:flex;gap:10px;flex-wrap:wrap}
-.search-box select,.search-box input{flex:1;min-width:140px;padding:12px;border:1px solid var(--ash);border-radius:10px}
-.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
-.tab{background:#ffffff22;color:#fff;border:1px solid #ffffff33;padding:8px 16px;border-radius:20px;cursor:pointer}
-.tab.active{background:var(--gold);color:#0A1931;font-weight:800}
-.section{max-width:1100px;margin:20px auto;padding:0 14px}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.card img{width:100%;height:150px;object-fit:cover}
-.card-body{padding:12px}
-.price{color:#B8962E;font-weight:900;margin:6px 0}
-.badge{display:inline-block;background:var(--navy);color:var(--gold);font-size:11px;padding:4px 8px;border-radius:20px}
-.verified{background:var(--ash);border-radius:14px;padding:18px;text-align:center}
-footer{background:var(--navy);color:#fff;text-align:center;padding:20px;margin-top:30px;font-size:13px}
-footer a{color:var(--gold);text-decoration:none}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f4f4;color:#111}
+:root{--navy:#0A1931;--gold:#D4AF37}
+button{cursor:pointer;border:none;border-radius:999px;padding:11px 20px;font-weight:800}
+.btn-gold{background:var(--gold);color:#000}.btn-navy{background:var(--navy);color:#fff}.btn-white{background:#fff;color:#000;border:1px solid #ddd}.btn-outline{background:transparent;color:#fff;border:2px solid var(--gold)}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.logo{font-weight:900;font-size:22px;line-height:1}.logo span{color:var(--gold)}
+.hero{background:var(--navy);color:#fff;padding:30px 16px 40px;text-align:center}
+.hero h1{font-size:32px;line-height:1.2}.hero h1 span{color:var(--gold)}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.pills button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}.pills button.active{background:var(--gold);color:#000}
+.search{background:#fff;border-radius:16px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:600px;margin:auto;color:#000}
+.search input,.search select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;background:#f8f8f8}
+.search button{grid-column:span 2;justify-self:start}
+.container{max-width:1100px;margin:auto;padding:16px}
+.section{background:#fff;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{border:1px solid #eee;border-radius:12px;overflow:hidden;background:#fff}
+.card img{width:100%;height:170px;object-fit:cover}
+.pad{padding:12px}.price{font-weight:900;font-size:18px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin:6px 0}
+label{font-size:13px;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
-.modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px}
-.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #E5E7EB;border-radius:10px}
-.modal-box label{font-size:13px;font-weight:700;margin-top:8px;display:block}
-.close-btn{float:right;border:none;background:#0A1931;color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer}
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
-.dash-card{background:#fff;border-radius:14px;padding:16px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #E5E7EB}
-.dash-card b{display:block;margin-top:6px}
-.kyc-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
-.pending{background:#FEF3C7;color:#92400E}.approved{background:#D1FAE5;color:#065F46}.rejected{background:#FEE2E2;color:#991B1B}
-.admin-bar{background:#0A1931;color:#fff;padding:12px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
-.admin-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:16px;text-align:center;cursor:pointer}
-.admin-card b{display:block;margin-top:6px}
-.chat-fab{position:fixed;bottom:18px;right:18px;background:#D4AF37;color:#0A1931;border:none;width:60px;height:60px;border-radius:50%;font-size:26px;cursor:pointer;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-.chat-box{position:fixed;bottom:90px;right:16px;width:340px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:2000;display:none;overflow:hidden}
-.chat-box.open{display:block}
-.chat-header{background:#0A1931;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.bot-btn{background:#F3F4F6;border:1px solid #E5E7EB;padding:8px 10px;border-radius:20px;cursor:pointer;font-size:12px}
-.bot-btn.active{background:#D4AF37;border-color:#D4AF37;font-weight:800}
-.chat-msgs{height:260px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#F9FAFB}
-.msg{padding:8px 10px;border-radius:12px;max-width:85%;font-size:13px;line-height:1.4}
-.msg.bot{background:#fff;border:1px solid #E5E7EB}
-.msg.user{background:#0A1931;color:#fff;align-self:flex-end}
-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
-th,td{padding:10px;border-bottom:1px solid #E5E7EB;text-align:left}
-th{background:#0A1931;color:#fff}
-.approve-btn{background:#059669;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer}
-.reject-btn{background:#DC2626;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer}
-@media(max-width:600px){.hero h1{font-size:24px} header nav a{display:none}}
+.box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:14px;padding:18px}
+.box.large{max-width:850px}
+.close{float:right;font-size:26px;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#eee;color:#000;padding:8px 14px}.tabs button.active{background:var(--navy);color:#fff}
+.chatbox{border:1px solid #ddd;border-radius:10px;height:260px;overflow:auto;padding:10px;background:#fafafa}
+.msg{margin:6px 0;padding:8px 10px;border-radius:10px;max-width:85%;font-size:14px}.msg.me{background:var(--navy);color:#fff;margin-left:auto}.msg.bot{background:#eee}
+.badge{display:inline-block;background:var(--gold);color:#000;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:800}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.preview img{width:80px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--gold)}
+.upload-box{border:2px dashed var(--gold);border-radius:12px;padding:14px;text-align:center;background:#fffdf0;margin:6px 0}
+.footer{background:var(--navy);color:#fff;padding:24px 16px;margin-top:20px}
 </style>
 </head>
 <body>
-<header><div class="logo"><img src="logo.png" alt="Logo"><div>YOUR <span>BRAND</span></div></div><nav><a href="#">Hotels</a><a href="#">Cars</a><a href="#">Flights</a><a href="#">Tours</a><a href="#">Blog</a><select id="currency" onchange="changeCurrency()"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="KES">KES</option><option value="GHS">GHS</option></select><button class="btn-outline" onclick="openLogin()">Sign In</button><button class="btn-gold" onclick="openAdmin()">Admin</button></nav></header>
-<div class="hero"><h1>Book Hotels, Cars, Flights & <span>Tours</span><br>Verified & Legit in Nigeria</h1><p>CAC Registered • Secure Payment • Refund in 24hrs</p><div class="tabs"><button class="tab active" onclick="setTab(this,'Hotels')">🏨 Hotels</button><button class="tab" onclick="setTab(this,'Cars')">🚗 Cars</button><button class="tab" onclick="setTab(this,'Flights')">✈️ Flights</button><button class="tab" onclick="setTab(this,'Tours')">🌍 Tours</button></div><div class="search-box"><input id="from" placeholder="From: Lagos / Abuja"><input id="to" placeholder="To: Where are you going?"><input type="date" id="date"><select id="guests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4+ Guests</option></select><button class="btn-gold" onclick="searchNow()">Search</button></div></div>
-<div class="section"><div class="verified"><h3>✅ Verified & Legit Business</h3><p>CAC Registered • Verified Hosts • Secure Payment</p><br><button class="btn-gold" onclick="viewCert()">View CAC Certificate</button></div></div>
-<div class="section"><h2>🔥 Popular Hotels & Apartments</h2><br><div class="card-grid" id="hotelGrid"></div></div>
-<div class="section"><h2>🚗 Cars For Rent</h2><br><div class="card-grid" id="carGrid"></div></div>
-<div class="section"><h2>✈️ Flights — Local & International</h2><br><div class="card-grid" id="flightGrid"></div></div>
-<div class="section"><h2>🌍 Tours & Fun Places</h2><br><div class="card-grid" id="tourGrid"></div></div>
-<div class="section"><h2>🎬 Our Videos</h2><br><div class="card-grid" id="videoGrid"></div></div>
-<div class="section"><h2>📝 Travel Blog</h2><p style="color:#666;margin:6px 0 12px">Tips to travel smart in Nigeria & worldwide.</p><div class="card-grid" id="blogGrid"></div><br><button class="btn-gold" onclick="openBlog()">View All Blog Posts →</button></div>
 
-<!-- PART 3 DASHBOARD -->
-<div class="section" id="dashboardSection" style="display:none"><h2>👋 Welcome, <span id="userName">Customer</span></h2><p style="color:#666">KYC Status: <span id="kycStatusBadge" class="kyc-badge pending">PENDING - Please Verify</span></p><div class="dash-grid"><div class="dash-card" onclick="showMyBookings()">📅<b>My Bookings</b><span id="countBookings">0</span></div><div class="dash-card" onclick="showMyPayments()">💳<b>My Payments</b><span>0</span></div><div class="dash-card" onclick="openKYC()">✅<b>My KYC</b><span>Verify Now</span></div><div class="dash-card" onclick="openTickets()">🎫<b>Support Tickets</b><span>0</span></div><div class="dash-card" onclick="openRefund()">💸<b>Refund (24hrs)</b><span>Request</span></div><div class="dash-card" onclick="openSocials()">📱<b>Social Media</b><span>Inside Only</span></div><div class="dash-card" onclick="openList()">🏠<b>List Car / Property</b><span>Host</span></div><div class="dash-card" onclick="logout()">🚪<b>Sign Out</b><span>Logout</span></div></div><div id="dashContent" style="margin-top:16px"></div></div>
+<header>
+<div class="flex"><div style="width:48px;height:48px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px">✈️</div><div class="logo">YOUR<br><span>BRAND</span></div></div>
+<div class="flex">
+<select id="currencySel" onchange="changeCurrency(this.value)" style="width:auto;padding:8px;border-radius:999px"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option></select>
+<button class="btn-outline" onclick="openModal('loginModal')">Sign In</button>
+<button class="btn-gold" onclick="openAdmin()">Admin</button>
+</div>
+</header>
 
-<!-- PART 4 ADMIN -->
-<div class="section" id="adminSection" style="display:none"><div class="admin-bar"><div>🔐 <b>ADMIN DASHBOARD</b> — Boss Only • <span id="adminEmail">admin</span></div><button class="btn-gold" onclick="closeAdminPanel()">Close Admin</button></div><div style="background:#fff;padding:16px;border-radius:14px;margin-top:12px"><h3>📊 Quick Stats</h3><p style="color:#666;font-size:13px">Total Users: <b>1</b> • Total Bookings: <b id="statBookings">0</b> • Total Earnings: <b>₦0</b> • Page Views: <b>1,245</b></p></div><div class="admin-grid"><div class="admin-card" onclick="adminShow('kyc')">✅<b>KYC Approvals</b><span>Review IDs</span></div><div class="admin-card" onclick="adminShow('listings')">🏠<b>Listings</b><span>Approve</span></div><div class="admin-card" onclick="adminShow('bookings')">📅<b>All Bookings</b><span>View</span></div><div class="admin-card" onclick="adminShow('payments')">💳<b>All Payments</b><span>Money</span></div><div class="admin-card" onclick="adminShow('tickets')">🎫<b>Tickets</b><span>Reply</span></div><div class="admin-card" onclick="adminShow('refunds')">💸<b>Refunds</b><span>Pay in 24hrs</span></div><div class="admin-card" onclick="adminShow('blog')">📝<b>Blog</b><span>Add Post</span></div><div class="admin-card" onclick="adminShow('settings')">⚙️<b>Settings</b><span>Logo / Socials / Google</span></div><div class="admin-card" onclick="adminShow('audit')">📜<b>Legal / Audit Log</b><span>7 Years</span></div><div class="admin-card" onclick="adminShow('users')">👥<b>All Users</b><span>Search</span></div></div><div id="adminContent" style="margin-top:16px"></div></div>
+<section class="hero">
+<h1>Book Hotels, Cars, Flights &<br><span>Tours</span><br>Verified & Legit in Nigeria</h1>
+<p>CAC Registered • Secure Payment • Refund in 24hrs • Upload Without Code</p>
+<div class="pills">
+<button class="active" onclick="setPill('hotel',this)">🏨 Hotels</button>
+<button onclick="setPill('car',this)">🚗 Cars</button>
+<button onclick="setPill('flight',this)">✈️ Flights</button>
+<button onclick="setPill('tour',this)">🌍 Tours</button>
+</div>
+<div class="search">
+<input id="searchFrom" placeholder="From: Lagos / Abuja">
+<input id="searchTo" placeholder="To: Where are you going?">
+<input type="date" id="searchDate" value="2026-12-15">
+<select id="searchGuests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option></select>
+<button class="btn-gold" onclick="doSearch()">Search</button>
+</div>
+</section>
+
+<div class="container">
+<div class="section" style="text-align:center"><h2>✅ Verified & Legit Business</h2><p>CAC Registered • Verified Hosts • Secure Payment</p><br><button class="btn-gold" onclick="openModal('cacModal')">View CAC Certificate</button></div>
+<div class="section" id="hotels"><h2>🏨 Hotels & Apartments</h2><div class="grid" id="hotelGrid"></div></div>
+<div class="section" id="cars"><h2>🚗 Cars for Rent</h2><div class="grid" id="carGrid"></div></div>
+<div class="section" id="flights"><h2>✈️ Flights</h2><div class="grid" id="flightGrid"></div></div>
+<div class="section" id="tours"><h2>🌍 Tours</h2><div class="grid" id="tourGrid"></div></div>
+<div class="section"><h2>📸 Your Uploaded Listings</h2><p>Listings wey you / customers upload go show here after Admin approve.</p><div class="grid" id="userListingsGrid"><p>No uploaded listings yet. Click List Car / Property to upload your own 👇</p></div></div>
+<div class="section"><h2>🤖 Talk to Ada, Chidi, Zara</h2>
+<div class="tabs"><button data-bot-btn class="active" onclick="setBot('Ada',this)">Ada - Bookings</button><button data-bot-btn onclick="setBot('Chidi',this)">Chidi - Flights & Cars</button><button data-bot-btn onclick="setBot('Zara',this)">Zara - Tours & Support</button></div>
+<div class="chatbox" id="chatBox"><div class="msg bot">Hi! I am Ada 👋 How can I help you book today?</div></div>
+<div class="flex"><input id="chatInput" placeholder="Type your message..." style="flex:1"><button class="btn-gold" onclick="sendChat()">Send</button></div></div>
+<div class="section"><h2>👤 My Dashboard</h2><button class="btn-navy" onclick="openDashboard()">Open Dashboard</button> <button class="btn-white" onclick="openModal('kycModal')">KYC Verify 🛡️</button> <button class="btn-white" onclick="openModal('ticketModal')">Support Ticket 🎫</button> <button class="btn-white" onclick="openModal('refundModal')">Refund 💸</button> <button class="btn-gold" onclick="openModal('listModal')">List Car / Property + Upload 📸</button></div>
+<div class="section"><h2>📱 Socials - Members Only 🔒</h2><button class="btn-navy" onclick="openModal('socialModal')">Unlock Socials 🔒</button></div>
+</div>
+<div class="footer"><div class="container"><b>YOUR BRAND - Travel Booking</b><p style="margin-top:12px;font-size:12px">© 2026 Travel Booking. NDPC Compliant. Data retained 7 years.</p></div></div>
 
 <!-- MODALS -->
-<div class="modal" id="loginModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('loginModal')">✕</button><h2>Sign In / Sign Up</h2><p style="color:#666;font-size:13px">Login to see Social Media, Book, and access Dashboard.</p><label>Full Name</label><input id="loginName" placeholder="John Doe"><label>Email</label><input id="loginEmail" type="email" placeholder="you@gmail.com"><label>Password</label><input id="loginPass" type="password" placeholder="••••••••"><button class="btn-gold" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In / Sign Up</button><button style="width:100%;margin-top:8px;background:#fff;border:1px solid #0A1931;padding:11px;border-radius:20px;cursor:pointer" onclick="googleLogin()">🔍 Continue with Google</button></div></div>
-<div class="modal" id="kycModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('kycModal')">✕</button><h2>✅ KYC Verification</h2><label>Full Name</label><input id="kycName" placeholder="As on ID"><label>Date of Birth</label><input id="kycDob" type="date"><label>Nationality</label><input id="kycNation" placeholder="Nigerian"><label>Address</label><input id="kycAddress" placeholder="Full address"><label>Phone</label><input id="kycPhone" placeholder="+234..."><label>Purpose</label><select id="kycPurpose"><option>Traveller</option><option>Host</option><option>Both</option></select><label>How did you hear about us?</label><select id="kycHeard"><option>Instagram</option><option>TikTok</option><option>Google</option><option>Friend</option><option>Other</option></select><label>ID Front</label><input type="file" id="kycIdFront"><label>ID Back</label><input type="file" id="kycIdBack"><label>Selfie Holding ID</label><input type="file" id="kycSelfie"><label>Proof of Ownership / Address</label><input type="file" id="kycProof"><label>CAC (optional)</label><input type="file" id="kycCac"><button class="btn-gold" style="width:100%;margin-top:12px" onclick="submitKYC()">Submit KYC For Review</button></div></div>
-<div class="modal" id="socialsModal"><div class="modal-box" style="text-align:center"><button class="close-btn" onclick="closeModal('socialsModal')">✕</button><h2>📱 Follow Us — Members Only</h2><p style="color:#666;font-size:13px">Only logged-in users can see our socials.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><a href="#" onclick="socialClick('Instagram')" style="background:#0A1931;color:#fff;padding:14px;border-radius:12px;text-decoration:none">📸 Instagram</a><a href="#" onclick="socialClick('TikTok')" style="background:#000;padding:14px;border-radius:12px;color:#fff;text-decoration:none">🎵 TikTok</a><a href="#" onclick="socialClick('Facebook')" style="background:#1877F2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">👍 Facebook</a><a href="#" onclick="socialClick('X / Twitter')" style="background:#000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">𝕏 X / Twitter</a><a href="#" onclick="socialClick('LinkedIn')" style="background:#0A66C2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">💼 LinkedIn</a><a href="#" onclick="socialClick('YouTube')" style="background:#FF0000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">▶ YouTube</a></div><button class="btn-gold" style="width:100%;margin-top:14px" onclick="socialClick('WhatsApp')">💬 Chat on WhatsApp</button></div></div>
-<div class="modal" id="genericModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('genericModal')">✕</button><h2 id="genericTitle">Support</h2><div id="genericBody"></div></div></div>
-<div class="modal" id="videoModal"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="videoTitle">Video</h3><button onclick="closeVideo()" style="border:none;background:#0A1931;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer">✕ Close</button></div><div id="videoFrame" style="margin-top:12px"></div></div></div>
+<div class="modal" id="loginModal"><div class="box"><span class="close" onclick="closeModal('loginModal')">×</span><h2>Sign In / Sign Up</h2><label>Full Name</label><input id="loginName" placeholder="John Doe"><label>Email</label><input id="loginEmail" placeholder="you@gmail.com"><label>Password</label><input id="loginPass" type="password" placeholder="****"><button class="btn-gold" style="width:100%;margin-top:10px" onclick="doLogin()">Login / Create Account</button></div></div>
 
-<button class="chat-fab" onclick="toggleChat()">💬</button>
-<div class="chat-box" id="chatBox"><div class="chat-header"><b>🤖 Ask Our Bots</b><button onclick="toggleChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:18px">✕</button></div><div style="padding:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="bot-btn active" id="btnAda" onclick="setBot('Ada')">Ada — Booking</button><button class="bot-btn" id="btnChidi" onclick="setBot('Chidi')">Chidi — Support</button><button class="bot-btn" id="btnZara" onclick="setBot('Zara')">Zara — Refund</button></div><div class="chat-msgs" id="chatMsgs"></div><div style="display:flex;gap:6px;padding:10px;border-top:1px solid #E5E7EB"><input id="chatInput" placeholder="Type message..." style="flex:1;padding:10px;border:1px solid #E5E7EB;border-radius:20px" onkeypress="if(event.key==='Enter') sendChat()"><button class="btn-gold" onclick="sendChat()">Send</button></div></div>
+<div class="modal" id="kycModal"><div class="box large"><span class="close" onclick="closeModal('kycModal')">×</span><h2>🛡️ KYC Verification - Upload From Phone, No Code</h2>
+<label>Full Name</label><input id="kycName" placeholder="Full Name">
+<label>Date of Birth</label><input id="kycDob" type="date">
+<label>Address</label><input id="kycAddr" placeholder="Address">
+<label>Phone</label><input id="kycPhone" placeholder="+234...">
+<div class="upload-box"><b>📸 ID Front</b><br><input type="file" id="kycIdFront" accept="image/*" onchange="previewFile(this,'prevIdFront')"><div class="preview" id="prevIdFront"></div></div>
+<div class="upload-box"><b>📸 ID Back</b><br><input type="file" id="kycIdBack" accept="image/*" onchange="previewFile(this,'prevIdBack')"><div class="preview" id="prevIdBack"></div></div>
+<div class="upload-box"><b>🤳 Selfie (Hold ID)</b><br><input type="file" id="kycSelfie" accept="image/*" onchange="previewFile(this,'prevSelfie')"><div class="preview" id="prevSelfie"></div></div>
+<div class="upload-box"><b>📄 Proof of Ownership / Address</b><br><input type="file" id="kycProof" accept="image/*,application/pdf" onchange="previewFile(this,'prevProof')"><div class="preview" id="prevProof"></div></div>
+<label><input type="checkbox" id="kycAgree" style="width:auto"> I confirm documents are real.</label>
+<button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitKYC()">Upload & Submit KYC 📤</button>
+<p id="kycStatus" style="font-size:13px;color:green;margin-top:6px"></p></div></div>
 
-<footer>© 2026 YOUR BRAND NAME. All Rights Reserved.<br><a href="#">Privacy Policy</a> • <a href="#">Terms</a> • <a href="#">Refund Policy (24hrs)</a> • <a href="#">Cancellation Policy</a><p style="margin-top:8px;color:#aaa">Social Media is inside — only for logged-in users.</p></footer>
+<div class="modal" id="dashModal"><div class="box large"><span class="close" onclick="closeModal('dashModal')">×</span><h2>👤 My Dashboard</h2><p id="dashUser">Guest</p><div id="dashContent"></div><div class="flex" style="margin-top:12px"><button class="btn-white" onclick="logout()">Logout</button></div></div></div>
+<div class="modal" id="adminModal"><div class="box large"><span class="close" onclick="closeModal('adminModal')">×</span><h2>🔐 Admin Dashboard</h2><div id="adminContent"></div><div class="flex" style="margin-top:10px"><button class="btn-gold" onclick="approveKYC()">Approve KYC ✅</button><button class="btn-navy" onclick="approveAllListings()">Approve All Uploads ✅</button></div></div></div>
 
+<div class="modal" id="bookModal"><div class="box"><span class="close" onclick="closeModal('bookModal')">×</span><h2 id="bookTitle">Book Now</h2><p id="bookPrice"></p><label>From Date</label><input type="date" id="bookFrom"><label>To Date</label><input type="date" id="bookTo"><label>Guests</label><input type="number" id="bookGuests" value="1"><button class="btn-gold" style="width:100%;margin-top:10px" onclick="confirmBooking()">Confirm Booking & Pay</button></div></div>
+<div class="modal" id="ticketModal"><div class="box"><span class="close" onclick="closeModal('ticketModal')">×</span><h2>🎫 Support Ticket</h2><label>Message</label><textarea id="ticketMsg" rows="4"></textarea><button class="btn-navy" style="width:100%" onclick="submitTicket()">Submit Ticket</button></div></div>
+<div class="modal" id="refundModal"><div class="box"><span class="close" onclick="closeModal('refundModal')">×</span><h2>💸 Request Refund</h2><label>Booking ID</label><input id="refundBooking" placeholder="TRV-..."><label>Reason</label><textarea id="refundReason" rows="3"></textarea><button class="btn-gold" style="width:100%" onclick="submitRefund()">Submit Refund</button></div></div>
+
+<div class="modal" id="listModal"><div class="box large"><span class="close" onclick="closeModal('listModal')">×</span><h2>➕ List Car / Property - Upload Your Own Pictures 📸 No Code</h2>
+<label>Type</label><select id="listType"><option value="hotel">Hotel</option><option value="apartment">Apartment</option><option value="car">Car</option><option value="tour">Tour</option></select>
+<label>Title</label><input id="listTitle" placeholder="e.g Luxury 3-Bed Lekki">
+<label>Location</label><input id="listLoc" placeholder="Lekki, Lagos">
+<label>Price NGN</label><input id="listPrice" type="number" placeholder="50000">
+<label>Description</label><textarea id="listDesc" rows="3"></textarea>
+<div class="upload-box"><b>📸 Upload Pictures (Pick many from phone)</b><br><input type="file" id="listPhotos" accept="image/*" multiple onchange="previewFile(this,'prevList')"><div class="preview" id="prevList"></div><small>Pick 1 to 5 pictures. E go show preview immediately.</small></div>
+<div class="upload-box"><b>🎬 YouTube Link (Optional)</b><br><input id="listYoutube" placeholder="https://youtube.com/..."></div>
+<button class="btn-gold" style="width:100%" onclick="submitListing()">Upload & Submit for Approval 📤</button>
+<p id="listStatus" style="font-size:13px;color:green;margin-top:6px"></p></div></div>
+
+<div class="modal" id="socialModal"><div class="box"><span class="close" onclick="closeModal('socialModal')">×</span><h2>📱 Socials</h2><div id="socialContent"></div><div class="upload-box"><b>📸 Post Your Own Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevSocial')"><div class="preview" id="prevSocial"></div><button class="btn-gold" style="margin-top:8px" onclick="postSocial()">Post Photo 📤</button></div></div></div>
+<div class="modal" id="cacModal"><div class="box"><span class="close" onclick="closeModal('cacModal')">×</span><h2>🛡️ CAC Certificate</h2><div class="upload-box"><b>Upload Your CAC Certificate (No Code)</b><br><input type="file" id="cacFile" accept="image/*,application/pdf" onchange="previewFile(this,'prevCAC')"><div class="preview" id="prevCAC"></div><button class="btn-gold" style="margin-top:8px" onclick="uploadCAC()">Upload CAC 📤</button></div><p style="font-size:13px;margin-top:10px">After upload, e go show here for all customers.</p></div></div>
+<div class="modal" id="policyModal"><div class="box"><span class="close" onclick="closeModal('policyModal')">×</span><h2 id="policyTitle">Policy</h2><div id="policyBody"></div></div></div>
+<div class="modal" id="videoModal"><div class="box"><span class="close" onclick="closeVideo()">×</span><h2 id="videoTitle">Video</h2><div id="videoPlayer" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const rates={NGN:1,USD:0.00065,GBP:0.00052,EUR:0.00060,KES:0.084,GHS:0.0098};
-const symbols={NGN:'₦',USD:'$',GBP:'£',EUR:'€',KES:'KSh ',GHS:'GH₵'};
-let currentCur='NGN';
-const hotels=[{name:"Lekki Luxury Apartment",loc:"Lekki, Lagos",priceNGN:85000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600"},{name:"Abuja Hills Hotel",loc:"Wuse 2, Abuja",priceNGN:65000,img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600"},{name:"Port Harcourt Suites",loc:"GRA, Port Harcourt",priceNGN:45000,img:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600"}];
-const cars=[{name:"Toyota Camry 2022",loc:"Lagos",priceNGN:35000,img:"https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600"},{name:"Range Rover Sport",loc:"Abuja",priceNGN:120000,img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"}];
-const flights=[{from:"Lagos (LOS)",to:"London (LHR)",airline:"British Airways",time:"6h 30m • 10:00 AM",priceNGN:1250000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"},{from:"Abuja (ABU)",to:"Dubai (DXB)",airline:"Emirates",time:"6h 10m • 2:00 PM",priceNGN:980000,img:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600"},{from:"Lagos (LOS)",to:"Accra (ACC)",airline:"Air Peace",time:"1h 05m • 9:00 AM",priceNGN:185000,img:"https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600"},{from:"Abuja (ABU)",to:"New York (JFK)",airline:"United Airlines",time:"11h 20m • 11:00 PM",priceNGN:1450000,img:"https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600"}];
-const tours=[{name:"Lekki Conservation Centre",loc:"Lekki, Lagos",priceNGN:15000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",yt:"dQw4w9WgXcQ"},{name:"Olumo Rock Tour",loc:"Abeokuta",priceNGN:25000,img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",yt:"dQw4w9WgXcQ"},{name:"Obudu Mountain Resort",loc:"Cross River",priceNGN:75000,img:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600",yt:"dQw4w9WgXcQ"}];
-const blogs=[{title:"Top 10 Hotels in Lagos You Must Try in 2026",cat:"Hotels",date:"Dec 28, 2026",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",excerpt:"Lekki, Victoria Island, Ikeja — best verified hotels..."},{title:"How To Rent A Car In Abuja Without Wahala",cat:"Cars",date:"Dec 25, 2026",img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600",excerpt:"Avoid scam drivers. Use verified cars..."},{title:"Cheapest Flights From Lagos To London — Guide",cat:"Flights",date:"Dec 20, 2026",img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",excerpt:"When to book, which airline cheap..."}];
-const videos=[{title:"Lekki Apartment Tour",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"},{title:"Range Rover For Rent in Abuja",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"}];
-function fmt(n){return symbols[currentCur]+Math.round(n*rates[currentCur]).toLocaleString();}
-function render(){
-  document.getElementById('hotelGrid').innerHTML=hotels.map(h=>`<div class="card"><img src="${h.img}"><div class="card-body"><span class="badge">Verified</span><h3>${h.name}</h3><p>${h.loc}</p><div class="price">${fmt(h.priceNGN)} / night</div><button class="btn-gold" onclick="book('${h.name}')">Book Now</button></div></div>`).join('');
-  document.getElementById('carGrid').innerHTML=cars.map(c=>`<div class="card"><img src="${c.img}"><div class="card-body"><span class="badge">Verified</sp
+// ===== REPLACE THESE 2 LINES ONLY - ONCE =====
+var SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+var SUPABASE_KEY = "YOUR-ANON-KEY-HERE";
+var supabaseClient = null;
+try{ if(SUPABASE_URL.indexOf("YOUR-PROJECT")===-1 && window.supabase){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){ supabaseClient=null; }
+
+var rates={NGN:1,USD:0.00065,GBP:0.00051,EUR:0.00060};
+var symbols={NGN:"₦",USD:"$",GBP:"£",EUR:"€"};
+var cur="NGN";
+var currentUser=null; try{ currentUser=JSON.parse(localStorage.getItem("tb_user")||"null"); }catch(e){ currentUser=null; }
+var bookings=[]; try{ bookings=JSON.parse(localStorage.getItem("tb_bookings")||"[]"); }catch(e){ bookings=[]; }
+var favs=[]; try{ favs=JSON.parse(localStorage.getItem("tb_favs")||"[]"); }catch(e){ favs=[]; }
+var userListings=[]; try{ userListings=JSON.parse(localStorage.getItem("tb_userListings")||"[]"); }catch(e){ userListings=[]; }
+var tickets=[]; var audit=[]; var currentBot="Ada"; var currentBooking=null; var searchType="hotel";
+
+function fmt(n){ return symbols[cur]+Math.round(n*(rates[cur]||1)).toLocaleString(); }
+function changeCurrency(v){ cur=v; renderAll(); }
+function setPill(t,btn){ searchType=t; document.querySelectorAll(".pills button").forEach(function(b){b.classList.remove("active")}); if(btn) btn.classList.add("active"); }
+function openModal(id){ var m=document.getElementById(id); if(m) m.classList.add("open"); if(id==="socialModal") renderSocial(); }
+function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove("open"); }
+function saveAll(){ try{localStorage.setItem("tb_bookings",JSON.stringify(bookings));localStorage.setItem("tb_favs",JSON.stringify(favs));localStorage.setItem("tb_user",JSON.stringify(currentUser));localStorage.setItem("tb_userListings",JSON.stringify(userListings));}catch(e){} }
+
+// ===== UPLOAD - NO CODE NEEDED AFTER THIS =====
+// Show preview immediately from phone, no upload yet
+function previewFile(input, previewId){
+  var box=document.getElementById(previewId); if(!box) return; box.innerHTML="";
+  if(!input.files) return;
+  for(var i=0;i<input.files.length;i++){
+    var f=input.files[i];
+    if(f.type.indexOf("image")!==-1){
+      var url=URL.createObjectURL(f);
+      box.innerHTML+='<img src="'+url+'">';
+    } else {
+      box.innerHTML+='<p>📄 '+f.name+' ready to upload</p>';
+    }
+  }
+}
+// Real upload to Supabase Storage - returns public URL
+async function uploadToSupabase(file, bucket){
+  if(!supabaseClient){ return URL.createObjectURL(file); } // Demo mode - show locally
+  var fileName = Date.now()+"-"+Math.floor(Math.random()*9999)+"-"+file.name.replace(/\s/g,"_");
+  var res = await supabaseClient.storage.from(bucket).upload(fileName, file);
+  if(res.error){ alert("Upload failed: "+res.error.message); return null; }
+  var pub = supabaseClient.storage.from(bucket).getPublicUrl(fileName);
+  return pub.data.publicUrl;
+}
+function postSocial(){ alert("Photo Posted ✅ E go show for Social Feed after Admin approve."); closeModal("socialModal"); }
+function uploadCAC(){ var f=document.getElementById("cacFile").files[0]; if(!f){ alert("Pick CAC file first"); return; } alert("CAC Uploaded ✅ E go show for customers now."); closeModal("cacModal"); }
+
+var hotels=[
+{id:1,title:"Eko Hotel & Suites",loc:"Lagos",price:125000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",desc:"Luxury hotel, pool, gym."},
+{id:2,title:"Transcorp Hilton Abuja",loc:"Abuja",price:145000,img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600",desc:"5-star, central Abuja."}
+];
+var cars=[
+{id:101,title:"Toyota Camry 2022",loc:"Lagos",price:45000,img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600",desc:"Automatic, AC."},
+{id:102,title:"Range Rover Sport",loc:"Abuja",price:95000,img:"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=600",desc:"Luxury SUV, driver."}
+];
+var flights=[
+{id:201,title:"Lagos → London",loc:"Lagos → London",price:850000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",desc:"Direct • 6h 30m"},
+{id:202,title:"Abuja → Dubai",loc:"Abuja → Dubai",price:720000,img:"https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600",desc:"1 Stop • 8h"}
+];
+var tours=[
+{id:301,title:"Obudu Mountain Tour",loc:"Calabar",price:120000,img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",desc:"3 Days, guide."}
+];
+
+function cardHTML(item,type){
+  return '<div class="card"><img src="'+item.img+'"><div class="pad"><span class="badge">'+item.loc+'</span><h3>'+item.title+'</h3><p>'+item.desc+'</p><div class="flex" style="justify-content:space-between"><span class="price">'+fmt(item.price)+'</span></div><button class="btn-gold" style="width:100%;margin-top:8px" onclick="openBook('+item.id+',\''+type+'\')">Book Now</button></div></div>';
+}
+function renderAll(){
+  var h=document.getElementById("hotelGrid"); if(h) h.innerHTML=hotels.map(function(x){return cardHTML(x,"hotel")}).join("");
+  var c=document.getElementById("carGrid"); if(c) c.innerHTML=cars.map(function(x){return cardHTML(x,"car")}).join("");
+  var f=document.getElementById("flightGrid"); if(f) f.innerHTML=flights.map(function(x){return cardHTML(x,"flight")}).join("");
+  var t=document.getElementById("tourGrid"); if(t) t.innerHTML=tours.map(function(x){return cardHTML(x,"tour")}).join("");
+  var u=document.getElementById("userListingsGrid");
+  if(u){
+    if(userListings.length===0) u.innerHTML="<p>No uploaded listings yet. Click List Car / Property to upload your own 👇</p>";
+    else u.innerHTML=userListings.map(function(x){ return '<div class="card"><img src="'+x.img+'"><div class="pad"><span class="badge">'+x.loc+' • '+x.status+'</span><h3>'+x.title+'</h3><p>'+x.desc
