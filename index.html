@@ -1,1 +1,287 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Troista Travel - Houses, Cars, Tours, Flights</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f6f7f9;color:#111}
+header{background:#0b1e3a;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:10px}
+header b{font-size:22px}header b span{color:#f5b301}
+nav{display:flex;gap:12px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;font-size:14px}
+.hero{background:linear-gradient(90deg,#0b1e3a,#0e4d8c);color:#fff;padding:30px 18px;text-align:center}
+.hero h1{margin:0;font-size:30px}
+.search{max-width:950px;margin:16px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.search input,.search select{padding:12px;border-radius:10px;border:0;min-width:150px;flex:1}
+.search button{background:#f5b301;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0}
+.box input,.box select,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b1e3a;color:#fff;font-weight:700;cursor:pointer;margin-top:8px}
+.btn2{background:#f5b301;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.card img{width:100%;height:170px;object-fit:cover}
+.card div{padding:12px}.price{font-weight:800;color:#0e4d8c}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:10px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer}.tabs button.active{background:#0b1e3a;color:#fff}
+.chatwin{height:200px;overflow:auto;border:1px solid #ddd;border-radius:10px;padding:10px;background:#f9fbff}
+.msg{padding:8px;border-radius:10px;margin:6px 0;background:#e8f5e9}
+.msg.me{background:#0b1e3a;color:#fff;margin-left:auto;max-width:85%}
+pre{white-space:pre-wrap;background:#0b1e3a;color:#c8f5c8;padding:12px;border-radius:10px;font-size:11px;overflow:auto;max-height:250px}
+footer{background:#0b1e3a;color:#fff;text-align:center;padding:18px}
+.err{color:#c00;font-weight:700}.ok{color:#1a7a2e;font-weight:700}
+</style>
+</head>
+<body>
+<header><b>TROISTA <span>TRAVEL</span></b><nav><a href="#listings">Houses</a><a href="#cars">Cars</a><a href="#tours">Tours</a><a href="#book">Booking</a><a href="#admin">Admin</a><a href="#chat">Chat</a></nav></header>
+<div class="hero"><h1>Book Houses, Cars, Tours & Flights - Pay On App</h1><p>Mastercard, Verve, Visa via Paystack • Bank Transfer • USSD • PayPal • Stripe • NGN USD EUR GBP GHS KES ZAR CAD</p><div class="search"><input id="q" placeholder="Search Lekki, Abuja, Dubai..."><select id="cur"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="GHS">GHS ₵</option><option value="KES">KES KSh</option><option value="ZAR">ZAR R</option><option value="CAD">CAD C$</option></select><button onclick="searchAll()">Search</button></div><p id="connMsg">⏳ Connecting...</p></div>
+<div class="wrap">
+<!-- PART 1 - SUPABASE -->
+<div class="box"><h2>Part 1 - Supabase Connection</h2><input id="sbUrl" placeholder="https://xyz.supabase.co"><input id="sbKey" placeholder="Anon Key - eyJ..."><button class="btn btn2" onclick="saveSupabase()">Save & Test</button><p id="saveMsg"></p></div>
+<!-- PART 2 - LISTINGS -->
+<div class="box"><h2>Part 2 - Houses / Cars / Tours</h2><div class="tabs"><button id="tab-listings" class="active" onclick="showTab('listings',this)">Houses</button><button onclick="showTab('cars',this)">Cars</button><button onclick="showTab('tours',this)">Tours</button></div><p id="loadMsg"></p><div id="listings"><h3>Houses</h3><div class="grid" id="listingsGrid">Loading...</div></div><div id="cars" style="display:none"><h3>Cars</h3><div class="grid" id="carsGrid"></div></div><div id="tours" style="display:none"><h3>Tours</h3><div class="grid" id="toursGrid"></div></div><div id="testi"></div></div>
+<!-- PART 3 - STORAGE -->
+<div class="box"><h2>Part 3 - Storage - 5 Buckets</h2><p>🔒 kyc-documents (Private) • 🔒 certificates (Private + Watermark) • 🌍 blog-photos (Public) • 🌍 listing-photos (Public) • 🌍 marketplace-media (Public)</p><p style="color:#c00;font-size:13px">Delete kyc-docs + market-media in Dashboard only, NOT in SQL.</p><select id="uploadBucket"><option value="listing-photos">listing-photos</option><option value="blog-photos">blog-photos</option><option value="marketplace-media">marketplace-media</option><option value="kyc-documents">kyc-documents</option><option value="certificates">certificates</option></select><input id="uploadFileInput" type="file" accept="image/*,.pdf"><button class="btn" onclick="uploadFileFn()">Upload</button><p id="uploadMsg"></p></div>
+<!-- PART 4 - AUTH -->
+<div class="box"><h2>Part 4 - Login + Contracts</h2><p id="authMsg">Not logged in</p><input id="email" placeholder="Email - YOUR-GMAIL@gmail.com"><input id="name" placeholder="Full Name - YOUR-NAME"><input id="phone" placeholder="Phone"><select id="roleSelect"><option value="buyer">Buyer</option><option value="seller">Seller</option></select><button class="btn" onclick="loginFn()">Login / Sign Up</button><button class="btn btn2" onclick="signContractFn('BUYER')">Sign BUYER Contract</button><button class="btn" onclick="signContractFn('SELLER')">Sign SELLER Contract</button><p id="contractMsg"></p><h3>Seller Org - Org Name = Account Name</h3><input id="orgName" placeholder="Org Name"><input id="accountName" placeholder="Account Name - Must Match"><input id="accountNumber" placeholder="Account Number"><input id="bankName" placeholder="Bank Name"><button class="btn" onclick="saveOrgFn()">Save Seller Org</button><p id="orgMsg"></p></div>
+<!-- PART 5 - SELL -->
+<div class="box"><h2>Part 5 - Sell - Add Listing</h2><select id="sellType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option></select><input id="sellTitle" placeholder="Title"><input id="sellPlace" placeholder="Place"><input id="sellPrice" type="number" placeholder="Price NGN"><input id="sellImg" placeholder="Photo URL"><button class="btn btn2" onclick="createListingFn()">Publish Listing</button><p id="sellMsg"></p><h3>Viewing + Price Report</h3><input id="viewId" placeholder="Listing ID for Viewing - e.g LST-1001"><button class="btn" onclick="viewingFn()">Request Viewing</button><input id="repId" placeholder="Listing ID to Report"><input id="repReason" placeholder="Reason - Fake price"><button class="btn" onclick="reportFn()" style="background:#c00">Report Fake Price</button><p id="repMsg"></p></div>
+<!-- PART 6 - BOOKING -->
+<div class="box" id="book"><h2>Part 6 - Book + Flight + Insurance</h2><input id="bookTitle" placeholder="Title"><select id="bookType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option><option value="flight">Flight</option><option value="insurance">Insurance</option></select><input id="bookPrice" type="number" placeholder="Price NGN"><input id="bookSeller" placeholder="Seller Email"><input id="bkRef" placeholder="Check Ref - e.g BK-1234"><button class="btn btn2" onclick="bookFn()">Book Now - Get Ref</button><button class="btn" onclick="checkBookingFn()">Check Booking</button><p id="bookMsg"></p><div id="bookResult"></div></div>
+<!-- PART 7 - PAYMENT -->
+<div class="box"><h2>Part 7 - Payment</h2><input id="payRef" placeholder="Booking Ref - BK-1234"><input id="payAmount" type="number" placeholder="Amount NGN"><select id="payGateway"><option value="PAYSTACK">PAYSTACK</option><option value="PAYPAL">PAYPAL</option><option value="STRIPE">STRIPE</option></select><select id="payMethod"><option value="CARD">CARD</option><option value="BANK_TRANSFER">BANK_TRANSFER</option><option value="USSD">USSD</option><option value="PAYPAL">PAYPAL</option><option value="STRIPE">STRIPE</option></select><select id="payCard"><option value="MASTERCARD">MASTERCARD</option><option value="VERVE">VERVE</option><option value="VISA">VISA</option><option value="AMEX">AMEX</option></select><button class="btn" style="background:#1a7a2e" onclick="payFn()">Pay Now</button><p id="payMsg"></p></div>
+<!-- PART 8 - ADMIN -->
+<div class="box" id="admin"><h2>Part 8 - Admin - Admin Only</h2><button class="btn btn2" onclick="loadAdminFn()">Load Admin</button><div id="adminMsg"></div><div id="adminData"></div><input id="blockEmail" placeholder="Email to Block"><button class="btn" style="background:#c00" onclick="blockFn()">Block User</button></div>
+<!-- PART 9 - CHAT + BOT -->
+<div class="box" id="chat"><h2>Part 9 - Chat + Bot</h2><input id="chatRef" placeholder="Booking Ref - BK-1234"><div class="chatwin" id="chatWin"><p>No messages</p></div><input id="chatMsg" placeholder="Type message..."><button class="btn" onclick="sendChatFn()">Send Chat</button><button class="btn btn2" onclick="loadChatFn()">Load Chat</button><hr><input id="botQ" placeholder="Ask Bot - How do I pay?"><button class="btn btn2" onclick="askBotFn()">Ask Bot</button><p id="botAns"></p></div>
+<!-- PART 10 - WITHDRAW + SQL -->
+<div class="box"><h2>Part 10 - Withdraw + SQL</h2><input id="wdAmount" type="number" placeholder="Withdraw Amount NGN"><button class="btn" onclick="withdrawFn()">Request Withdraw</button><p id="wdMsg"></p><h3>SQL - CODE 1</h3><pre>ALTER DATABASE postgres REFRESH COLLATION VERSION;</pre><h3>SQL - CODE 2 - Change YOUR-NAME + YOUR-GMAIL</h3><pre id="sqlCode">Loading...</pre><button class="btn btn2" onclick="copySQLFn()">Copy CODE 2</button></div>
+</div>
+<footer>© Troista Travel - Part 1-10 - Pay On App - Admin Sends To Seller</footer>
+<script>
+let SUPABASE_URL = localStorage.getItem('TROISTA_URL') || '';
+let SUPABASE_KEY = localStorage.getItem('TROISTA_KEY') || '';
+let supabase = null;
+let pendingBooking = null;
+let lastRef = '';
+function initSupabase(){
+  if(!SUPABASE_URL || !SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY || SUPABASE_KEY.length < 20){
+    document.getElementById('connMsg').innerHTML = '<span class="err">❌ Paste Supabase URL + Anon Key in Part 1 + Save</span>';
+    return false;
+  }
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  document.getElementById('connMsg').innerHTML = '<span class="ok">✅ Connected: ' + SUPABASE_URL + '</span>';
+  return true;
+}
+function getEmail(){ return (document.getElementById('email') ? document.getElementById('email').value.trim() : '') || localStorage.getItem('troista_email') || ''; }
+function saveSupabase(){
+  let u = document.getElementById('sbUrl').value.trim();
+  let k = document.getElementById('sbKey').value.trim();
+  if(!u.startsWith('https://') || !u.includes('supabase.co')){ alert('URL must be https://xyz.supabase.co'); return; }
+  if(k.length < 20){ alert('Paste full Anon Key'); return; }
+  localStorage.setItem('TROISTA_URL', u); localStorage.setItem('TROISTA_KEY', k);
+  SUPABASE_URL = u; SUPABASE_KEY = k;
+  document.getElementById('saveMsg').innerHTML = '✅ Saved - Testing...';
+  initSupabase(); loadAll();
+}
+function cur(){ return document.getElementById('cur').value; }
+function convert(p){ let rates={NGN:1500,USD:1,EUR:0.92,GBP:0.79,GHS:15.5,KES:130,ZAR:18.5,CAD:1.36}; let sym={NGN:'₦',USD:'$',EUR:'€',GBP:'£',GHS:'₵',KES:'KSh',ZAR:'R',CAD:'C$'}; let c=cur(); let v=(Number(p)/1500)*rates[c]; return sym[c]+' '+v.toLocaleString(undefined,{maximumFractionDigits:0}); }
+function showTab(id,btn){ ['listings','cars','tours'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+function searchAll(){ loadAll(document.getElementById('q').value); }
+async function loadAll(filter){
+  if(!initSupabase()) return;
+  try{
+    let {data:l} = await supabase.from('listings').select('*').eq('is_active',true);
+    let {data:c} = await supabase.from('cars').select('*').eq('is_active',true);
+    let {data:t} = await supabase.from('tours').select('*').eq('is_active',true);
+    let {data:te} = await supabase.from('testimonies').select('*').eq('is_approved',true);
+    let f=(filter||'').toLowerCase();
+    let fl=(l||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
+    let fc=(c||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
+    let ft=(t||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
+    document.getElementById('listingsGrid').innerHTML = fl.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'house','${x.seller_email||''}')">Book</button></div></div>`).join('')||'No houses';
+    document.getElementById('carsGrid').innerHTML = fc.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'car','${x.seller_email||''}')">Book</button></div></div>`).join('')||'No cars';
+    document.getElementById('toursGrid').innerHTML = ft.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'tour','')">Book Tour</button></div></div>`).join('')||'No tours';
+    document.getElementById('testi').innerHTML = (te||[]).map(x=>`<p><b>${x.name}</b> - ${x.text}</p>`).join('');
+    document.getElementById('loadMsg').innerHTML = '✅ Loaded: '+fl.length+' Houses, '+fc.length+' Cars, '+ft.length+' Tours';
+  }catch(e){ document.getElementById('loadMsg').innerHTML = '❌ '+e.message+' - Run CODE 1 + CODE 2 in Supabase SQL'; }
+}
+function selectBook(title,price,type,seller){ pendingBooking={title,price,type,seller}; document.getElementById('bookTitle').value=title; document.getElementById('bookType').value=type; document.getElementById('bookPrice').value=price; document.getElementById('bookSeller').value=seller||''; document.getElementById('bookMsg').innerHTML='Selected: '+title+' - Click Book Now'; document.getElementById('book').scrollIntoView({behavior:'smooth'}); }
+async function uploadFileFn(){
+  if(!initSupabase()) return;
+  let f=document.getElementById('uploadFileInput').files[0]; let b=document.getElementById('uploadBucket').value;
+  if(!f){ alert('Choose file'); return; }
+  let path=Date.now()+'_'+f.name.replace(/\s/g,'_');
+  let {error}=await supabase.storage.from(b).upload(path,f);
+  document.getElementById('uploadMsg').innerHTML = error ? '❌ '+error.message : '✅ Uploaded to '+b+' - '+path;
+}
+async function loginFn(){
+  if(!initSupabase()) return;
+  let email=getEmail(); let name=document.getElementById('name').value.trim()||'User'; let phone=document.getElementById('phone').value.trim(); let role=document.getElementById('roleSelect').value;
+  if(!email.includes('@')){ alert('Enter valid email'); return; }
+  let {data,error}=await supabase.from('users').upsert([{name,email,phone,role}],{onConflict:'email'}).select().single();
+  if(error){ document.getElementById('authMsg').innerHTML='❌ '+error.message; return; }
+  localStorage.setItem('troista_email',email); localStorage.setItem('troista_name',name);
+  document.getElementById('authMsg').innerHTML='✅ Logged in as '+email+' - Role: '+data.role;
+}
+async function signContractFn(type){
+  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
+  let {error}=await supabase.from('contracts').upsert([{user_email:email,contract_type:type,signed:true,signed_at:new Date().toISOString()}],{onConflict:'user_email,contract_type'});
+  document.getElementById('contractMsg').innerHTML = error ? '❌ '+error.message : '✅ '+type+' Contract Signed';
+}
+async function saveOrgFn(){
+  if(!initSupabase()) return; let email=getEmail(); let org=document.getElementById('orgName').value.trim(); let acc=document.getElementById('accountName').value.trim();
+  if(org.toLowerCase()!==acc.toLowerCase()){ document.getElementById('orgMsg').innerHTML='❌ Org Name must = Account Name'; return; }
+  let {error}=await supabase.from('seller_org').upsert([{user_email:email,org_name:org,account_name:acc,account_number:document.getElementById('accountNumber').value, bank_name:document.getElementById('bankName').value, name_match:true}],{onConflict:'user_email'});
+  document.getElementById('orgMsg').innerHTML = error ? '❌ '+error.message : '✅ Seller Org Saved';
+}
+async function createListingFn(){
+  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
+  let type=document.getElementById('sellType').value; let title=document.getElementById('sellTitle').value.trim(); let place=document.getElementById('sellPlace').value.trim(); let price=Number(document.getElementById('sellPrice').value); let img=document.getElementById('sellImg').value.trim();
+  if(!title||!price){ alert('Enter Title + Price'); return; }
+  let error=null;
+  if(type==='house'){ let r=await supabase.from('listings').insert([{listing_id:'LST-'+Math.floor(1000+Math.random()*9000),type:'house',title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; }
+  else if(type==='car'){ let r=await supabase.from('cars').insert([{car_id:'CAR-'+Math.floor(1000+Math.random()*9000),title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; }
+  else { let r=await supabase.from('tours').insert([{title,country:place,place,price,currency:'NGN',img_url:img}]); error=r.error; }
+  document.getElementById('sellMsg').innerHTML = error ? '❌ '+error.message : '✅ Published: '+title;
+  if(!error) loadAll();
+}
+async function viewingFn(){
+  if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('viewId').value.trim();
+  if(!lid){ alert('Enter Listing ID'); return; }
+  let {error}=await supabase.from('viewings').insert([{viewing_id:'VW-'+Math.floor(1000+Math.random()*9000),listing_id:lid,title:lid,buyer_email:email,status:'PENDING'}]);
+  document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Viewing Requested';
+}
+async function reportFn(){
+  if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('repId').value.trim(); let reason=document.getElementById('repReason').value.trim();
+  if(!lid||!reason){ alert('Enter ID + Reason'); return; }
+  let {error}=await supabase.from('price_reports').insert([{report_id:'RP-'+Math.floor(1000+Math.random()*9000),listing_id:lid,type:'car',reporter_email:email,reason,status:'PENDING - Admin Review'}]);
+  document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Reported - Admin will review';
+}
+async function bookFn(){
+  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
+  let title=document.getElementById('bookTitle').value.trim(); let type=document.getElementById('bookType').value; let price=Number(document.getElementById('bookPrice').value); let seller=document.getElementById('bookSeller').value.trim();
+  if(!title||!price){ alert('Enter Title + Price'); return; }
+  let ref='BK-'+Math.floor(1000+Math.random()*9000);
+  let {error}=await supabase.from('bookings').insert([{ref,title,booking_type:type,price,currency:'NGN',buyer_email:email,buyer_name:localStorage.getItem('troista_name')||'Buyer',seller_email:seller,contract_accepted:true,status:'CONFIRMED - Paid On App - Admin Sends To Seller',payment_status:'PENDING',gateway:'PAYSTACK',payment_method:'CARD'}]);
+  if(error){ document.getElementById('bookMsg').innerHTML='❌ '+error.message; return; }
+  lastRef=ref; document.getElementById('payRef').value=ref; document.getElementById('payAmount').value=price; document.getElementById('bookMsg').innerHTML='✅ Booked! Ref: '+ref+' - Now pay in Part 7';
+}
+async function checkBookingFn(){
+  if(!initSupabase()) return; let ref=document.getElementById('bkRef').value.trim(); if(!ref){ alert('Enter Ref'); return; }
+  let {data,error}=await supabase.from('bookings').select('*').eq('ref',ref).single();
+  if(error||!data){ document.getElementById('bookResult').innerHTML='❌ Not found: '+ref; return; }
+  document.getElementById('bookResult').innerHTML='<p><b>'+data.title+'</b> - '+data.ref+' - '+data.status+' - Payment: '+data.payment_status+'</p>';
+}
+async function payFn(){
+  if(!initSupabase()) return; let email=getEmail(); let ref=document.getElementById('payRef').value.trim(); let amount=Number(document.getElementById('payAmount').value); let gw=document.getElementById('payGateway').value; let method=document.getElementById('payMethod').value; let card=document.getElementById('payCard').value;
+  if(!ref||!amount){ alert('Enter Ref + Amount'); return; }
+  let {data:bk}=await supabase.from('bookings').select('*').eq('ref',ref).single();
+  if(!bk){ document.getElementById('payMsg').innerHTML='❌ Booking not found'; return; }
+  let gref=gw+'-'+Math.floor(100000+Math.random()*900000);
+  let {error}=await supabase.from('payments').insert([{booking_ref:ref,gateway:gw,paystack_ref:gw==='PAYSTACK'?gref:null,paypal_order_id:gw==='PAYPAL'?gref:null,stripe_payment_id:gw==='STRIPE'?gref:null,buyer_email:email,seller_email:bk.seller_email||'',amount,currency:'NGN',amount_usd:amount/1500,payment_method:method,card_type:method==='CARD'?card:null,status:'SUCCESS',verified:true,verified_at:new Date().toISOString()}]);
+  if(error){ document.getElementById('payMsg').innerHTML='❌ '+error.message; return; }
+  await supabase.from('bookings').update({payment_status:'SUCCESS',gateway:gw,payment_method:method,card_type:method==='CARD'?card:null}).eq('ref',ref);
+  document.getElementById('payMsg').innerHTML='✅ Payment SUCCESS - '+gref+' - Admin will send to seller';
+}
+async function loadAdminFn(){
+  if(!initSupabase()) return; let email=getEmail();
+  let {data:u}=await supabase.from('users').select('*').eq('email',email).single();
+  if(!u||u.role!=='admin'){ document.getElementById('adminMsg').innerHTML='❌ Not Admin - Only YOUR-GMAIL@gmail.com'; return; }
+  let {data:b}=await supabase.from('bookings').select('*').order('created_at',{ascending:false}).limit(20);
+  document.getElementById('adminData').innerHTML=(b||[]).map(x=>`<p><b>${x.ref}</b> - ${x.title} - ₦${Number(x.price).toLocaleString()} - ${x.payment_status} - <button onclick="sendToSellerFn('${x.ref}')">Send To Seller</button></p>`).join('')||'No bookings';
+  document.getElementById('adminMsg').innerHTML='✅ Admin OK';
+}
+async function sendToSellerFn(ref){ await supabase.from('bookings').update({admin_sent_to_seller:true,admin_sent_at:new Date().toISOString()}).eq('ref',ref); alert('Sent '+ref+' to seller'); loadAdminFn(); }
+async function blockFn(){
+  if(!initSupabase()) return; let e=document.getElementById('blockEmail').value.trim();
+  if(!e){ alert('Enter email'); return; }
+  await supabase.from('blocked_users').insert([{email:e,reason:'Admin blocked'}]);
+  await supabase.from('users').update({is_blocked:true}).eq('email',e);
+  alert('Blocked: '+e);
+}
+async function loadChatFn(){
+  if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); if(!ref){ alert('Enter Ref'); return; }
+  let {data}=await supabase.from('chats').select('*').eq('ref',ref).order('created_at',{ascending:true});
+  document.getElementById('chatWin').innerHTML=(data||[]).map(m=>`<div class="msg ${m.from_email===getEmail()?'me':''}"><b>${m.from_name}:</b> ${m.message}</div>`).join('')||'No messages';
+}
+async function sendChatFn(){
+  if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); let msg=document.getElementById('chatMsg').value.trim(); let email=getEmail();
+  if(!ref||!msg){ alert('Enter Ref + Message'); return; }
+  await supabase.from('chats').insert([{ref,from_name:localStorage.getItem('troista_name')||email,from_email:email,message:msg}]);
+  document.getElementById('chatMsg').value=''; loadChatFn();
+}
+async function askBotFn(){
+  let q=document.getElementById('botQ').value.trim(); if(!q) return;
+  let reply='Contact Admin. Try: How do I pay? How do I book? Where is my booking?';
+  try{
+    if(initSupabase()){
+      let {data}=await supabase.from('bot_faqs').select('*').eq('is_active',true);
+      let lower=q.toLowerCase();
+      let found=(data||[]).find(f=>(f.keywords||'').toLowerCase().split(',').some(k=>k&&lower.includes(k.trim())));
+      if(found) reply=found.answer;
+      await supabase.from('bot_messages').insert([{user_email:getEmail()||'guest',user_message:q,bot_reply:reply,intent:'general'}]);
+    }
+  }catch(e){ reply='Bot Error: '+e.message; }
+  document.getElementById('botAns').innerHTML='🤖 Bot: '+reply;
+}
+async function withdrawFn(){
+  if(!initSupabase()) return; let email=getEmail(); let amt=Number(document.getElementById('wdAmount').value);
+  if(!amt){ alert('Enter Amount'); return; }
+  let {error}=await supabase.from('withdraw_requests').insert([{withdraw_id:'WD-'+Math.floor(1000+Math.random()*9000),seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email,amount:amt,currency:'NGN',status:'PENDING - Admin Review'}]);
+  document.getElementById('wdMsg').innerHTML = error ? '❌ '+error.message : '✅ Withdraw Requested - Admin will review';
+}
+function copySQLFn(){ navigator.clipboard.writeText(FULL_SQL); alert('CODE 2 Copied'); }
+const FULL_SQL = `CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+DROP TABLE IF EXISTS bot_messages CASCADE; DROP TABLE IF EXISTS bot_faqs CASCADE; DROP TABLE IF EXISTS exchange_rates CASCADE; DROP TABLE IF EXISTS payments CASCADE; DROP TABLE IF EXISTS chats CASCADE; DROP TABLE IF EXISTS notifications CASCADE; DROP TABLE IF EXISTS withdraw_requests CASCADE; DROP TABLE IF EXISTS price_reports CASCADE; DROP TABLE IF EXISTS viewings CASCADE; DROP TABLE IF EXISTS blocked_users CASCADE; DROP TABLE IF EXISTS contracts CASCADE; DROP TABLE IF EXISTS seller_org CASCADE; DROP TABLE IF EXISTS insurance CASCADE; DROP TABLE IF EXISTS flights CASCADE; DROP TABLE IF EXISTS bookings CASCADE; DROP TABLE IF EXISTS cars CASCADE; DROP TABLE IF EXISTS listings CASCADE; DROP TABLE IF EXISTS tours CASCADE; DROP TABLE IF EXISTS testimonies CASCADE; DROP TABLE IF EXISTS users CASCADE;
+CREATE TABLE users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, phone TEXT, role TEXT NOT NULL DEFAULT 'buyer', is_blocked BOOLEAN NOT NULL DEFAULT false, admin_password_set BOOLEAN NOT NULL DEFAULT false, is_admin_locked BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT users_role_check CHECK (role IN ('buyer','seller','admin')));
+CREATE TABLE seller_org (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT UNIQUE NOT NULL, org_name TEXT NOT NULL, account_name TEXT NOT NULL, account_number TEXT, bank_name TEXT, name_match BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT seller_name_equals_account CHECK (lower(trim(org_name)) = lower(trim(account_name))));
+CREATE TABLE contracts (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT NOT NULL, contract_type TEXT NOT NULL, signed BOOLEAN NOT NULL DEFAULT false, signed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT contracts_type_check CHECK (contract_type IN ('BUYER','SELLER')), CONSTRAINT contracts_user_type_unique UNIQUE (user_email, contract_type));
+CREATE TABLE tours (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT NOT NULL, country TEXT, place TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', img_url TEXT, is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE listings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), listing_id TEXT UNIQUE, type TEXT NOT NULL DEFAULT 'house', title TEXT NOT NULL, place TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', img_url TEXT, seller_name TEXT, seller_email TEXT, is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE cars (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), car_id TEXT UNIQUE, title TEXT NOT NULL, place TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', img_url TEXT, seller_name TEXT, seller_email TEXT, is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE testimonies (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT, text TEXT, is_approved BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE exchange_rates (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), currency TEXT UNIQUE NOT NULL, rate_to_usd NUMERIC NOT NULL, symbol TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+INSERT INTO exchange_rates (currency, rate_to_usd, symbol) VALUES ('NGN', 1500, '₦'), ('USD', 1, '$'), ('EUR', 0.92, '€'), ('GBP', 0.79, '£'), ('GHS', 15.5, '₵'), ('KES', 130, 'KSh'), ('ZAR', 18.5, 'R'), ('CAD', 1.36, 'C$');
+CREATE TABLE bookings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, title TEXT NOT NULL, booking_type TEXT NOT NULL DEFAULT 'house', price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', price_usd NUMERIC, status TEXT NOT NULL DEFAULT 'CONFIRMED - Paid On App - Admin Sends To Seller', buyer_name TEXT, buyer_email TEXT NOT NULL, buyer_phone TEXT, seller_name TEXT, seller_email TEXT, from_city TEXT, to_city TEXT, travel_date DATE, guests INT NOT NULL DEFAULT 1, contract_accepted BOOLEAN NOT NULL DEFAULT true, admin_sent_to_seller BOOLEAN NOT NULL DEFAULT false, admin_sent_at TIMESTAMPTZ, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT bookings_type_check CHECK (booking_type IN ('house','car','flight','tour','insurance')), CONSTRAINT bookings_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT bookings_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE')), CONSTRAINT bookings_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT bookings_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT bookings_pay_status_check CHECK (payment_status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
+CREATE TABLE payments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), booking_ref TEXT NOT NULL, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, buyer_email TEXT NOT NULL, seller_email TEXT, amount NUMERIC NOT NULL, currency TEXT NOT NULL DEFAULT 'NGN', amount_usd NUMERIC, payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, status TEXT NOT NULL DEFAULT 'PENDING', paystack_response JSONB, paypal_response JSONB, stripe_response JSONB, verified BOOLEAN NOT NULL DEFAULT false, verified_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT payments_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE')), CONSTRAINT payments_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT payments_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT payments_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT payments_status_check CHECK (status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
+CREATE TABLE flights (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, from_code TEXT, to_code TEXT, airline TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', travel_date DATE, passengers INT NOT NULL DEFAULT 1, cabin_class TEXT NOT NULL DEFAULT 'economy', status TEXT NOT NULL DEFAULT 'CONFIRMED - Paid On App', buyer_email TEXT, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE insurance (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, insurance_type TEXT, from_city TEXT, to_city TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', status TEXT NOT NULL DEFAULT 'CONFIRMED - Insurance Active', buyer_email TEXT, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE viewings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), viewing_id TEXT UNIQUE, listing_id TEXT, title TEXT, buyer_name TEXT, buyer_email TEXT, seller_email TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE price_reports (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), report_id TEXT UNIQUE, listing_id TEXT, type TEXT NOT NULL DEFAULT 'car', reporter_email TEXT, reason TEXT, status TEXT NOT NULL DEFAULT 'PENDING - Admin Review', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE withdraw_requests (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), withdraw_id TEXT UNIQUE, seller_name TEXT, seller_email TEXT, amount NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', status TEXT NOT NULL DEFAULT 'PENDING - Admin Review', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE chats (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT NOT NULL, from_name TEXT, from_email TEXT, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE notifications (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), to_email TEXT NOT NULL, type TEXT, message TEXT, is_read BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE blocked_users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT UNIQUE NOT NULL, reason TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE bot_faqs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), question TEXT NOT NULL, answer TEXT NOT NULL, keywords TEXT, is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE bot_messages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT, user_message TEXT NOT NULL, bot_reply TEXT NOT NULL, intent TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+INSERT INTO storage.buckets (id, name, public) VALUES ('kyc-documents','kyc-documents', false) ON CONFLICT (id) DO UPDATE SET public = false;
+INSERT INTO storage.buckets (id, name, public) VALUES ('certificates','certificates', false) ON CONFLICT (id) DO UPDATE SET public = false;
+INSERT INTO storage.buckets (id, name, public) VALUES ('blog-photos','blog-photos', true) ON CONFLICT (id) DO UPDATE SET public = true;
+INSERT INTO storage.buckets (id, name, public) VALUES ('listing-photos','listing-photos', true) ON CONFLICT (id) DO UPDATE SET public = true;
+INSERT INTO storage.buckets (id, name, public) VALUES ('marketplace-media','marketplace-media', true) ON CONFLICT (id) DO UPDATE SET public = true;
+ALTER TABLE users ENABLE ROW LEVEL SECURITY; ALTER TABLE seller_org ENABLE ROW LEVEL SECURITY; ALTER TABLE contracts ENABLE ROW LEVEL SECURITY; ALTER TABLE tours ENABLE ROW LEVEL SECURITY; ALTER TABLE listings ENABLE ROW LEVEL SECURITY; ALTER TABLE cars ENABLE ROW LEVEL SECURITY; ALTER TABLE testimonies ENABLE ROW LEVEL SECURITY; ALTER TABLE exchange_rates ENABLE ROW LEVEL SECURITY; ALTER TABLE bookings ENABLE ROW LEVEL SECURITY; ALTER TABLE payments ENABLE ROW LEVEL SECURITY; ALTER TABLE flights ENABLE ROW LEVEL SECURITY; ALTER TABLE insurance ENABLE ROW LEVEL SECURITY; ALTER TABLE viewings ENABLE ROW LEVEL SECURITY; ALTER TABLE price_reports ENABLE ROW LEVEL SECURITY; ALTER TABLE withdraw_requests ENABLE ROW LEVEL SECURITY; ALTER TABLE chats ENABLE ROW LEVEL SECURITY; ALTER TABLE notifications ENABLE ROW LEVEL SECURITY; ALTER TABLE blocked_users ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_faqs ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "tours_select" ON tours FOR SELECT USING (true); CREATE POLICY "tours_insert" ON tours FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "listings_select" ON listings FOR SELECT USING (true); CREATE POLICY "listings_insert" ON listings FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "cars_select" ON cars FOR SELECT USING (true); CREATE POLICY "cars_insert" ON cars FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "testimonies_select" ON testimonies FOR SELECT USING (true); CREATE POLICY "testimonies_insert" ON testimonies FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "rates_select" ON exchange_rates FOR SELECT USING (true); CREATE POLICY "users_all" ON users FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "seller_org_all" ON seller_org FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "contracts_all" ON contracts FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bookings_all" ON bookings FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "payments_all" ON payments FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "flights_all" ON flights FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "insurance_all" ON insurance FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "viewings_all" ON viewings FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "price_reports_all" ON price_reports FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "withdraw_all" ON withdraw_requests FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "chats_all" ON chats FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "notifications_all" ON notifications FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "blocked_all" ON blocked_users FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bot_faqs_all" ON bot_faqs FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bot_messages_all" ON bot_messages FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated');
+DROP POLICY IF EXISTS "storage_kyc_documents" ON storage.objects; DROP POLICY IF EXISTS "storage_certificates" ON storage.objects; DROP POLICY IF EXISTS "storage_blog_select" ON storage.objects; DROP POLICY IF EXISTS "storage_blog_insert" ON storage.objects; DROP POLICY IF EXISTS "storage_listings_select" ON storage.objects; DROP POLICY IF EXISTS "storage_listings_insert" ON storage.objects; DROP POLICY IF EXISTS "storage_marketplace_select" ON storage.objects; DROP POLICY IF EXISTS "storage_marketplace_insert" ON storage.objects;
+CREATE POLICY "storage_kyc_documents" ON storage.objects FOR ALL USING (bucket_id = 'kyc-documents' AND (select auth.role()) = 'authenticated') WITH CHECK (bucket_id = 'kyc-documents' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_certificates" ON storage.objects FOR ALL USING (bucket_id = 'certificates' AND (select auth.role()) = 'authenticated') WITH CHECK (bucket_id = 'certificates' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_blog_select" ON storage.objects FOR SELECT USING (bucket_id = 'blog-photos'); CREATE POLICY "storage_blog_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'blog-photos' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_listings_select" ON storage.objects FOR SELECT USING (bucket_id = 'listing-photos'); CREATE POLICY "storage_listings_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'listing-photos' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_marketplace_select" ON storage.objects FOR SELECT USING (bucket_id = 'marketplace-media'); CREATE POLICY "storage_marketplace_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'marketplace-media' AND (select auth.role()) = 'authenticated');
+DO $$ DECLARE f record; BEGIN FOR f IN SELECT oid::regprocedure AS func FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND prokind = 'f' LOOP BEGIN EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', f.func); EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; END $$;
+INSERT INTO tours (title, country, place, price, currency, img_url) VALUES ('Dubai Luxury Tour', 'UAE', 'Dubai', 1500000, 'NGN', 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800'), ('Paris Romantic Tour', 'France', 'Paris', 2200000, 'NGN', 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800'), ('Lagos City Tour', 'Nigeria', 'Lagos', 150000, 'NGN', 'https://images.unsplash.com/photo-1618828665011-0abd973f7bb8?w=800');
+INSERT INTO testimonies (name, text) VALUES ('Amara O.', 'Booked a house in Lagos. Admin sent my booking to seller in 1 hour. Very smooth.'), ('Chidi K.', 'My car booking was paid with Mastercard via Paystack. No fake price.');
+INSERT INTO listings (listing_id, type, title, place, price, currency, img_url, seller_name, seller_email) VALUES ('LST-1001', 'house', '2 Bedroom Flat Lekki', 'Lekki, Lagos', 500000, 'NGN', 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Lekki Homes', 'seller@travel.com'), ('LST-1002', 'house', '3 Bedroom Duplex Abuja', 'Wuse 2, Abuja', 900000, 'NGN', 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800', 'Abuja Homes', 'seller@travel.com');
+INSERT INTO cars (car_id, title, place, price, currency, img_url, seller_name, seller_email) VALUES ('CAR-1001', 'Toyota Camry 2022', 'Abuja', 25000000, 'NGN', 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800', 'Abuja Cars', 'car@travel.com'), ('CAR-1002', 'Lexus RX 350', 'Lagos', 45000000, 'NGN', 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800', 'Lagos Cars', 'car@travel.com');
+INSERT INTO bot_faqs (question, answer, keywords) VALUES ('How do I pay?', 'You can pay with Mastercard, Verve, Visa via Paystack, or Bank Transfer via Paystack, or PayPal / Stripe for international. You can pay in NGN, USD, EUR, GBP, GHS, KES.', 'pay,payment,mastercard,verve,visa,transfer,paystack,paypal,stripe,currency'), ('How do I book a house?', 'Login as Buyer > Sign Buyer Contract > Click Book > Choose Card / Transfer > Pay > You get Ref e.g BK-1234 > Admin sends to seller.', 'book,house,booking'), ('Where is my booking?', 'Go to My Bookings > Enter your Ref e.g BK-1234 > You will see status.', 'booking,ref,where,status'), ('What currencies do you accept?', 'We accept NGN, USD, EUR, GBP, GHS, KES, ZAR, CAD. Price converts automatically.', 'currency,ngn,usd,eur,gbp,dollar,naira');
+INSERT INTO payments (booking_ref, gateway, paystack_ref, buyer_email, seller_email, amount, currency, amount_usd, payment_method, card_type, status, verified) VALUES ('BK-1001', 'PAYSTACK', 'PAY-TEST-1001', 'buyer@test.com', 'seller@travel.com', 500000, 'NGN', 333.33, 'CARD', 'MASTERCARD', 'SUCCESS', true);
+INSERT INTO users (name, email, phone, role, admin_password_set, is_admin_locked) VALUES ('YOUR-NAME', 'YOUR-GMAIL@gmail.com', '+2348000000000', 'admin', true, true) ON CONFLICT (email) DO UPDATE SET role = 'admin', name = EXCLUDED.name, admin_password_set = true, is_admin_locked = true;
+UPDATE users SET role = 'admin', admin_password_set = true WHERE email = 'YOUR-GMAIL@gmail.com';
+INSERT INTO contracts (user_email, contract_type, signed, signed_at) VALUES ('YOUR-GMAIL@gmail.com', 'BUYER', true, now()) ON CONFLICT (user_email, contract_type) DO UPDATE SET signed = true, signed_at = now();
+INSERT INTO contracts (user_email, contract_type, signed, signed_at) VALUES ('YOUR-GMAIL@gmail.com', 'SELLER', true, now()) ON CONFLICT (user_email, contract_type) DO UPDATE SET signed = true, signed_at = now();
+SELECT id, name, email, role, admin_password_set, is_admin_locked, created_at FROM users WHERE email = 'YOUR-GMAIL@gmail.com';
+`;
+document.getElementById('sqlCode').innerText = FULL_SQL;
+document.getElementById('sbUrl').value = SUPABASE_URL;
+document.getElementById('sbKey').value = SUPABASE_KEY;
+if(SUPABASE_URL) { initSupabase(); loadAll(); } else { document.getElementById('connMsg').innerHTML = '❌ Paste Supabase URL + Key in Part 1'; }
+</script>
+</body>
+</html>
