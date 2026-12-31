@@ -1,457 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>troistatraveldeals</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[YOUR BRAND NAME] - Hotels, Cars, Flights, Tours</title>
+<meta name="description" content="Book Hotels, Cars, Flights, Tours in Nigeria & Worldwide. Verified & Legit.">
+<style>
+:root{--navy:#0A1931;--gold:#D4AF37;--ash:#E5E7EB;--light:#F3F4F6;--white:#fff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:var(--light);color:#111}
+header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+.logo img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:cover}
+.logo span{color:var(--gold)}
+header nav{display:flex;gap:14px;align-items:center}
+header a{color:#fff;text-decoration:none;font-size:14px}
+header select{padding:6px;border-radius:8px;border:none}
+.btn-gold{background:var(--gold);color:#0A1931;border:none;padding:9px 16px;border-radius:20px;font-weight:800;cursor:pointer}
+.btn-outline{background:transparent;color:#fff;border:1px solid var(--gold);padding:8px 14px;border-radius:20px;cursor:pointer}
+.hero{background:var(--navy);color:#fff;text-align:center;padding:40px 16px 60px}
+.hero h1{font-size:32px;line-height:1.2}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:12px 0 20px;color:#ddd}
+.search-box{background:#fff;border-radius:16px;max-width:900px;margin:0 auto;padding:14px;display:flex;gap:10px;flex-wrap:wrap}
+.search-box select,.search-box input{flex:1;min-width:140px;padding:12px;border:1px solid var(--ash);border-radius:10px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:#ffffff22;color:#fff;border:1px solid #ffffff33;padding:8px 16px;border-radius:20px;cursor:pointer}
+.tab.active{background:var(--gold);color:#0A1931;font-weight:800}
+.section{max-width:1100px;margin:20px auto;padding:0 14px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card img{width:100%;height:150px;object-fit:cover}
+.card-body{padding:12px}
+.price{color:#B8962E;font-weight:900;margin:6px 0}
+.badge{display:inline-block;background:var(--navy);color:var(--gold);font-size:11px;padding:4px 8px;border-radius:20px}
+.verified{background:var(--ash);border-radius:14px;padding:18px;text-align:center}
+footer{background:var(--navy);color:#fff;text-align:center;padding:20px;margin-top:30px;font-size:13px}
+footer a{color:var(--gold);text-decoration:none}
+@media(max-width:600px){.hero h1{font-size:24px} header nav a{display:none}}
+</style>
 </head>
-<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
-  <header class="bg-white border-b p-4">
-    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
-      <div>
-        <h1 id="brand-title" class="text-xl font-bold text-blue-600">Troista Travel Deals</h1>
-        <p id="cac-badge" class="text-xs text-gray-500">CAC: RC-000000</p>
-      </div>
-      <nav class="flex flex-wrap gap-3 text-sm font-medium">
-        <button onclick="tab('rentals')">Houses &amp; Cars</button>
-        <button onclick="tab('flights')">Flights</button>
-        <button onclick="tab('account')">Profile &amp; KYC</button>
-        <button onclick="tab('support')">Support</button>
-        <button onclick="tab('admin')">Admin</button>
-      </nav>
-    </div>
-  </header>
+<body>
 
-  <main class="max-w-6xl mx-auto w-full flex-1 p-5 space-y-6">
-       <section id="sec-rentals">
-      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-        <h2 class="text-xl font-bold">Verified Houses, Cars &amp; Tours</h2>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="loadRentals('all')" class="px-3 py-1 bg-blue-600 text-white rounded">All</button>
-          <button onclick="loadRentals('house')" class="px-3 py-1 bg-white border rounded">Houses</button>
-          <button onclick="loadRentals('car')" class="px-3 py-1 bg-white border rounded">Cars</button>
-          <button onclick="loadRentals('tour')" class="px-3 py-1 bg-white border rounded">Tours &amp; Fun</button>
-        </div>
-      </div>
+<header>
+  <div class="logo"><img src="logo.png" alt="Logo"><div>YOUR <span>BRAND</span></div></div>
+  <nav>
+    <a href="#">Hotels</a><a href="#">Cars</a><a href="#">Flights</a><a href="#">Tours</a><a href="#">Blog</a>
+    <select id="currency" onchange="changeCurrency()">
+      <option value="NGN">NGN ₦</option><option value="USD">USD $</option>
+      <option value="GBP">GBP £</option><option value="EUR">EUR €</option>
+      <option value="KES">KES</option><option value="GHS">GHS</option>
+    </select>
+    <button class="btn-outline" onclick="openLogin()">Sign In</button>
+    <button class="btn-gold" onclick="openAdmin()">Admin</button>
+  </nav>
+</header>
 
-      <div id="rentals-box" class="grid gap-4 md:grid-cols-3"></div>
+<div class="hero">
+  <h1>Book Hotels, Cars, Flights & <span>Tours</span><br>Verified & Legit in Nigeria</h1>
+  <p>CAC Registered • Secure Payment • Refund in 24hrs</p>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab(this,'Hotels')">🏨 Hotels</button>
+    <button class="tab" onclick="setTab(this,'Cars')">🚗 Cars</button>
+    <button class="tab" onclick="setTab(this,'Flights')">✈️ Flights</button>
+    <button class="tab" onclick="setTab(this,'Tours')">🌍 Tours</button>
+  </div>
+  <div class="search-box">
+    <input id="from" placeholder="From: Lagos / Abuja">
+    <input id="to" placeholder="To: Where are you going?">
+    <input type="date" id="date">
+    <select id="guests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4+ Guests</option></select>
+    <button class="btn-gold" onclick="searchNow()">Search</button>
+  </div>
+</div>
 
-      <form onsubmit="confirmRental(event)" id="rental-form" class="hidden mt-4 bg-white p-4 rounded border space-y-3 max-w-md">
-        <h3 id="sel-rental" class="font-bold text-lg"></h3>
-        <p id="rental-total" class="text-sm font-semibold text-blue-600"></p>
+<div class="section"><div class="verified"><h3>✅ Verified & Legit Business</h3><p>CAC Registered • Verified Hosts • Secure Payment</p><br><button class="btn-gold" onclick="viewCert()">View CAC Certificate</button></div></div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Start Date</label>
-            <input id="r-start" required type="date" onchange="calcRental()" class="w-full border p-2 rounded" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">End Date</label>
-            <input id="r-end" required type="date" onchange="calcRental()" class="w-full border p-2 rounded" />
-          </div>
-        </div>
+<div class="section"><h2>🔥 Popular Hotels & Apartments</h2><br><div class="card-grid" id="hotelGrid"></div></div>
+<div class="section"><h2>🚗 Cars For Rent</h2><br><div class="card-grid" id="carGrid"></div></div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1">Currency</label>
-          <select id="r-curr" class="w-full border p-2 rounded">
-            <option value="NGN">NGN (₦)</option>
-            <option value="USD">USD ($)</option>
-            <option value="GBP">GBP (£)</option>
-            <option value="EUR">EUR (€)</option>
-          </select>
-        </div>
+<!-- ===== PART 2 ===== -->
+<div class="section"><h2>✈️ Flights — Local & International</h2><br><div class="card-grid" id="flightGrid"></div></div>
+<div class="section"><h2>🌍 Tours & Fun Places</h2><br><div class="card-grid" id="tourGrid"></div></div>
+<div class="section"><h2>🎬 Our Videos</h2><br><div class="card-grid" id="videoGrid"></div></div>
+<div class="section"><h2>📝 Travel Blog</h2><p style="color:#666;margin:6px 0 12px">Tips to travel smart in Nigeria & worldwide.</p><div class="card-grid" id="blogGrid"></div><br><button class="btn-gold" onclick="openBlog()">View All Blog Posts →</button></div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1">Payment Method</label>
-          <select id="r-pay" class="w-full border p-2 rounded">
-            <option value="Paystack">Paystack</option>
-            <option value="Stripe">Stripe</option>
-            <option value="PayPal">PayPal</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-          </select>
-        </div>
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:14px;max-width:700px;width:100%;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="videoTitle">Video</h3><button onclick="closeVideo()" style="border:none;background:#0A1931;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer">✕ Close</button></div>
+    <div id="videoFrame" style="margin-top:12px"></div>
+  </div>
+</div>
 
-        <input id="r-note" placeholder="Payment Reference / Proof Note" class="w-full border p-2 rounded" />
-        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded font-bold">Confirm &amp; Get Ticket</button>
-      </form>
-    </section>
-        <select id="r-pay" class="w-full border p-2 rounded">
-          <option value="Paystack">Paystack</option><option value="Stripe">Stripe</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option>
-        </select>
-        <input id="r-note" placeholder="Payment Reference / Proof Note" class="w-full border p-2 rounded" />
-        <button class="w-full bg-green-600 text-white py-2 rounded font-bold">Confirm &amp; Get Ticket</button>
-      </form>
-    </section>
-    <section id="sec-flights" class="hidden space-y-4">
-      <h2 class="text-xl font-bold">Local &amp; International Flights</h2>
-      <div id="flights-box" class="grid gap-4 md:grid-cols-2"></div>
-      <form onsubmit="bookFlight(event)" id="flight-form" class="hidden bg-white p-4 rounded border space-y-2 max-w-md">
-        <h3 id="sel-flight" class="font-bold"></h3>
-        <input id="f-pass" required placeholder="Passenger Full Name" class="w-full border p-2 rounded" />
-        <input id="f-ppt" placeholder="Passport Number (International)" class="w-full border p-2 rounded" />
-        <select id="f-curr" class="w-full border p-2 rounded">
-          <option value="NGN">NGN</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="EUR">EUR</option>
-        </select>
-        <input id="f-famt" type="number" step="0.01" placeholder="Foreign Amount (if non-NGN)" class="w-full border p-2 rounded" />
-        <select id="f-pay" class="w-full border p-2 rounded">
-          <option value="Paystack">Paystack</option><option value="Stripe">Stripe</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option>
-        </select>
-        <input id="f-note" placeholder="Payment Reference / Proof Note" class="w-full border p-2 rounded" />
-        <button class="w-full bg-green-600 text-white py-2 rounded font-bold">Order Flight</button>
-      </form>
-    </section>
+<footer>© 2026 YOUR BRAND NAME. All Rights Reserved.<br><a href="#">Privacy Policy</a> • <a href="#">Terms</a> • <a href="#">Refund Policy (24hrs)</a> • <a href="#">Cancellation Policy</a><p style="margin-top:8px;color:#aaa">Social Media is inside — only for logged-in users.</p></footer>
 
-    <section id="sec-account" class="hidden grid gap-6 md:grid-cols-2">
-      <div class="bg-white p-4 rounded border space-y-2">
-        <h3 class="font-bold">Login / Sign Up</h3>
-        <input id="u-email" type="email" placeholder="Email" class="w-full border p-2 rounded" />
-        <input id="u-pass" type="password" placeholder="Password" class="w-full border p-2 rounded" />
-        <div class="flex gap-2">
-          <button onclick="login()" class="flex-1 bg-blue-600 text-white py-2 rounded">Log In</button>
-          <button onclick="signup()" class="flex-1 bg-gray-800 text-white py-2 rounded">Sign Up</button>
-        </div>
-        <hr class="my-2" />
-        <h3 class="font-bold">Legal Identity &amp; KYC</h3>
-        <input id="p-name" placeholder="Legal Full Name" class="w-full border p-2 rounded" />
-        <input id="p-nat" placeholder="Nationality" class="w-full border p-2 rounded" />
-        <input id="p-addr" placeholder="Residential Address" class="w-full border p-2 rounded" />
-        <input id="p-idnum" placeholder="NIN / Passport Number" class="w-full border p-2 rounded" />
-        <input id="k-doc" type="file" accept="image/*" class="w-full text-xs" />
-        <input id="k-selfie" type="file" accept="image/*" class="w-full text-xs" />
-        <button onclick="saveKyc()" class="w-full bg-blue-600 text-white py-2 rounded">Save Identity &amp; Submit KYC</button>
-      </div>
-      <div class="bg-white p-4 rounded border">
-        <h3 class="font-bold mb-2">My Orders &amp; Tickets</h3>
-        <div id="my-orders" class="space-y-2 text-xs"></div>
-      </div>
-    </section>
-
-    <section id="sec-support" class="hidden grid gap-6 md:grid-cols-2">
-      <form onsubmit="sendTicket(event)" class="bg-white p-4 rounded border space-y-2">
-        <h3 class="font-bold">Open Support Ticket</h3>
-        <select id="t-cat" class="w-full border p-2 rounded">
-          <option value="return_flight_request">Return Flight Request</option>
-          <option value="date_change">Date Change</option>
-          <option value="payment_refund">Payment Refund</option>
-          <option value="kyc_appeal">KYC Appeal</option>
-          <option value="rental_dispute">Rental Dispute</option>
-        </select>
-        <input id="t-ref" placeholder="Booking / Flight Reference" class="w-full border p-2 rounded" />
-        <input id="t-sub" required placeholder="Subject" class="w-full border p-2 rounded" />
-        <textarea id="t-msg" required placeholder="Describe your request..." class="w-full border p-2 rounded"></textarea>
-        <button class="w-full bg-blue-600 text-white py-2 rounded">Submit Ticket</button>
-      </form>
-      <div class="bg-white p-4 rounded border">
-        <h3 class="font-bold mb-2">Ticket History</h3>
-        <div id="tickets-box" class="space-y-2 text-xs"></div>
-      </div>
-    </section>
-
-        <section id="sec-admin" class="hidden grid gap-6 md:grid-cols-2">
-      <form onsubmit="saveBrand(event)" class="bg-white p-4 rounded border space-y-2">
-        <h3 class="font-bold">Company &amp; CAC Settings</h3>
-        <input id="c-name" placeholder="Brand Name" class="w-full border p-2 rounded" />
-        <input id="c-copy" placeholder="Copyright Notice" class="w-full border p-2 rounded" />
-        <input id="c-cac" placeholder="CAC RC Number" class="w-full border p-2 rounded" />
-        <input id="c-cert" type="file" accept="image/*" class="w-full text-xs" />
-        <button class="w-full bg-blue-600 text-white py-2 rounded">Update Company Info</button>
-      </form>
-      <form onsubmit="saveListing(event)" class="bg-white p-4 rounded border space-y-2">
-        <h3 class="font-bold">Add House, Car, or Tour</h3>
-        <select id="l-cat" class="w-full border p-2 rounded">
-          <option value="house">House / Apartment</option>
-          <option value="car">Car Rental</option>
-          <option value="tour">Tour / Fun Place</option>
-        </select>
-        <input id="l-title" required placeholder="Title" class="w-full border p-2 rounded" />
-        <input id="l-loc" required placeholder="Location" class="w-full border p-2 rounded" />
-        <input id="l-price" required type="number" placeholder="Price/Day or Ticket (NGN)" class="w-full border p-2 rounded" />
-        <input id="l-photo" type="file" accept="image/*" class="w-full text-xs" />
-        <input id="l-yt" placeholder="YouTube URL" class="w-full border p-2 rounded" />
-        <button class="w-full bg-green-600 text-white py-2 rounded">Publish Listing</button>
-      </form>
-      <div class="bg-white p-4 rounded border md:col-span-2">
-        <h3 class="font-bold mb-2">Security Compliance &amp; Audit Logs</h3>
-        <div id="logs-box" class="space-y-1 text-xs"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="bg-white border-t p-4 text-xs text-gray-600">
-    <div class="max-w-6xl mx-auto flex justify-between items-center">
-      <span id="footer-copy">&copy; 2026 troistatraveldeals. All rights reserved.</span>
-      <a id="cac-link" href="#" target="_blank" class="text-blue-600 underline hidden">View CAC Certificate</a>
-    </div>
-  </footer>
-  <script>
-    const SUPABASE_URL = 'https://ydroqzlcrfzfykdzvdvb.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_Yzh47z7qXdbNiC2LAUcZ6Q_sBxBbshh';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let activeRental = null;
-    let activeFlight = null;
-
-    function tab(name) {
-      ['rentals', 'flights', 'account', 'support', 'admin'].forEach(s =>
-        document.getElementById('sec-' + s).classList.add('hidden')
-      );
-      document.getElementById('sec-' + name).classList.remove('hidden');
-      if (name === 'flights') loadFlights();
-      if (name === 'account') loadAccount();
-      if (name === 'support') loadTickets();
-      if (name === 'admin') loadAdmin();
-    }
-
-    async function loadBrand() {
-      const { data } = await sb.from('company_settings').select('*').eq('id', 1).single();
-      if (!data) return;
-      document.getElementById('brand-title').innerText = data.brand_name;
-      document.getElementById('cac-badge').innerText = 'CAC: ' + data.cac_registration_number;
-      document.getElementById('footer-copy').innerText = data.copyright_notice;
-      if (data.cac_certificate_url) {
-        const link = document.getElementById('cac-link');
-        link.href = data.cac_certificate_url;
-        link.classList.remove('hidden');
-      }
-    }
-
-    function ytEmbed(url) {
-      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-      return m ? `https://youtube.com{m[1]}` : null;
-    }
-
-    async function loadRentals(filter = 'all') {
-      let q = sb.from('listings').select('*').eq('is_available', true).order('created_at', { ascending: false });
-      if (filter !== 'all') q = q.eq('category', filter);
-      const { data } = await q;
-      document.getElementById('rentals-box').innerHTML = (data || []).map(item => {
-        const vid = ytEmbed(item.youtube_url);
-        const safeTitle = item.title.replace(/'/g, '');
-        return `
-          <div class="bg-white rounded border overflow-hidden">
-            ${vid ? `<iframe src="${vid}" class="w-full h-40" allowfullscreen></iframe>` : `<img src="${item.image_url || 'https://placehold.co'}" class="w-full h-40 object-cover" />`}
-            <div class="p-3">
-              <span class="text-xs font-bold uppercase text-blue-600">${item.category}</span>
-              <h3 class="font-bold">${item.title}</h3>
-              <p class="text-xs text-gray-500">${item.location} • ₦${Number(item.price_per_day).toLocaleString()}/day</p>
-              <button onclick="bookRental('${item.id}', '${safeTitle}', ${item.price_per_day})" class="mt-2 w-full bg-blue-600 text-white py-1.5 rounded text-xs">Book Now</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function bookRental(id, title, price) {
-      activeRental = { id, title, price };
-      document.getElementById('sel-rental').innerText = 'Book: ' + title;
-      document.getElementById('rental-total').innerText = '₦' + Number(price).toLocaleString() + ' / day';
-      document.getElementById('rental-form').classList.remove('hidden');
-    }
-
-    function calcRental() {
-      const s = new Date(document.getElementById('r-start').value);
-      const e = new Date(document.getElementById('r-end').value);
-      const days = Math.max(1, Math.ceil((e - s) / 86400000) || 1);
-      document.getElementById('rental-total').innerText = days + ' day(s) — Total: ₦' + (days * activeRental.price).toLocaleString();
-    }
-
-    async function confirmRental(e) {
-      e.preventDefault();
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return tab('account');
-      const s = document.getElementById('r-start').value;
-      const end = document.getElementById('r-end').value;
-      const days = Math.max(1, Math.ceil((new Date(end) - new Date(s)) / 86400000) || 1);
-      const code = 'TKT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const payLabel = `${document.getElementById('r-pay').value} (${document.getElementById('r-curr').value}) ${document.getElementById('r-note').value}`;
-      const { error } = await sb.from('bookings').insert([{
-        ticket_code: code,
-        customer_id: user.id,
-        listing_id: activeRental.id,
-        start_date: s,
-        end_date: end,
-        total_amount: days * activeRental.price,
-        payment_method: payLabel.trim()
-      }]);
-      alert(error ? error.message : 'Rental Booked! Ticket: ' + code);
-      tab('account');
-    }
-
-    async function loadFlights() {
-      const { data } = await sb.from('flight_routes').select('*').order('departure_time', { ascending: true });
-      document.getElementById('flights-box').innerHTML = (data || []).map(f => `
-        <div class="bg-white p-4 rounded border flex justify-between items-center">
-          <div>
-            <span class="text-xs font-bold uppercase text-blue-600">${f.flight_type} ${f.is_cheap_deal ? '• CHEAP DEAL' : ''}</span>
-            <h3 class="font-bold">${f.origin} → ${f.destination} (${f.airline})</h3>
-            <p class="text-xs text-gray-500">₦${Number(f.base_price_ngn).toLocaleString()}</p>
-          </div>
-          <button onclick='openFlight(${JSON.stringify(f).replace(/'/g, "&#39;")})' class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs">Select</button>
-        </div>`).join('');
-    }
-
-    function openFlight(f) {
-      activeFlight = f;
-      document.getElementById('sel-flight').innerText = `${f.origin} → ${f.destination} (₦${Number(f.base_price_ngn).toLocaleString()})`;
-      document.getElementById('flight-form').classList.remove('hidden');
-    }
-
-    async function bookFlight(e) {
-      e.preventDefault();
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return tab('account');
-      const ref = 'FLT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const { error } = await sb.from('flight_orders').insert([{
-        booking_ref: ref,
-        customer_id: user.id,
-        route_id: activeFlight.id,
-        passenger_name: document.getElementById('f-pass').value,
-        passport_number: document.getElementById('f-ppt').value,
-        amount_ngn: activeFlight.base_price_ngn,
-        currency: document.getElementById('f-curr').value,
-        foreign_amount: Number(document.getElementById('f-famt').value) || null,
-        payment_method: document.getElementById('f-pay').value,
-        payment_proof_note: document.getElementById('f-note').value
-      }]);
-      alert(error ? error.message : 'Flight Order Created! Ref: ' + ref);
-      tab('account');
-    }
-
-    async function signup() {
-      const { error } = await sb.auth.signUp({
-        email: document.getElementById('u-email').value,
-        password: document.getElementById('u-pass').value
-      });
-      alert(error ? error.message : 'Signed up! Now click Log In.');
-    }
-
-    async function login() {
-      const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById('u-email').value,
-        password: document.getElementById('u-pass').value
-      });
-      if (error) return alert(error.message);
-      loadAccount();
-    }
-
-    async function saveKyc() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return alert('Log in first');
-      await sb.from('profiles').update({
-        full_name: document.getElementById('p-name').value,
-        nationality: document.getElementById('p-nat').value,
-        residential_address: document.getElementById('p-addr').value,
-        passport_or_nin_number: document.getElementById('p-idnum').value
-      }).eq('id', user.id);
-
-      const doc = document.getElementById('k-doc').files[0];
-      const selfie = document.getElementById('k-selfie').files[0];
-      if (doc && selfie) {
-        const dp = `${user.id}/id-${Date.now()}-${doc.name}`;
-        const sp = `${user.id}/selfie-${Date.now()}-${selfie.name}`;
-        await sb.storage.from('kyc-docs').upload(dp, doc);
-        await sb.storage.from('kyc-docs').upload(sp, selfie);
-        await sb.from('kyc_verifications').insert([{
-          user_id: user.id,
-          id_type: 'NIN',
-          id_number: document.getElementById('p-idnum').value,
-          document_path: dp,
-          selfie_path: sp
-        }]);
-      }
-      alert('Legal profile & KYC saved!');
-    }
-
-    async function loadAccount() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
-      const [{ data: bks }, { data: flts }] = await Promise.all([
-        sb.from('bookings').select('*').eq('customer_id', user.id),
-        sb.from('flight_orders').select('*').eq('customer_id', user.id)
-      ]);
-      document.getElementById('my-orders').innerHTML =
-        (bks || []).map(b => `<div class="p-2 border rounded">Rental Ticket: <b>${b.ticket_code}</b> (${b.payment_method}) <button onclick="window.print()" class="underline text-blue-600 ml-2">Print</button></div>`).join('') +
-        (flts || []).map(f => `<div class="p-2 border rounded">Flight Ref: <b>${f.booking_ref}</b> • ${f.currency} • ${f.payment_method} (${f.payment_status})</div>`).join('');
-    }
-
-    async function sendTicket(e) {
-      e.preventDefault();
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return tab('account');
-      const { error } = await sb.from('support_tickets').insert([{
-        user_id: user.id,
-        category: document.getElementById('t-cat').value,
-        reference_code: document.getElementById('t-ref').value,
-        subject: document.getElementById('t-sub').value,
-        message: document.getElementById('t-msg').value
-      }]);
-      alert(error ? error.message : 'Support ticket submitted!');
-      loadTickets();
-    }
-
-    async function loadTickets() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
-      const { data } = await sb.from('support_tickets').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-      document.getElementById('tickets-box').innerHTML = (data || []).map(t => `
-        <div class="p-2 border rounded">
-          <b>[${t.status.toUpperCase()}] ${t.subject}</b> (${t.category})
-          <p>${t.message}</p>
-          ${t.admin_reply ? `<p class="text-blue-600 mt-1">Admin: ${t.admin_reply}</p>` : ''}
-        </div>`).join('');
-    }
-
-    async function saveBrand(e) {
-      e.preventDefault();
-      let certUrl = null;
-      const file = document.getElementById('c-cert').files[0];
-      if (file) {
-        const path = `cac-${Date.now()}-${file.name}`;
-        await sb.storage.from('company-docs').upload(path, file);
-        certUrl = sb.storage.from('company-docs').getPublicUrl(path).data.publicUrl;
-      }
-      const updates = {
-        brand_name: document.getElementById('c-name').value,
-        copyright_notice: document.getElementById('c-copy').value,
-        cac_registration_number: document.getElementById('c-cac').value
-      };
-      if (certUrl) updates.cac_certificate_url = certUrl;
-      const { error } = await sb.from('company_settings').update(updates).eq('id', 1);
-      alert(error ? error.message : 'Company settings updated!');
-      loadBrand();
-    }
-
-    async function saveListing(e) {
-      e.preventDefault();
-      let imageUrl = '';
-      const file = document.getElementById('l-photo').files[0];
-      if (file) {
-        const path = `${Date.now()}-${file.name}`;
-        const { error: upErr } = await sb.storage.from('listing-media').upload(path, file);
-        if (!upErr) imageUrl = sb.storage.from('listing-media').getPublicUrl(path).data.publicUrl;
-      }
-      const { error } = await sb.from('listings').insert([{
-        category: document.getElementById('l-cat').value,
-        title: document.getElementById('l-title').value,
-        location: document.getElementById('l-loc').value,
-        price_per_day: Number(document.getElementById('l-price').value),
-        image_url: imageUrl,
-        youtube_url: document.getElementById('l-yt').value,
-        is_verified: true
-      }]);
-      alert(error ? error.message : 'Listing published!');
-      loadRentals();
-    }
-
-    async function loadAdmin() {
-      const { data: logs } = await sb.from('security_compliance_logs').select('*').order('created_at', { ascending: false }).limit(15);
-      document.getElementById('logs-box').innerHTML = (logs || []).map(l =>
-        `<div class="p-1.5 bg-gray-100 rounded">[${l.severity.toUpperCase()} • ${l.event_type}] ${l.description}</div>`
-      ).join('');
-    }
-
-    loadBrand();
-    loadRentals();
-  </script>
+<script>
+const rates={NGN:1,USD:0.00065,GBP:0.00052,EUR:0.00060,KES:0.084,GHS:0.0098};
+const symbols={NGN:'₦',USD:'$',GBP:'£',EUR:'€',KES:'KSh ',GHS:'GH₵'};
+let currentCur='NGN';
+const hotels=[
+  {name:"Lekki Luxury Apartment",loc:"Lekki, Lagos",priceNGN:85000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600"},
+  {name:"Abuja Hills Hotel",loc:"Wuse 2, Abuja",priceNGN:65000,img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600"},
+  {name:"Port Harcourt Suites",loc:"GRA, Port Harcourt",priceNGN:45000,img:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600"},
+];
+const cars=[
+  {name:"Toyota Camry 2022",loc:"Lagos",priceNGN:35000,img:"https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600"},
+  {name:"Range Rover Sport",loc:"Abuja",priceNGN:120000,img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"},
+];
+const flights=[
+  {from:"Lagos (LOS)",to:"London (LHR)",airline:"British Airways",time:"6h 30m • 10:00 AM",priceNGN:1250000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"},
+  {from:"Abuja (ABU)",to:"Dubai (DXB)",airline:"Emirates",time:"6h 10m • 2:00 PM",priceNGN:980000,img:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600"},
+  {from:"Lagos (LOS)",to:"Accra (ACC)",airline:"Air Peace",time:"1h 05m • 9:00 AM",priceNGN:185000,img:"https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600"},
+  {from:"Abuja (ABU)",to:"New York (JFK)",airline:"United Airlines",time:"11h 20m • 11:00 PM",priceNGN:1450000,img:"https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600"},
+];
+const tours=[
+  {name:"Lekki Conservation Centre",loc:"Lekki, Lagos",priceNGN:15000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",yt:"dQw4w9WgXcQ"},
+  {name:"Olumo Rock Tour",loc:"Abeokuta",priceNGN:25000,img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",yt:"dQw4w9WgXcQ"},
+  {name:"Obudu Mountain Resort",loc:"Cross River",priceNGN:75000,img:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600",yt:"dQw4w9WgXcQ"},
+];
+const blogs=[
+  {title:"Top 10 Hotels in Lagos You Must Try in 2026",cat:"Hotels",date:"Dec 28, 2026",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",excerpt:"Lekki, Victoria Island, Ikeja — best verified hotels with prices..."},
+  {title:"How To Rent A Car In Abuja Without Wahala",cat:"Cars",date:"Dec 25, 2026",img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600",excerpt:"Avoid scam drivers. Use verified cars, check KYC, pay with reference..."},
+  {title:"Cheapest Flights From Lagos To London — Full Guide",cat:"Flights",date:"Dec 20, 2026",img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",excerpt:"When to book, which airline cheap, how to get refund in 24hrs..."},
+];
+const videos=[
+  {title:"Lekki Apartment Tour",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"},
+  {title:"Range Rover For Rent in Abuja",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"},
+];
+function fmt(n){return symbols[currentCur]+Math.round(n*rates[currentCur]).toLocaleString();}
+function render(){
+  document.getElementById('hotelGrid').innerHTML=hotels.map(h=>`<div class="card"><img src="${h.img}"><div class="card-body"><span class="badge">Verified</span><h3>${h.name}</h3><p>${h.loc}</p><div class="price">${fmt(h.priceNGN)} / night</div><button class="btn-gold" onclick="book('${h.name}')">Book Now</button></div></div>`).join('');
+  document.getElementById('carGrid').innerHTML=cars.map(c=>`<div class="card"><img src="${c.img}"><div class="card-body"><span class="badge">Verified</span><h3>${c.name}</h3><p>${c.loc}</p><div class="price">${fmt(c.priceNGN)} / day</div><button class="btn-gold" onclick="book('${c.name}')">Book Now</button></div></div>`).join('');
+  document.getElementById('flightGrid').innerHTML=flights.map(f=>`<div class="card"><img src="${f.img}"><div class="card-body"><span class="badge">${f.airline}</span><h3>${f.from} → ${f.to}</h3><p>${f.time}</p><div class="price">${fmt(f.priceNGN)}</div><button class="btn-gold" onclick="book('${f.from} to ${f.to}')">Book Flight</button></div></div>`).join('');
+  document.getElementById('tourGrid').innerHTML=tours.map(t=>`<div class="card"><img src="${t.img}"><div class="card-body"><span class="badge">Tour</span><h3>${t.name}</h3><p>${t.loc}</p><div class="price">${fmt(t.priceNGN)} / person</div><button class="btn-gold" onclick="book('${t.name}')">Book Tour</button><button onclick="playVideo('${t.yt}','${t.name}')" style="margin-top:6px;background:#fff;border:1px solid #0A1931;padding:8px 12px;border-radius:20px;cursor:pointer;width:100%">▶ Watch Video</button></div></div>`).join('');
+  document.getElementById('videoGrid').innerHTML=videos.map(v=>`<div class="card"><img src="${v.img}"><div class="card-body"><h3>${v.title}</h3><button class="btn-gold" onclick="playVideo('${v.yt}','${v.title}')" style="margin-top:8px">▶ Play Video</button></div></div>`).join('');
+  document.getElementById('blogGrid').innerHTML=blogs.map(b=>`<div class="card"><img src="${b.img}"><div class="card-body"><span class="badge">${b.cat} • ${b.date}</span><h3 style="margin:8px 0">${b.title}</h3><p style="color:#666;font-size:13px">${b.excerpt}</p><button class="btn-gold" onclick="readBlog('${b.title}')" style="margin-top:10px">Read More →</button></div></div>`).join('');
+}
+function changeCurrency(){currentCur=document.getElementById('currency').value;render();}
+function setTab(el,t){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');alert('You selected: '+t);}
+function searchNow(){alert('Searching '+document.getElementById('to').value+' on '+document.getElementById('date').value);}
+function book(name){alert('You want to book: '+name+'\nPlease Sign In first to continue.');}
+function openLogin(){alert('Login will open here — Email + Google (Supabase Auth) — Part 3');}
+function openAdmin(){alert('Admin is hidden — only your Gmail can enter /admin — Part 4');}
+function viewCert(){alert('CAC Certificate will open big here — upload cac-certificate.jpg in Admin');}
+function playVideo(yt,title){document.getElementById('videoTitle').innerText=title;document.getElementById('videoFrame').innerHTML=`<iframe width="100%" height="350" src="https://www.youtube.com/embed/${yt}" frameborder="0" allowfullscreen></iframe>`;document.getElementById('videoModal').style.display='flex';}
+function closeVideo(){document.getElementById('videoModal').style.display='none';document.getElementById('videoFrame').innerHTML='';}
+function readBlog(title){alert('Opening Blog: '+title);}
+function openBlog(){alert('Blog Page (/blog) — All posts will show here.');}
+render();
+</script>
 </body>
 </html>
