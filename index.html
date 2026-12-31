@@ -230,3 +230,157 @@ select{cursor:pointer}
 
 <!-- VIDEO PLAYER -->
 <div class="modal" id="videoModal"><div class="box"><span class="close" onclick="closeVideo()">×</span><h2 id="videoTitle">Video</h2><div id="videoPlayer" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div></div></div>
+  <!-- CONTRACT MODAL - SELLER + BUYER CONTRACT -->
+<div class="modal" id="contractModal"><div class="box large"><span class="close" onclick="closeModal('contractModal')">×</span><h2 id="contractTitle">Contract</h2><div id="contractBody" style="font-size:14px;line-height:1.6"></div><div class="flex" style="margin-top:12px"><button type="button" class="btn-gold" onclick="acceptContract()">I Agree To This Contract</button><button type="button" class="btn-white" onclick="closeModal('contractModal')">Close</button></div></div></div>
+
+<script>
+/* ADMIN - PUT YOUR OWN GMAIL + PASSWORD HERE */
+const ADMIN_EMAIL = "admin@travel.com";
+const ADMIN_PASSWORD = "123456";
+/* Change ADMIN_EMAIL to your Gmail. Change ADMIN_PASSWORD to your password. When you login with that Gmail + Password, it goes direct to Admin Dashboard. */
+
+/* SUPABASE */
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
+let supabaseClient = null;
+try{ if(window.supabase && SUPABASE_URL.indexOf("YOUR-PROJECT")===-1){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } }catch(e){ supabaseClient=null; }
+async function supabaseInsert(table,data){ if(!supabaseClient) return null; try{ return await supabaseClient.from(table).insert(data).select(); }catch(e){ return null; } }
+
+/* CONFIG */
+let cur="NGN", bookCur="NGN", listPayCur="NGN", currentLang="en", twoFACode="123456", pendingUser=null, contractType="SELLER", contractAcceptedSeller=false, contractAcceptedBuyer=false, currentChatRef="", currentChatListing="";
+const rates={NGN:1,USD:0.00065,GBP:0.00051,EUR:0.00060,KES:0.084,GHS:0.0098,ZAR:0.012,AED:0.0024,CAD:0.00089,AUD:0.001};
+const symbols={NGN:"₦",USD:"$",GBP:"£",EUR:"€",KES:"KSh ",GHS:"GH₵ ",ZAR:"R ",AED:"د.إ ",CAD:"$",AUD:"$"};
+const translations={
+en:{hero1:"Book Hotels, Cars, Flights and Tours",hero2:"Verified and Trusted in Kuje, Abuja, Nigeria"},
+fr:{hero1:"Réservez Hôtels, Voitures, Vols et Visites",hero2:"Vérifié et Fiable à Kuje, Abuja, Nigeria"},
+es:{hero1:"Reserva Hoteles, Coches, Vuelos y Tours",hero2:"Verificado y Confiable en Kuje, Abuja, Nigeria"},
+de:{hero1:"Hotels, Autos, Flüge und Touren buchen",hero2:"Verifiziert und vertrauenswürdig in Kuje, Abuja"},
+it:{hero1:"Prenota Hotel, Auto, Voli e Tour",hero2:"Verificato e affidabile a Kuje, Abuja"},
+pt:{hero1:"Reserve Hotéis, Carros, Voos e Passeios",hero2:"Verificado e Confiável em Kuje, Abuja"},
+ar:{hero1:"احجز الفنادق والسيارات والرحلات والجولات",hero2:"موثوق ومُتحقق في كوجي، أبوجا"},
+zh:{hero1:"预订酒店、汽车、航班和旅游",hero2:"在库杰，阿布贾经过验证值得信赖"},
+ja:{hero1:"ホテル、車、フライト、ツアーを予約",hero2:"クジェ、アブジャで検証済み・信頼"},
+hi:{hero1:"होटल, कार, उड़ान और टूर बुक करें",hero2:"कुजे, अबुजा में सत्यापित और विश्वसनीय"},
+sw:{hero1:"Weka Hoteli, Magari, Ndege na Ziara",hero2:"Imethibitishwa na Kuaminika Kuje, Abuja"},
+ha:{hero1:"Yi Booking Otal, Mota, Jirgi da Yawon Shakatawa",hero2:"An Tabbatar a Kuje, Abuja"},
+yo:{hero1:"Se Iwe Hoteli, Oko, Ofurufu ati Irin Ajo",hero2:"Ti a Fidi Mulẹ ni Kuje, Abuja"},
+ig:{hero1:"Debanye Ụlọ oriri, Ụgbọala, Ụgbọelu na Njem",hero2:"Ekwenyere na Kuje, Abuja"}
+};
+function changeLanguage(v){ currentLang=v; try{localStorage.setItem("tb_lang",v);}catch(e){} var d=translations[v]||translations.en; document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(d[k]) el.innerText=d[k]; }); document.documentElement.dir=(v==="ar")?"rtl":"ltr"; }
+function fmt(n,c){ var cc=c||cur; return symbols[cc]+Math.round(n*(rates[cc]||1)).toLocaleString(); }
+function changeCurrency(v){ cur=v; bookCur=v; listPayCur=v; updatePlanPrices(); renderAll(); }
+function updatePlanPrices(){ var payCur=document.getElementById("listPayCurrency")?document.getElementById("listPayCurrency").value:listPayCur; listPayCur=payCur; document.querySelectorAll("[data-plan-price]").forEach(function(el){ el.innerText=fmt(parseFloat(el.getAttribute("data-plan-price")),payCur); }); var info=document.getElementById("listPayInfo"); if(info) info.innerText="Selected: "+selectedPlan+" - "+fmt(selectedPlanPrice,payCur)+". After payment, Upload Form will unlock."; }
+function updateBookPrice(){ var bc=document.getElementById("bookCurrency"); if(bc) bookCur=bc.value; if(currentBooking) document.getElementById("bookPrice").innerHTML="<b>Price: "+fmt(currentBooking.price,bookCur)+"</b> - "+currentBooking.loc+" - Paying in "+bookCur; }
+
+/* STORAGE */
+let currentUser=null; try{currentUser=JSON.parse(localStorage.getItem("tb_user")||"null")}catch(e){currentUser=null}
+let bookings=[]; try{bookings=JSON.parse(localStorage.getItem("tb_bookings")||"[]")}catch(e){bookings=[]}
+let favs=[]; try{favs=JSON.parse(localStorage.getItem("tb_favs")||"[]")}catch(e){favs=[]}
+let tickets=[]; try{tickets=JSON.parse(localStorage.getItem("tb_tickets")||"[]")}catch(e){tickets=[]}
+let refunds=[]; try{refunds=JSON.parse(localStorage.getItem("tb_refunds")||"[]")}catch(e){refunds=[]}
+let userListings=[]; try{userListings=JSON.parse(localStorage.getItem("tb_userListings")||"[]")}catch(e){userListings=[]}
+let listingPayments=[]; try{listingPayments=JSON.parse(localStorage.getItem("tb_listingPayments")||"[]")}catch(e){listingPayments=[]}
+let chats=[]; try{chats=JSON.parse(localStorage.getItem("tb_chats")||"[]")}catch(e){chats=[]}
+let evidences=[]; try{evidences=JSON.parse(localStorage.getItem("tb_evidences")||"[]")}catch(e){evidences=[]}
+let allUsers=[]; try{allUsers=JSON.parse(localStorage.getItem("tb_allUsers")||"[]")}catch(e){allUsers=[]}
+let selectedPlan="30 Days - Standard",selectedPlanPrice=25000,currentSupport="Ada",currentBooking=null,isAdminUpload=false;
+function saveAll(){ try{ localStorage.setItem("tb_bookings",JSON.stringify(bookings)); localStorage.setItem("tb_favs",JSON.stringify(favs)); localStorage.setItem("tb_tickets",JSON.stringify(tickets)); localStorage.setItem("tb_refunds",JSON.stringify(refunds)); localStorage.setItem("tb_user",JSON.stringify(currentUser)); localStorage.setItem("tb_userListings",JSON.stringify(userListings)); localStorage.setItem("tb_listingPayments",JSON.stringify(listingPayments)); localStorage.setItem("tb_chats",JSON.stringify(chats)); localStorage.setItem("tb_evidences",JSON.stringify(evidences)); localStorage.setItem("tb_allUsers",JSON.stringify(allUsers)); }catch(e){} updateLoginModal(); }
+
+/* MODAL / HELPERS */
+function openModal(id){ var m=document.getElementById(id); if(m) m.classList.add("open"); if(id==="loginModal") updateLoginModal(); }
+function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove("open"); }
+function updateLoginModal(){
+  var form=document.getElementById("loginForm"), logged=document.getElementById("loginLoggedIn"), outBtn=document.getElementById("logoutOutside");
+  var sellerBox=document.getElementById("sellerLoginBox"), buyerBox=document.getElementById("buyerLoginBox"), adminBox=document.getElementById("adminLoginBox");
+  if(currentUser && currentUser.twoFAVerified){
+    if(form) form.classList.add("hidden"); if(logged) logged.classList.remove("hidden");
+    document.getElementById("loginUserInfo").innerText="Logged in as "+currentUser.name+" ("+currentUser.email+") - Role: "+(currentUser.role||"").toUpperCase()+" - KYC: "+currentUser.kyc+" - 2FA: Verified";
+    document.getElementById("loginRoleInfo").innerText = currentUser.is_admin ? "Admin - You can monitor Seller + Buyer" : currentUser.role==="seller" ? "Seller - You can list House / Hotel / Car" : "Buyer - You can book from Seller";
+    if(sellerBox) sellerBox.classList.toggle("hidden", !(currentUser.role==="seller"));
+    if(buyerBox) buyerBox.classList.toggle("hidden", !(currentUser.role==="buyer"));
+    if(adminBox) adminBox.classList.toggle("hidden", !currentUser.is_admin);
+    if(outBtn) outBtn.classList.remove("hidden");
+  } else {
+    if(form) form.classList.remove("hidden"); if(logged) logged.classList.add("hidden");
+    if(sellerBox) sellerBox.classList.add("hidden"); if(buyerBox) buyerBox.classList.add("hidden"); if(adminBox) adminBox.classList.add("hidden");
+    if(outBtn) outBtn.classList.add("hidden");
+  }
+}
+function toggleBank(){ var s=document.getElementById("payMethod"), b=document.getElementById("bankDetails"); if(s&&b) b.classList.toggle("hidden",s.value!=="BANK_TRANSFER"); }
+function previewFile(input,pid){ var box=document.getElementById(pid); if(!box) return; box.innerHTML=""; if(!input.files) return; for(var i=0;i<input.files.length;i++){ var f=input.files[i]; if(f.type.indexOf("image")!==-1) box.innerHTML+='<img src="'+URL.createObjectURL(f)+'">'; } }
+function previewVideo(input,pid){ var box=document.getElementById(pid); if(!box) return; box.innerHTML=""; if(!input.files||!input.files[0]) return; var f=input.files[0]; box.innerHTML='<video src="'+URL.createObjectURL(f)+'" controls></video><p style="font-size:12px;color:green">Video uploaded: '+f.name+'</p>'; }
+function postSocial(){ alert("Photo Posted Successfully"); closeModal("socialModal"); }
+function uploadCAC(){ var f=document.getElementById("cacFile").files[0]; if(!f){ alert("Please select your CAC file first"); return; } alert("CAC Uploaded Successfully"); closeModal("cacModal"); }
+function getYouTubeId(url){ if(!url) return ""; var m=url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/); return m?m[1]:""; }
+function previewYouTube(){ var url=document.getElementById("listYoutube").value,id=getYouTubeId(url),box=document.getElementById("youtubePreview"); if(!id){ box.innerHTML="<p style='color:red;font-size:13px'>Please paste a valid YouTube link.</p>"; return; } box.innerHTML='<iframe width="100%" height="180" src="https://www.youtube.com/embed/'+id+'" frameborder="0" allowfullscreen></iframe>'; }
+function playVideo(id,title){ document.getElementById("videoTitle").innerText=title; document.getElementById("videoPlayer").innerHTML='<iframe width="100%" height="100%" src="https://www.youtube.com/embed/'+id+'?autoplay=1" frameborder="0" allowfullscreen></iframe>'; openModal("videoModal"); }
+function closeVideo(){ document.getElementById("videoPlayer").innerHTML=""; closeModal("videoModal"); }
+
+/* CONTRACT */
+function openContract(type){
+  contractType=type;
+  var title= type==="SELLER" ? "Seller Contract - Binding Agreement" : "Buyer Contract - Binding Agreement";
+  var body="";
+  if(type==="SELLER"){
+    body="<h3>Seller Contract</h3><p><b>1. I am the Seller.</b> I confirm I own the House / Hotel / Car I am listing, or I have legal right to list it.</p><p><b>2. KYC + Proof + Video.</b> I have uploaded true KYC, Proof of Ownership, Pictures and Video. Fake documents = Ban + Legal action.</p><p><b>3. If I scam Buyer:</b> If Buyer reports scam / fraud / non-delivery, Admin can give my full KYC details - Full Name, Phone, Address, ID, Proof of Ownership - to the Buyer and to Police / EFCC / Court for legal investigation. I agree to this.</p><p><b>4. Admin is not liable for my actions.</b> Admin provides platform only. Admin is not owner of my property. Admin is not liable for damages caused by me, except if Admin approved me without KYC.</p><p><b>5. Refund / Dispute:</b> If Buyer provides Chat + Evidence of scam, Admin can decide refund from my listing payment / hold my listing.</p><p><b>6. I agree.</b> By ticking Agree and submitting listing, this contract binds me.</p>";
+  } else {
+    body="<h3>Buyer Contract</h3><p><b>1. I am the Buyer.</b> I am buying from Seller, not from Admin.</p><p><b>2. Admin is platform only.</b> Admin does not own the House / Car / Hotel. Admin is not liable for Seller actions, except if Admin approved Seller without KYC.</p><p><b>3. If Seller scams me:</b> I will report inside App Chat + Evidence. Admin will give me Seller's KYC details for Police / Legal investigation.</p><p><b>4. Transaction inside App.</b> I will pay inside App and keep evidence (receipt, chat, ticket). Payment outside App is not protected.</p><p><b>5. I agree.</b> By ticking Agree and paying, this contract binds me.</p>";
+  }
+  document.getElementById("contractTitle").innerText=title;
+  document.getElementById("contractBody").innerHTML=body + "<p style='margin-top:10px'><a href='#' onclick=\"openContract('SELLER');return false\">Read Seller Contract</a> | <a href='#' onclick=\"openContract('BUYER');return false\">Read Buyer Contract</a></p>";
+  openModal("contractModal");
+}
+function acceptContract(){
+  if(contractType==="SELLER"){ contractAcceptedSeller=true; alert("Seller Contract Accepted. You can now submit listing."); }
+  else { contractAcceptedBuyer=true; alert("Buyer Contract Accepted. You can now pay."); }
+  closeModal("contractModal");
+}
+
+/* DATA */
+var hotels=[{id:1,title:"Eko Hotel and Suites",loc:"Lagos",price:125000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",desc:"Luxury hotel, pool, gym."},{id:2,title:"Luxury 3-Bed House Kuje",loc:"Kuje, Abuja",price:65000,img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",desc:"Fully furnished, WiFi."}];
+var cars=[{id:101,title:"Toyota Camry 2022",loc:"Kuje, Abuja",price:45000,img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600",desc:"Automatic, AC."}];
+var flights=[{id:201,title:"Abuja to Lagos",loc:"Abuja to Lagos",price:85000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",desc:"Direct, 1h"}];
+var tours=[{id:301,title:"Kuje Hills Tour",loc:"Kuje, Abuja",price:35000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",desc:"Day tour, guide."}];
+var videos=[{title:"Kuje Tour Video",id:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600"}];
+var blogs=[{title:"Best Hotels in Kuje, Abuja",cat:"Hotels",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",desc:"Top verified hotels in Kuje."}];
+function cardHTML(item,type){ var isFav=false; for(var i=0;i<favs.length;i++) if(favs[i].id===item.id) isFav=true; return '<div class="card"><img src="'+item.img+'"><div class="pad"><span class="badge">'+item.loc+'</span><h3>'+item.title+'</h3><p>'+item.desc+'</p><div class="flex" style="justify-content:space-between"><span class="price">'+fmt(item.price)+'</span><button type="button" class="btn-white" onclick="toggleFav('+item.id+',\''+type+'\')">'+(isFav?"❤️":"🤍")+'</button></div><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openBook('+item.id+',\''+type+'\')">Book Now - Login Required</button></div></div>'; }
+function hostCardHTML(item){ return '<div class="card"><img src="'+item.img+'"><div class="pad"><span class="badge-green">Verified Host - '+item.loc+'</span><h3>'+item.title+'</h3><p>'+item.desc+'</p><span class="price">'+fmt(item.price,item.priceCurrency||"NGN")+'</span><br><small>Seller: '+(item.owner||"")+' | Type: '+item.type+' | Proof: '+(item.proofType||"")+'</small><br><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openBookHost(\''+item.id+'\')">Book This Property - Buy From Seller</button><button type="button" class="btn-white" style="width:100%;margin-top:6px" onclick="openContract(\'BUYER\')">Read Buyer Contract</button>'+(item.youtube?'<button type="button" class="btn-white" style="width:100%;margin-top:6px" onclick="playVideo(\''+getYouTubeId(item.youtube)+'\',\''+item.title+'\')">Watch Video</button>':'')+'</div></div>'; }
+function renderAll(){
+  document.getElementById("hotelGrid").innerHTML=hotels.map(function(x){return cardHTML(x,"hotel")}).join("");
+  document.getElementById("carGrid").innerHTML=cars.map(function(x){return cardHTML(x,"car")}).join("");
+  document.getElementById("flightGrid").innerHTML=flights.map(function(x){return cardHTML(x,"flight")}).join("");
+  document.getElementById("tourGrid").innerHTML=tours.map(function(x){return cardHTML(x,"tour")}).join("");
+  var approved=userListings.filter(function(x){return x.status.indexOf("APPROVED")!==-1;});
+  var hg=document.getElementById("hostGrid"); if(hg){ if(approved.length===0) hg.innerHTML="<p>No host listings yet. Be the first Seller to list.</p>"; else hg.innerHTML=approved.map(function(x){return hostCardHTML(x)}).join(""); }
+  document.getElementById("videoGrid").innerHTML=videos.map(function(v){return '<div class="card" onclick="playVideo(\''+v.id+'\',\''+v.title+'\')"><img src="'+v.img+'"><div class="pad"><h3>'+v.title+'</h3></div></div>'}).join("");
+  document.getElementById("blogGrid").innerHTML=blogs.map(function(b){return '<div class="card"><img src="'+b.img+'"><div class="pad"><span class="badge">'+b.cat+'</span><h3>'+b.title+'</h3><p>'+b.desc+'</p></div></div>'}).join("");
+}
+function doSearch(){ var t=document.getElementById("searchType").value,to=document.getElementById("searchTo").value,el=document.getElementById(t==="hotel"?"hotels":t==="car"?"cars":t==="flight"?"flights":"tours"); if(el) el.scrollIntoView({behavior:"smooth"}); if(to) alert("Showing results for: "+to); }
+function toggleFav(id,type){ if(!currentUser){ alert("Please login to save favourites."); openModal("loginModal"); return; } var all=hotels.concat(cars,flights,tours),item=null; for(var i=0;i<all.length;i++) if(all[i].id===id) item=all[i]; var idx=-1; for(var j=0;j<favs.length;j++) if(favs[j].id===id) idx=j; if(idx>=0){favs.splice(idx,1);} else {favs.push({id:item.id,title:item.title,type:type,price:item.price,img:item.img});} saveAll(); renderAll(); }
+
+/* LOGIN + 2FA + ADMIN DIRECT */
+function googleLogin(){ if(supabaseClient){ supabaseClient.auth.signInWithOAuth({provider:"google"}); return; } alert("Google Login: Connect Supabase Auth > Google Provider."); }
+function doLogin(){
+  var email=document.getElementById("loginEmail").value.trim(), name=document.getElementById("loginName").value.trim()||email.split("@")[0], pass=document.getElementById("loginPass").value||"123456", phone=document.getElementById("loginPhone").value.trim();
+  if(!email||email.indexOf("@")===-1){ alert("Please enter a valid email"); return; }
+  if(!phone){ alert("Please enter your phone number for 2FA code"); return; }
+  var roleEl=document.querySelector('input[name="userRole"]:checked'); var pickedRole=roleEl?roleEl.value:"buyer";
+  var isAdmin = (email===ADMIN_EMAIL && pass===ADMIN_PASSWORD);
+  if(email===ADMIN_EMAIL && pass!==ADMIN_PASSWORD){ alert("Wrong Admin Password. Admin only."); return; }
+  if(email===ADMIN_EMAIL && pass===ADMIN_PASSWORD){ pickedRole="admin"; }
+  var existingKyc="NOT_SUBMITTED"; for(var i=0;i<allUsers.length;i++){ if(allUsers[i].email===email) existingKyc=allUsers[i].kyc||"NOT_SUBMITTED"; }
+  pendingUser={email:email,name:name,phone:phone,role: isAdmin?"admin":pickedRole, is_admin:isAdmin, kyc: isAdmin?"VERIFIED":existingKyc};
+  twoFACode=String(Math.floor(100000+Math.random()*900000));
+  document.getElementById("twoFACodeShow").innerText=twoFACode; document.getElementById("twoFAMsg").innerText="";
+  closeModal("loginModal"); openModal("twoFAModal"); alert("2FA Code sent to "+phone+" - Demo Code: "+twoFACode);
+}
+function resend2FA(){ twoFACode=String(Math.floor(100000+Math.random()*900000)); document.getElementById("twoFACodeShow").innerText=twoFACode; alert("New Code: "+twoFACode); }
+function verify2FA(){
+  var code=document.getElementById("c1").value+document.getElementById("c2").value+document.getElementById("c3").value+document.getElementById("c4").value+document.getElementById("c5").value+document.getElementById("c6").value;
+  if(code!==twoFACode){ document.getElementById("twoFAMsg").innerText="Wrong code. Please try again."; return; }
+  currentUser=pendingUser; currentUser.twoFAVerified=true;
+  var found=false; for(var i=0;i<allUsers.length;i++){ if(allUsers[i].email===currentUser.email){ allUsers[i]=currentUser; found=true; } }
+  if(!found) allUsers.push(currentUser);
+  saveAll(); closeModal("twoFAModal"); updateLoginModal();
+  if(currentUser.is_admin){ alert("Admin Verified. Welcome Admin. Opening Admin Dashboard to monitor Seller + Buyer."); openModal("loginModal"); setTimeout(function(){ openAdmin(); },500); return; }
+  alert("2FA Verified. Welcome "+currentUser.name+" - Role: "+cu
