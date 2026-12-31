@@ -94,3 +94,52 @@ select{cursor:pointer}
 </div>
 
 <div class="footer"><div class="container"><b>TRAVEL BOOKING - KUJE, ABUJA</b><p style="margin-top:10px;font-size:12px">© 2026 Travel Booking. All rights reserved.</p></div></div>
+<!-- LOGIN - CUSTOMER + ADMIN SEPARATED -->
+<div class="modal" id="loginModal"><div class="box"><span class="close" onclick="closeModal('loginModal')">×</span><h2>Login / Sign Up</h2><br>
+<div id="loginForm">
+<label>Full Name</label><input id="loginName" placeholder="John Doe">
+<label>Email</label><input id="loginEmail" placeholder="you@gmail.com">
+<label>Password</label><input id="loginPass" type="password" placeholder="********">
+<label>Phone Number (for 2FA code)</label><input id="loginPhone" placeholder="+234...">
+<button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="doLogin()">Login / Create Account</button>
+<button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="googleLogin()">Continue with Google</button>
+<p id="loginMsg" style="margin-top:10px;color:green;font-size:14px"></p>
+</div>
+<div id="loginLoggedIn" class="hidden">
+<p id="loginUserInfo"></p>
+
+<!-- CUSTOMER DASHBOARD BUTTON - EVERYONE SEES THIS -->
+<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>My Dashboard - Customer</h3><p style="font-size:13px;color:#555">My Bookings, My Tickets, My Listings, KYC, 2FA, Support.</p><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openDashboard()">Open My Dashboard</button></div>
+
+<!-- ADMIN DASHBOARD BUTTON - ONLY ADMIN SEES THIS - HIDDEN FOR CUSTOMER -->
+<div id="adminLoginBox" class="hidden" style="border:2px solid #D4AF37;border-radius:10px;padding:12px;margin:10px 0;background:#fffdf0"><h3>Admin Dashboard - Admin Only</h3><p style="font-size:13px;color:#555">Users, KYC Approve, Listings Approve, Payments.</p><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openAdmin()">Open Admin Dashboard</button></div>
+
+<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>Social Media - Members Only</h3><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openModal('socialModal')">Open Socials</button></div>
+<button type="button" class="btn-red" style="width:100%" onclick="logout()">Logout</button>
+</div>
+</div></div>
+
+<!-- 2FA -->
+<div class="modal" id="twoFAModal"><div class="box"><span class="close" onclick="closeModal('twoFAModal')">×</span><h2>2 Factor Authentication - Protect Your Account</h2><p style="font-size:14px;margin-top:8px">We sent a 6-digit code to your phone / email. Enter it to enter your Dashboard.</p><p style="font-size:13px;color:#555;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0">Demo Code: <b id="twoFACodeShow">000000</b> - In live Supabase, this code is sent by SMS / Email.</p><div class="code-box"><input maxlength="1" id="c1" inputmode="numeric"><input maxlength="1" id="c2" inputmode="numeric"><input maxlength="1" id="c3" inputmode="numeric"><input maxlength="1" id="c4" inputmode="numeric"><input maxlength="1" id="c5" inputmode="numeric"><input maxlength="1" id="c6" inputmode="numeric"></div><button type="button" class="btn-gold" style="width:100%" onclick="verify2FA()">Verify Code and Enter Dashboard</button><button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="resend2FA()">Resend Code</button><p id="twoFAMsg" style="font-size:13px;color:red;margin-top:8px"></p></div></div>
+
+<!-- KYC - MUST BEFORE LISTING -->
+<div class="modal" id="kycModal"><div class="box large"><span class="close" onclick="closeModal('kycModal')">×</span><h2>KYC Verification - Required Before Listing</h2><div class="warn">You MUST complete KYC before you can list your House, Hotel or Car. Upload your own picture + ID + Selfie.</div>
+<label>Full Name (as on ID)</label><input id="kycName" placeholder="Full Name"><label>Date of Birth</label><input id="kycDob" type="date"><label>Nationality</label><input id="kycNat" placeholder="Nigerian"><label>Address</label><input id="kycAddr" placeholder="Full Address, Kuje, Abuja"><label>Phone</label><input id="kycPhone" placeholder="+234...">
+<div class="upload-box"><b>1. Your Own Picture - Face Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevMyPic')"><div class="preview" id="prevMyPic"></div><small>Upload a clear picture of yourself.</small></div>
+<div class="upload-box"><b>2. ID Front - NIN / Passport / Drivers License</b><br><input type="file" id="kycIdFront" accept="image/*" onchange="previewFile(this,'prevIdFront')"><div class="preview" id="prevIdFront"></div></div>
+<div class="upload-box"><b>3. ID Back</b><br><input type="file" id="kycIdBack" accept="image/*" onchange="previewFile(this,'prevIdBack')"><div class="preview" id="prevIdBack"></div></div>
+<div class="upload-box"><b>4. Selfie Holding Your ID</b><br><input type="file" id="kycSelfie" accept="image/*" onchange="previewFile(this,'prevSelfie')"><div class="preview" id="prevSelfie"></div><small>Hold your ID next to your face.</small></div>
+<div class="upload-box"><b>5. Proof of Address</b><br><input type="file" id="kycProof" accept="image/*,application/pdf" onchange="previewFile(this,'prevProof')"><div class="preview" id="prevProof"></div></div>
+<label><input type="checkbox" id="kycAgree" style="width:auto"> I confirm my documents are genuine.</label>
+<button type="button" class="btn-gold" style="width:100%;margin-top:10px" onclick="submitKYC()">Upload and Submit KYC</button></div></div>
+
+<!-- CUSTOMER DASHBOARD - CUSTOMER ONLY -->
+<div class="modal" id="dashModal"><div class="box large"><span class="close" onclick="closeModal('dashModal')">×</span><h2>My Dashboard - Customer</h2><p id="dashUser"></p><div id="dashKycStatus"></div>
+<div class="tabs"><button type="button" class="active" onclick="dashTab('bookings',this)">My Bookings</button><button type="button" onclick="dashTab('tickets',this)">My Tickets - Download</button><button type="button" onclick="dashTab('favs',this)">Favourites</button><button type="button" onclick="dashTab('kyc',this)">KYC Status</button><button type="button" onclick="dashTab('uploads',this)">My Uploaded Listings</button><button type="button" onclick="dashTab('listform',this)">List New Property - Form + Proof</button><button type="button" onclick="dashTab('refunds',this)">Refunds</button><button type="button" onclick="dashTab('security',this)">2FA Security</button><button type="button" onclick="dashTab('support',this)">Support Team</button></div>
+<div id="dashContent"></div>
+<div class="flex" style="margin-top:12px"><button type="button" class="btn-navy" onclick="openModal('kycModal')">Complete KYC</button><button type="button" class="btn-gold" onclick="openListFlow()">List Property - Pay for Spot</button><button type="button" class="btn-red" onclick="logout()">Logout</button></div></div></div>
+
+<!-- ADMIN DASHBOARD - ADMIN ONLY - CUSTOMER CAN NEVER OPEN THIS -->
+<div class="modal" id="adminModal"><div class="box large"><span class="close" onclick="closeModal('adminModal')">×</span><h2>Admin Dashboard - Admin Only</h2><p style="font-size:13px">Only Admin can see this. Customer is blocked.</p><p id="adminUserInfo" style="font-size:13px;font-weight:700"></p>
+<div class="tabs" style="margin-top:10px"><button type="button" class="active" onclick="adminTab('users',this)">Users</button><button type="button" onclick="adminTab('kyc',this)">KYC - Approve</button><button type="button" onclick="adminTab('listings',this)">Listings - Approve</button><button type="button" onclick="adminTab('listingPayments',this)">Listing Payments</button><button type="button" onclick="adminTab('bookings',this)">Bookings</button><button type="button" onclick="adminTab('settings',this)">Settings</button></div>
+<div id="adminContent"></div><div class="flex" style="margin-top:12px"><button type="button" class="btn-gold" onclick="openListFlow(true)">Admin: Upload Listing Free</button><button type="button" class="btn-white" onclick="openModal('cacModal')">Upload CAC</button></div></div></div>
