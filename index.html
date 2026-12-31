@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[Troista Travel Deals ] - Hotels, Cars, Flights, Tours</title>
+<title>[Trousta Travel Deals] - Hotels, Cars, Flights, Tours</title>
 <meta name="description" content="Book Hotels, Cars, Flights, Tours in Nigeria & Worldwide. Verified & Legit.">
 <style>
 :root{--navy:#0A1931;--gold:#D4AF37;--ash:#E5E7EB;--light:#F3F4F6;--white:#fff}
@@ -37,121 +37,6 @@ header select{padding:6px;border-radius:8px;border:none}
 .verified{background:var(--ash);border-radius:14px;padding:18px;text-align:center}
 footer{background:var(--navy);color:#fff;text-align:center;padding:20px;margin-top:30px;font-size:13px}
 footer a{color:var(--gold);text-decoration:none}
-@media(max-width:600px){.hero h1{font-size:24px} header nav a{display:none}}
-</style>
-</head>
-<body>
-
-<header>
-  <div class="logo"><img src="logo.png" alt="Logo"><div>YOUR <span>BRAND</span></div></div>
-  <nav>
-    <a href="#">Hotels</a><a href="#">Cars</a><a href="#">Flights</a><a href="#">Tours</a><a href="#">Blog</a>
-    <select id="currency" onchange="changeCurrency()">
-      <option value="NGN">NGN ₦</option><option value="USD">USD $</option>
-      <option value="GBP">GBP £</option><option value="EUR">EUR €</option>
-      <option value="KES">KES</option><option value="GHS">GHS</option>
-    </select>
-    <button class="btn-outline" onclick="openLogin()">Sign In</button>
-    <button class="btn-gold" onclick="openAdmin()">Admin</button>
-  </nav>
-</header>
-
-<div class="hero">
-  <h1>Book Hotels, Cars, Flights & <span>Tours</span><br>Verified & Legit in Nigeria</h1>
-  <p>CAC Registered • Secure Payment • Refund in 24hrs</p>
-  <div class="tabs">
-    <button class="tab active" onclick="setTab(this,'Hotels')">🏨 Hotels</button>
-    <button class="tab" onclick="setTab(this,'Cars')">🚗 Cars</button>
-    <button class="tab" onclick="setTab(this,'Flights')">✈️ Flights</button>
-    <button class="tab" onclick="setTab(this,'Tours')">🌍 Tours</button>
-  </div>
-  <div class="search-box">
-    <input id="from" placeholder="From: Lagos / Abuja">
-    <input id="to" placeholder="To: Where are you going?">
-    <input type="date" id="date">
-    <select id="guests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4+ Guests</option></select>
-    <button class="btn-gold" onclick="searchNow()">Search</button>
-  </div>
-</div>
-
-<div class="section"><div class="verified"><h3>✅ Verified & Legit Business</h3><p>CAC Registered • Verified Hosts • Secure Payment</p><br><button class="btn-gold" onclick="viewCert()">View CAC Certificate</button></div></div>
-
-<div class="section"><h2>🔥 Popular Hotels & Apartments</h2><br><div class="card-grid" id="hotelGrid"></div></div>
-<div class="section"><h2>🚗 Cars For Rent</h2><br><div class="card-grid" id="carGrid"></div></div>
-
-<!-- ===== PART 2 ===== -->
-<div class="section"><h2>✈️ Flights — Local & International</h2><br><div class="card-grid" id="flightGrid"></div></div>
-<div class="section"><h2>🌍 Tours & Fun Places</h2><br><div class="card-grid" id="tourGrid"></div></div>
-<div class="section"><h2>🎬 Our Videos</h2><br><div class="card-grid" id="videoGrid"></div></div>
-<div class="section"><h2>📝 Travel Blog</h2><p style="color:#666;margin:6px 0 12px">Tips to travel smart in Nigeria & worldwide.</p><div class="card-grid" id="blogGrid"></div><br><button class="btn-gold" onclick="openBlog()">View All Blog Posts →</button></div>
-
-<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:14px;max-width:700px;width:100%;padding:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="videoTitle">Video</h3><button onclick="closeVideo()" style="border:none;background:#0A1931;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer">✕ Close</button></div>
-    <div id="videoFrame" style="margin-top:12px"></div>
-  </div>
-</div>
-
-<footer>© 2026 YOUR BRAND NAME. All Rights Reserved.<br><a href="#">Privacy Policy</a> • <a href="#">Terms</a> • <a href="#">Refund Policy (24hrs)</a> • <a href="#">Cancellation Policy</a><p style="margin-top:8px;color:#aaa">Social Media is inside — only for logged-in users.</p></footer>
-
-<script>
-const rates={NGN:1,USD:0.00065,GBP:0.00052,EUR:0.00060,KES:0.084,GHS:0.0098};
-const symbols={NGN:'₦',USD:'$',GBP:'£',EUR:'€',KES:'KSh ',GHS:'GH₵'};
-let currentCur='NGN';
-const hotels=[
-  {name:"Lekki Luxury Apartment",loc:"Lekki, Lagos",priceNGN:85000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600"},
-  {name:"Abuja Hills Hotel",loc:"Wuse 2, Abuja",priceNGN:65000,img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600"},
-  {name:"Port Harcourt Suites",loc:"GRA, Port Harcourt",priceNGN:45000,img:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600"},
-];
-const cars=[
-  {name:"Toyota Camry 2022",loc:"Lagos",priceNGN:35000,img:"https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600"},
-  {name:"Range Rover Sport",loc:"Abuja",priceNGN:120000,img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"},
-];
-const flights=[
-  {from:"Lagos (LOS)",to:"London (LHR)",airline:"British Airways",time:"6h 30m • 10:00 AM",priceNGN:1250000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"},
-  {from:"Abuja (ABU)",to:"Dubai (DXB)",airline:"Emirates",time:"6h 10m • 2:00 PM",priceNGN:980000,img:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600"},
-  {from:"Lagos (LOS)",to:"Accra (ACC)",airline:"Air Peace",time:"1h 05m • 9:00 AM",priceNGN:185000,img:"https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600"},
-  {from:"Abuja (ABU)",to:"New York (JFK)",airline:"United Airlines",time:"11h 20m • 11:00 PM",priceNGN:1450000,img:"https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600"},
-];
-const tours=[
-  {name:"Lekki Conservation Centre",loc:"Lekki, Lagos",priceNGN:15000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",yt:"dQw4w9WgXcQ"},
-  {name:"Olumo Rock Tour",loc:"Abeokuta",priceNGN:25000,img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",yt:"dQw4w9WgXcQ"},
-  {name:"Obudu Mountain Resort",loc:"Cross River",priceNGN:75000,img:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600",yt:"dQw4w9WgXcQ"},
-];
-const blogs=[
-  {title:"Top 10 Hotels in Lagos You Must Try in 2026",cat:"Hotels",date:"Dec 28, 2026",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",excerpt:"Lekki, Victoria Island, Ikeja — best verified hotels with prices..."},
-  {title:"How To Rent A Car In Abuja Without Wahala",cat:"Cars",date:"Dec 25, 2026",img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600",excerpt:"Avoid scam drivers. Use verified cars, check KYC, pay with reference..."},
-  {title:"Cheapest Flights From Lagos To London — Full Guide",cat:"Flights",date:"Dec 20, 2026",img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",excerpt:"When to book, which airline cheap, how to get refund in 24hrs..."},
-];
-const videos=[
-  {title:"Lekki Apartment Tour",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"},
-  {title:"Range Rover For Rent in Abuja",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"},
-];
-function fmt(n){return symbols[currentCur]+Math.round(n*rates[currentCur]).toLocaleString();}
-function render(){
-  document.getElementById('hotelGrid').innerHTML=hotels.map(h=>`<div class="card"><img src="${h.img}"><div class="card-body"><span class="badge">Verified</span><h3>${h.name}</h3><p>${h.loc}</p><div class="price">${fmt(h.priceNGN)} / night</div><button class="btn-gold" onclick="book('${h.name}')">Book Now</button></div></div>`).join('');
-  document.getElementById('carGrid').innerHTML=cars.map(c=>`<div class="card"><img src="${c.img}"><div class="card-body"><span class="badge">Verified</span><h3>${c.name}</h3><p>${c.loc}</p><div class="price">${fmt(c.priceNGN)} / day</div><button class="btn-gold" onclick="book('${c.name}')">Book Now</button></div></div>`).join('');
-  document.getElementById('flightGrid').innerHTML=flights.map(f=>`<div class="card"><img src="${f.img}"><div class="card-body"><span class="badge">${f.airline}</span><h3>${f.from} → ${f.to}</h3><p>${f.time}</p><div class="price">${fmt(f.priceNGN)}</div><button class="btn-gold" onclick="book('${f.from} to ${f.to}')">Book Flight</button></div></div>`).join('');
-  document.getElementById('tourGrid').innerHTML=tours.map(t=>`<div class="card"><img src="${t.img}"><div class="card-body"><span class="badge">Tour</span><h3>${t.name}</h3><p>${t.loc}</p><div class="price">${fmt(t.priceNGN)} / person</div><button class="btn-gold" onclick="book('${t.name}')">Book Tour</button><button onclick="playVideo('${t.yt}','${t.name}')" style="margin-top:6px;background:#fff;border:1px solid #0A1931;padding:8px 12px;border-radius:20px;cursor:pointer;width:100%">▶ Watch Video</button></div></div>`).join('');
-  document.getElementById('videoGrid').innerHTML=videos.map(v=>`<div class="card"><img src="${v.img}"><div class="card-body"><h3>${v.title}</h3><button class="btn-gold" onclick="playVideo('${v.yt}','${v.title}')" style="margin-top:8px">▶ Play Video</button></div></div>`).join('');
-  document.getElementById('blogGrid').innerHTML=blogs.map(b=>`<div class="card"><img src="${b.img}"><div class="card-body"><span class="badge">${b.cat} • ${b.date}</span><h3 style="margin:8px 0">${b.title}</h3><p style="color:#666;font-size:13px">${b.excerpt}</p><button class="btn-gold" onclick="readBlog('${b.title}')" style="margin-top:10px">Read More →</button></div></div>`).join('');
-}
-function changeCurrency(){currentCur=document.getElementById('currency').value;render();}
-function setTab(el,t){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');alert('You selected: '+t);}
-function searchNow(){alert('Searching '+document.getElementById('to').value+' on '+document.getElementById('date').value);}
-function book(name){alert('You want to book: '+name+'\nPlease Sign In first to continue.');}
-function openLogin(){alert('Login will open here — Email + Google (Supabase Auth) — Part 3');}
-function openAdmin(){alert('Admin is hidden — only your Gmail can enter /admin — Part 4');}
-function viewCert(){alert('CAC Certificate will open big here — upload cac-certificate.jpg in Admin');}
-function playVideo(yt,title){document.getElementById('videoTitle').innerText=title;document.getElementById('videoFrame').innerHTML=`<iframe width="100%" height="350" src="https://www.youtube.com/embed/${yt}" frameborder="0" allowfullscreen></iframe>`;document.getElementById('videoModal').style.display='flex';}
-function closeVideo(){document.getElementById('videoModal').style.display='none';document.getElementById('videoFrame').innerHTML='';}
-function readBlog(title){alert('Opening Blog: '+title);}
-function openBlog(){alert('Blog Page (/blog) — All posts will show here.');}
-render();
-</script>
-</body>
-  <!-- ===== PART 3: LOGIN + KYC + CUSTOMER DASHBOARD ===== -->
-<style>
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto}
 .modal.open{display:flex}
 .modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px}
@@ -162,207 +47,69 @@ render();
 .dash-card{background:#fff;border-radius:14px;padding:16px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #E5E7EB}
 .dash-card b{display:block;margin-top:6px}
 .kyc-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
-.pending{background:#FEF3C7;color:#92400E}
-.approved{background:#D1FAE5;color:#065F46}
-.rejected{background:#FEE2E2;color:#991B1B}
+.pending{background:#FEF3C7;color:#92400E}.approved{background:#D1FAE5;color:#065F46}.rejected{background:#FEE2E2;color:#991B1B}
+.admin-bar{background:#0A1931;color:#fff;padding:12px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.admin-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:16px;text-align:center;cursor:pointer}
+.admin-card b{display:block;margin-top:6px}
+.chat-fab{position:fixed;bottom:18px;right:18px;background:#D4AF37;color:#0A1931;border:none;width:60px;height:60px;border-radius:50%;font-size:26px;cursor:pointer;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.chat-box{position:fixed;bottom:90px;right:16px;width:340px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:2000;display:none;overflow:hidden}
+.chat-box.open{display:block}
+.chat-header{background:#0A1931;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.bot-btn{background:#F3F4F6;border:1px solid #E5E7EB;padding:8px 10px;border-radius:20px;cursor:pointer;font-size:12px}
+.bot-btn.active{background:#D4AF37;border-color:#D4AF37;font-weight:800}
+.chat-msgs{height:260px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#F9FAFB}
+.msg{padding:8px 10px;border-radius:12px;max-width:85%;font-size:13px;line-height:1.4}
+.msg.bot{background:#fff;border:1px solid #E5E7EB}
+.msg.user{background:#0A1931;color:#fff;align-self:flex-end}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px;border-bottom:1px solid #E5E7EB;text-align:left}
+th{background:#0A1931;color:#fff}
+.approve-btn{background:#059669;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer}
+.reject-btn{background:#DC2626;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer}
+@media(max-width:600px){.hero h1{font-size:24px} header nav a{display:none}}
 </style>
+</head>
+<body>
+<header><div class="logo"><img src="logo.png" alt="Logo"><div>YOUR <span>BRAND</span></div></div><nav><a href="#">Hotels</a><a href="#">Cars</a><a href="#">Flights</a><a href="#">Tours</a><a href="#">Blog</a><select id="currency" onchange="changeCurrency()"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="KES">KES</option><option value="GHS">GHS</option></select><button class="btn-outline" onclick="openLogin()">Sign In</button><button class="btn-gold" onclick="openAdmin()">Admin</button></nav></header>
+<div class="hero"><h1>Book Hotels, Cars, Flights & <span>Tours</span><br>Verified & Legit in Nigeria</h1><p>CAC Registered • Secure Payment • Refund in 24hrs</p><div class="tabs"><button class="tab active" onclick="setTab(this,'Hotels')">🏨 Hotels</button><button class="tab" onclick="setTab(this,'Cars')">🚗 Cars</button><button class="tab" onclick="setTab(this,'Flights')">✈️ Flights</button><button class="tab" onclick="setTab(this,'Tours')">🌍 Tours</button></div><div class="search-box"><input id="from" placeholder="From: Lagos / Abuja"><input id="to" placeholder="To: Where are you going?"><input type="date" id="date"><select id="guests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4+ Guests</option></select><button class="btn-gold" onclick="searchNow()">Search</button></div></div>
+<div class="section"><div class="verified"><h3>✅ Verified & Legit Business</h3><p>CAC Registered • Verified Hosts • Secure Payment</p><br><button class="btn-gold" onclick="viewCert()">View CAC Certificate</button></div></div>
+<div class="section"><h2>🔥 Popular Hotels & Apartments</h2><br><div class="card-grid" id="hotelGrid"></div></div>
+<div class="section"><h2>🚗 Cars For Rent</h2><br><div class="card-grid" id="carGrid"></div></div>
+<div class="section"><h2>✈️ Flights — Local & International</h2><br><div class="card-grid" id="flightGrid"></div></div>
+<div class="section"><h2>🌍 Tours & Fun Places</h2><br><div class="card-grid" id="tourGrid"></div></div>
+<div class="section"><h2>🎬 Our Videos</h2><br><div class="card-grid" id="videoGrid"></div></div>
+<div class="section"><h2>📝 Travel Blog</h2><p style="color:#666;margin:6px 0 12px">Tips to travel smart in Nigeria & worldwide.</p><div class="card-grid" id="blogGrid"></div><br><button class="btn-gold" onclick="openBlog()">View All Blog Posts →</button></div>
 
-<!-- CUSTOMER DASHBOARD (hidden until login) -->
-<div class="section" id="dashboardSection" style="display:none">
-  <h2>👋 Welcome, <span id="userName">Customer</span></h2>
-  <p style="color:#666">KYC Status: <span id="kycStatusBadge" class="kyc-badge pending">PENDING - Please Verify</span></p>
-  <div class="dash-grid">
-    <div class="dash-card" onclick="showMyBookings()">📅<b>My Bookings</b><span id="countBookings">0</span></div>
-    <div class="dash-card" onclick="showMyPayments()">💳<b>My Payments</b><span id="countPayments">0</span></div>
-    <div class="dash-card" onclick="openKYC()">✅<b>My KYC</b><span>Verify Now</span></div>
-    <div class="dash-card" onclick="openTickets()">🎫<b>Support Tickets</b><span id="countTickets">0</span></div>
-    <div class="dash-card" onclick="openRefund()">💸<b>Refund (24hrs)</b><span>Request</span></div>
-    <div class="dash-card" onclick="openSocials()">📱<b>Social Media</b><span>Inside Only</span></div>
-    <div class="dash-card" onclick="openList()">🏠<b>List Car / Property</b><span>Host</span></div>
-    <div class="dash-card" onclick="logout()">🚪<b>Sign Out</b><span>Logout</span></div>
-  </div>
-  <div id="dashContent" style="margin-top:16px"></div>
-</div>
+<!-- PART 3 DASHBOARD -->
+<div class="section" id="dashboardSection" style="display:none"><h2>👋 Welcome, <span id="userName">Customer</span></h2><p style="color:#666">KYC Status: <span id="kycStatusBadge" class="kyc-badge pending">PENDING - Please Verify</span></p><div class="dash-grid"><div class="dash-card" onclick="showMyBookings()">📅<b>My Bookings</b><span id="countBookings">0</span></div><div class="dash-card" onclick="showMyPayments()">💳<b>My Payments</b><span>0</span></div><div class="dash-card" onclick="openKYC()">✅<b>My KYC</b><span>Verify Now</span></div><div class="dash-card" onclick="openTickets()">🎫<b>Support Tickets</b><span>0</span></div><div class="dash-card" onclick="openRefund()">💸<b>Refund (24hrs)</b><span>Request</span></div><div class="dash-card" onclick="openSocials()">📱<b>Social Media</b><span>Inside Only</span></div><div class="dash-card" onclick="openList()">🏠<b>List Car / Property</b><span>Host</span></div><div class="dash-card" onclick="logout()">🚪<b>Sign Out</b><span>Logout</span></div></div><div id="dashContent" style="margin-top:16px"></div></div>
 
-<!-- LOGIN MODAL -->
-<div class="modal" id="loginModal">
-  <div class="modal-box">
-    <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
-    <h2>Sign In / Sign Up</h2><p style="color:#666;font-size:13px">Login to see Social Media, Book, and access Dashboard.</p>
-    <label>Full Name (for Sign Up)</label><input id="loginName" placeholder="John Doe">
-    <label>Email</label><input id="loginEmail" type="email" placeholder="you@gmail.com">
-    <label>Password</label><input id="loginPass" type="password" placeholder="••••••••">
-    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In / Sign Up</button>
-    <button style="width:100%;margin-top:8px;background:#fff;border:1px solid #0A1931;padding:11px;border-radius:20px;cursor:pointer" onclick="googleLogin()">🔍 Continue with Google</button>
-    <p style="font-size:11px;color:#888;margin-top:10px;text-align:center">Protected by Google reCAPTCHA v3 • By signing in you agree to Terms & Refund Policy</p>
-  </div>
-</div>
+<!-- PART 4 ADMIN -->
+<div class="section" id="adminSection" style="display:none"><div class="admin-bar"><div>🔐 <b>ADMIN DASHBOARD</b> — Boss Only • <span id="adminEmail">admin</span></div><button class="btn-gold" onclick="closeAdminPanel()">Close Admin</button></div><div style="background:#fff;padding:16px;border-radius:14px;margin-top:12px"><h3>📊 Quick Stats</h3><p style="color:#666;font-size:13px">Total Users: <b>1</b> • Total Bookings: <b id="statBookings">0</b> • Total Earnings: <b>₦0</b> • Page Views: <b>1,245</b></p></div><div class="admin-grid"><div class="admin-card" onclick="adminShow('kyc')">✅<b>KYC Approvals</b><span>Review IDs</span></div><div class="admin-card" onclick="adminShow('listings')">🏠<b>Listings</b><span>Approve</span></div><div class="admin-card" onclick="adminShow('bookings')">📅<b>All Bookings</b><span>View</span></div><div class="admin-card" onclick="adminShow('payments')">💳<b>All Payments</b><span>Money</span></div><div class="admin-card" onclick="adminShow('tickets')">🎫<b>Tickets</b><span>Reply</span></div><div class="admin-card" onclick="adminShow('refunds')">💸<b>Refunds</b><span>Pay in 24hrs</span></div><div class="admin-card" onclick="adminShow('blog')">📝<b>Blog</b><span>Add Post</span></div><div class="admin-card" onclick="adminShow('settings')">⚙️<b>Settings</b><span>Logo / Socials / Google</span></div><div class="admin-card" onclick="adminShow('audit')">📜<b>Legal / Audit Log</b><span>7 Years</span></div><div class="admin-card" onclick="adminShow('users')">👥<b>All Users</b><span>Search</span></div></div><div id="adminContent" style="margin-top:16px"></div></div>
 
-<!-- KYC MODAL -->
-<div class="modal" id="kycModal">
-  <div class="modal-box">
-    <button class="close-btn" onclick="closeModal('kycModal')">✕</button>
-    <h2>✅ KYC Verification</h2><p style="color:#666;font-size:13px">Step 1: Questions • Step 2: Documents • Step 3: Submit</p>
-    <label>Full Name</label><input id="kycName" placeholder="As on ID">
-    <label>Date of Birth</label><input id="kycDob" type="date">
-    <label>Nationality</label><input id="kycNation" placeholder="Nigerian">
-    <label>Address</label><input id="kycAddress" placeholder="Full address">
-    <label>Phone</label><input id="kycPhone" placeholder="+234...">
-    <label>Purpose</label><select id="kycPurpose"><option> Traveller - I want to book</option><option>Host - I want to list car/property</option><option>Both</option></select>
-    <label>How did you hear about us?</label><select id="kycHeard"><option>Instagram</option><option>TikTok</option><option>Google</option><option>Friend</option><option>Other</option></select>
-    <label>Government ID Front</label><input type="file" id="kycIdFront" accept="image/*">
-    <label>Government ID Back</label><input type="file" id="kycIdBack" accept="image/*">
-    <label>Selfie Holding ID</label><input type="file" id="kycSelfie" accept="image/*">
-    <label>Proof of Ownership / Address</label><input type="file" id="kycProof" accept="image/*,.pdf">
-    <label>CAC (if business, optional)</label><input type="file" id="kycCac" accept="image/*,.pdf">
-    <button class="btn-gold" style="width:100%;margin-top:12px" onclick="submitKYC()">Submit KYC For Review</button>
-    <p style="font-size:11px;color:#888;margin-top:8px">Your documents are PRIVATE. Only you + Admin can see them. Kept for 7 years for legal / fraud investigation.</p>
-  </div>
-</div>
+<!-- MODALS -->
+<div class="modal" id="loginModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('loginModal')">✕</button><h2>Sign In / Sign Up</h2><p style="color:#666;font-size:13px">Login to see Social Media, Book, and access Dashboard.</p><label>Full Name</label><input id="loginName" placeholder="John Doe"><label>Email</label><input id="loginEmail" type="email" placeholder="you@gmail.com"><label>Password</label><input id="loginPass" type="password" placeholder="••••••••"><button class="btn-gold" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In / Sign Up</button><button style="width:100%;margin-top:8px;background:#fff;border:1px solid #0A1931;padding:11px;border-radius:20px;cursor:pointer" onclick="googleLogin()">🔍 Continue with Google</button></div></div>
+<div class="modal" id="kycModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('kycModal')">✕</button><h2>✅ KYC Verification</h2><label>Full Name</label><input id="kycName" placeholder="As on ID"><label>Date of Birth</label><input id="kycDob" type="date"><label>Nationality</label><input id="kycNation" placeholder="Nigerian"><label>Address</label><input id="kycAddress" placeholder="Full address"><label>Phone</label><input id="kycPhone" placeholder="+234..."><label>Purpose</label><select id="kycPurpose"><option>Traveller</option><option>Host</option><option>Both</option></select><label>How did you hear about us?</label><select id="kycHeard"><option>Instagram</option><option>TikTok</option><option>Google</option><option>Friend</option><option>Other</option></select><label>ID Front</label><input type="file" id="kycIdFront"><label>ID Back</label><input type="file" id="kycIdBack"><label>Selfie Holding ID</label><input type="file" id="kycSelfie"><label>Proof of Ownership / Address</label><input type="file" id="kycProof"><label>CAC (optional)</label><input type="file" id="kycCac"><button class="btn-gold" style="width:100%;margin-top:12px" onclick="submitKYC()">Submit KYC For Review</button></div></div>
+<div class="modal" id="socialsModal"><div class="modal-box" style="text-align:center"><button class="close-btn" onclick="closeModal('socialsModal')">✕</button><h2>📱 Follow Us — Members Only</h2><p style="color:#666;font-size:13px">Only logged-in users can see our socials.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><a href="#" onclick="socialClick('Instagram')" style="background:#0A1931;color:#fff;padding:14px;border-radius:12px;text-decoration:none">📸 Instagram</a><a href="#" onclick="socialClick('TikTok')" style="background:#000;padding:14px;border-radius:12px;color:#fff;text-decoration:none">🎵 TikTok</a><a href="#" onclick="socialClick('Facebook')" style="background:#1877F2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">👍 Facebook</a><a href="#" onclick="socialClick('X / Twitter')" style="background:#000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">𝕏 X / Twitter</a><a href="#" onclick="socialClick('LinkedIn')" style="background:#0A66C2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">💼 LinkedIn</a><a href="#" onclick="socialClick('YouTube')" style="background:#FF0000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">▶ YouTube</a></div><button class="btn-gold" style="width:100%;margin-top:14px" onclick="socialClick('WhatsApp')">💬 Chat on WhatsApp</button></div></div>
+<div class="modal" id="genericModal"><div class="modal-box"><button class="close-btn" onclick="closeModal('genericModal')">✕</button><h2 id="genericTitle">Support</h2><div id="genericBody"></div></div></div>
+<div class="modal" id="videoModal"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="videoTitle">Video</h3><button onclick="closeVideo()" style="border:none;background:#0A1931;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer">✕ Close</button></div><div id="videoFrame" style="margin-top:12px"></div></div></div>
 
-<!-- SOCIALS MODAL (LOGGED-IN ONLY) -->
-<div class="modal" id="socialsModal">
-  <div class="modal-box" style="text-align:center">
-    <button class="close-btn" onclick="closeModal('socialsModal')">✕</button>
-    <h2>📱 Follow Us — Members Only</h2><p style="color:#666;font-size:13px">Only logged-in users can see our socials.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-      <a href="#" onclick="socialClick('Instagram')" style="background:#0A1931;color:#fff;padding:14px;border-radius:12px;text-decoration:none">📸 Instagram</a>
-      <a href="#" onclick="socialClick('TikTok')" style="background:#000;padding:14px;border-radius:12px;color:#fff;text-decoration:none">🎵 TikTok</a>
-      <a href="#" onclick="socialClick('Facebook')" style="background:#1877F2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">👍 Facebook</a>
-      <a href="#" onclick="socialClick('X / Twitter')" style="background:#000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">𝕏 X / Twitter</a>
-      <a href="#" onclick="socialClick('LinkedIn')" style="background:#0A66C2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">💼 LinkedIn</a>
-      <a href="#" onclick="socialClick('YouTube')" style="background:#FF0000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">▶ YouTube</a>
-    </div>
-    <button class="btn-gold" style="width:100%;margin-top:14px" onclick="socialClick('WhatsApp')">💬 Chat on WhatsApp</button>
-    <p style="font-size:11px;color:#888;margin-top:10px">Admin adds links from Admin > Settings > Social Media. If empty, icon hides.</p>
-  </div>
-</div>
+<button class="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-box" id="chatBox"><div class="chat-header"><b>🤖 Ask Our Bots</b><button onclick="toggleChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:18px">✕</button></div><div style="padding:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="bot-btn active" id="btnAda" onclick="setBot('Ada')">Ada — Booking</button><button class="bot-btn" id="btnChidi" onclick="setBot('Chidi')">Chidi — Support</button><button class="bot-btn" id="btnZara" onclick="setBot('Zara')">Zara — Refund</button></div><div class="chat-msgs" id="chatMsgs"></div><div style="display:flex;gap:6px;padding:10px;border-top:1px solid #E5E7EB"><input id="chatInput" placeholder="Type message..." style="flex:1;padding:10px;border:1px solid #E5E7EB;border-radius:20px" onkeypress="if(event.key==='Enter') sendChat()"><button class="btn-gold" onclick="sendChat()">Send</button></div></div>
 
-<!-- TICKET / REFUND / LIST MODAL -->
-<div class="modal" id="genericModal">
-  <div class="modal-box">
-    <button class="close-btn" onclick="closeModal('genericModal')">✕</button>
-    <h2 id="genericTitle">Support</h2>
-    <div id="genericBody"></div>
-  </div>
-</div>
+<footer>© 2026 YOUR BRAND NAME. All Rights Reserved.<br><a href="#">Privacy Policy</a> • <a href="#">Terms</a> • <a href="#">Refund Policy (24hrs)</a> • <a href="#">Cancellation Policy</a><p style="margin-top:8px;color:#aaa">Social Media is inside — only for logged-in users.</p></footer>
 
 <script>
-// ===== PART 3 LOGIC =====
-let currentUser = JSON.parse(localStorage.getItem('travel_user') || 'null');
-let kycStatus = localStorage.getItem('travel_kyc') || 'PENDING';
-let myBookings = JSON.parse(localStorage.getItem('travel_bookings') || '[]');
-
-function updateUI(){
-  const dash = document.getElementById('dashboardSection');
-  if(currentUser){
-    dash.style.display='block';
-    document.getElementById('userName').innerText = currentUser.name;
-    const badge = document.getElementById('kycStatusBadge');
-    badge.innerText = kycStatus + (kycStatus==='PENDING' ? ' - Please Verify' : '');
-    badge.className = 'kyc-badge ' + (kycStatus==='APPROVED'?'approved':kycStatus==='REJECTED'?'rejected':'pending');
-    document.getElementById('countBookings').innerText = myBookings.length + ' bookings';
-  } else {
-    dash.style.display='none';
-  }
-}
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-function openLogin(){ if(currentUser){ alert('You are already logged in as '+currentUser.name); return; } openModal('loginModal'); }
-function googleLogin(){ alert('Google Sign-In via Supabase Auth will work after you add Supabase keys.\nFor now, use Email login below.'); }
-function doLogin(){
-  const name = document.getElementById('loginName').value.trim();
-  const email = document.getElementById('loginEmail').value.trim();
-  if(!email){ alert('Please enter email'); return; }
-  currentUser = {name: name || email.split('@')[0], email: email};
-  localStorage.setItem('travel_user', JSON.stringify(currentUser));
-  closeModal('loginModal');
-  updateUI();
-  alert('Welcome '+currentUser.name+'! You can now see Social Media, Book, and access Dashboard.');
-  document.getElementById('dashboardSection').scrollIntoView({behavior:'smooth'});
-}
-function logout(){ localStorage.removeItem('travel_user'); currentUser=null; updateUI(); alert('Signed out. Social Media is now hidden.'); location.reload(); }
-function openKYC(){
-  if(!currentUser){ openLogin(); return; }
-  if(kycStatus==='APPROVED'){ alert('Your KYC is already APPROVED ✅'); return; }
-  openModal('kycModal');
-}
-function submitKYC(){
-  const n = document.getElementById('kycName').value.trim();
-  if(!n){ alert('Please enter Full Name as on ID'); return; }
-  kycStatus='PENDING';
-  localStorage.setItem('travel_kyc','PENDING');
-  closeModal('kycModal');
-  updateUI();
-  alert('KYC Submitted! Status: PENDING.\nAdmin will review your ID + Selfie. You will get APPROVED soon.\n\nFor demo: Admin can approve you in Part 4.');
-  // Demo: auto-approve after 3 secs for testing - remove in real Supabase version
-  // setTimeout(()=>{kycStatus='APPROVED'; localStorage.setItem('travel_kyc','APPROVED'); updateUI();}, 3000);
-}
-function openSocials(){
-  if(!currentUser){ alert('Social Media is for logged-in users only. Please Sign In first.'); openLogin(); return; }
-  openModal('socialsModal');
-}
-function socialClick(name){ alert(name+' link will open here.\nAdmin adds link from Admin > Settings > Social Media.'); }
-function showMyBookings(){
-  const el=document.getElementById('dashContent');
-  if(myBookings.length===0) el.innerHTML='<div style="background:#fff;padding:16px;border-radius:12px">No bookings yet. Book a Hotel / Car / Flight above to see it here.</div>';
-  else el.innerHTML = myBookings.map(b=>`<div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:8px">📅 ${b} • Status: CONFIRMED</div>`).join('');
-}
-function showMyPayments(){ document.getElementById('dashContent').innerHTML='<div style="background:#fff;padding:16px;border-radius:12px">No payments yet. After you pay via Paystack/Flutterwave, your Payment Reference will show here.</div>'; }
-function openTickets(){
-  document.getElementById('genericTitle').innerText='🎫 Create Support Ticket';
-  document.getElementById('genericBody').innerHTML=`
-    <label>Type</label><select id="ticketType"><option>Return Flight Request</option><option>Date Change</option><option>Payment Refund</option><option>Rental Dispute</option><option>Other</option></select>
-    <label>Booking ID (if any)</label><input id="ticketBooking" placeholder="e.g BK-123">
-    <label>Message</label><textarea id="ticketMsg" rows="3" placeholder="Describe your issue..."></textarea>
-    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitTicket()">Submit Ticket</button>`;
-  openModal('genericModal');
-}
-function submitTicket(){ alert('Ticket Created! ID: TK-'+Math.floor(Math.random()*9000+1000)+'\nAdmin will reply. You can see it in Dashboard > Support Tickets.'); closeModal('genericModal'); }
-function openRefund(){
-  document.getElementById('genericTitle').innerText='💸 Request Refund (24hrs)';
-  document.getElementById('genericBody').innerHTML=`
-    <label>Booking ID</label><input id="refundBooking" placeholder="BK-123">
-    <label>Reason</label><textarea id="refundReason" rows="2" placeholder="Why refund?"></textarea>
-    <label>Account Name</label><input id="refundName" placeholder="As on bank">
-    <label>Account Number</label><input id="refundAcct" placeholder="0123456789">
-    <label>Bank Name</label><input id="refundBank" placeholder="GTBank / Access / Opay">
-    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitRefund()">Submit Refund Request</button>
-    <p style="font-size:11px;color:#888;margin-top:8px">Refund will be paid in 24hrs after Admin approves.</p>`;
-  openModal('genericModal');
-}
-function submitRefund(){ alert('Refund Request Submitted!\nStatus: PENDING. Admin will approve and pay in 24hrs.'); closeModal('genericModal'); }
-function openList(){
-  if(!currentUser){ openLogin(); return; }
-  if(kycStatus!=='APPROVED'){ alert('You must complete KYC and get APPROVED before you can list.\nPlease do KYC first.'); openKYC(); return; }
-  document.getElementById('genericTitle').innerText='🏠 List Your Car / Property';
-  document.getElementById('genericBody').innerHTML=`
-    <label>Title</label><input placeholder="e.g Lekki 2-Bed Apartment">
-    <label>Location</label><input placeholder="Lekki, Lagos">
-    <label>Price (NGN per night/day)</label><input type="number" placeholder="50000">
-    <label>YouTube Link</label><input placeholder="https://youtube.com/...">
-    <label>Google Maps Link</label><input placeholder="https://maps.google.com/...">
-    <label>Description</label><textarea rows="3" placeholder="Describe..."></textarea>
-    <label>Photos</label><input type="file" multiple accept="image/*">
-    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitListing()">Submit For Admin Approval</button>`;
-  openModal('genericModal');
-}
-function submitListing(){ alert('Listing Submitted! Admin will review and approve before it goes public.'); closeModal('genericModal'); }
-
-// Override Part 1-2 book() to save booking + require login
-const oldBook = window.book;
-window.book = function(name){
-  if(!currentUser){ alert('Please Sign In first to book: '+name); openLogin(); return; }
-  if(!confirm('Book: '+name+'?\nClick OK to confirm booking.')) return;
-  myBookings.push(name);
-  localStorage.setItem('travel_bookings', JSON.stringify(myBookings));
-  updateUI();
-  alert('Booking Confirmed! '+name+'\nSee it in Dashboard > My Bookings.\nPayment Reference: PAY-'+Math.floor(Math.random()*900000+100000));
-};
-// Override openLogin/openAdmin from Part 1 to use new modals
-window.openLogin = openLogin;
-window.openAdmin = function(){ alert('Admin Dashboard is in Part 4.\nOnly your Admin Gmail can enter /admin'); };
-
-updateUI();
-</script>
-</html>
+const rates={NGN:1,USD:0.00065,GBP:0.00052,EUR:0.00060,KES:0.084,GHS:0.0098};
+const symbols={NGN:'₦',USD:'$',GBP:'£',EUR:'€',KES:'KSh ',GHS:'GH₵'};
+let currentCur='NGN';
+const hotels=[{name:"Lekki Luxury Apartment",loc:"Lekki, Lagos",priceNGN:85000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600"},{name:"Abuja Hills Hotel",loc:"Wuse 2, Abuja",priceNGN:65000,img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600"},{name:"Port Harcourt Suites",loc:"GRA, Port Harcourt",priceNGN:45000,img:"https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600"}];
+const cars=[{name:"Toyota Camry 2022",loc:"Lagos",priceNGN:35000,img:"https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600"},{name:"Range Rover Sport",loc:"Abuja",priceNGN:120000,img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"}];
+const flights=[{from:"Lagos (LOS)",to:"London (LHR)",airline:"British Airways",time:"6h 30m • 10:00 AM",priceNGN:1250000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600"},{from:"Abuja (ABU)",to:"Dubai (DXB)",airline:"Emirates",time:"6h 10m • 2:00 PM",priceNGN:980000,img:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600"},{from:"Lagos (LOS)",to:"Accra (ACC)",airline:"Air Peace",time:"1h 05m • 9:00 AM",priceNGN:185000,img:"https://images.unsplash.com/photo-1529074963764-98f45c47344b?w=600"},{from:"Abuja (ABU)",to:"New York (JFK)",airline:"United Airlines",time:"11h 20m • 11:00 PM",priceNGN:1450000,img:"https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600"}];
+const tours=[{name:"Lekki Conservation Centre",loc:"Lekki, Lagos",priceNGN:15000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",yt:"dQw4w9WgXcQ"},{name:"Olumo Rock Tour",loc:"Abeokuta",priceNGN:25000,img:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",yt:"dQw4w9WgXcQ"},{name:"Obudu Mountain Resort",loc:"Cross River",priceNGN:75000,img:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600",yt:"dQw4w9WgXcQ"}];
+const blogs=[{title:"Top 10 Hotels in Lagos You Must Try in 2026",cat:"Hotels",date:"Dec 28, 2026",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",excerpt:"Lekki, Victoria Island, Ikeja — best verified hotels..."},{title:"How To Rent A Car In Abuja Without Wahala",cat:"Cars",date:"Dec 25, 2026",img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600",excerpt:"Avoid scam drivers. Use verified cars..."},{title:"Cheapest Flights From Lagos To London — Guide",cat:"Flights",date:"Dec 20, 2026",img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",excerpt:"When to book, which airline cheap..."}];
+const videos=[{title:"Lekki Apartment Tour",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"},{title:"Range Rover For Rent in Abuja",yt:"dQw4w9WgXcQ",img:"https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600"}];
+function fmt(n){return symbols[currentCur]+Math.round(n*rates[currentCur]).toLocaleString();}
+function render(){
+  document.getElementById('hotelGrid').innerHTML=hotels.map(h=>`<div class="card"><img src="${h.img}"><div class="card-body"><span class="badge">Verified</span><h3>${h.name}</h3><p>${h.loc}</p><div class="price">${fmt(h.priceNGN)} / night</div><button class="btn-gold" onclick="book('${h.name}')">Book Now</button></div></div>`).join('');
+  document.getElementById('carGrid').innerHTML=cars.map(c=>`<div class="card"><img src="${c.img}"><div class="card-body"><span class="badge">Verified</sp
