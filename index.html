@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[YOUR BRAND NAME] - Hotels, Cars, Flights, Tours</title>
+<title>[Troista Travel Deals ] - Hotels, Cars, Flights, Tours</title>
 <meta name="description" content="Book Hotels, Cars, Flights, Tours in Nigeria & Worldwide. Verified & Legit.">
 <style>
 :root{--navy:#0A1931;--gold:#D4AF37;--ash:#E5E7EB;--light:#F3F4F6;--white:#fff}
@@ -150,4 +150,219 @@ function openBlog(){alert('Blog Page (/blog) — All posts will show here.');}
 render();
 </script>
 </body>
+  <!-- ===== PART 3: LOGIN + KYC + CUSTOMER DASHBOARD ===== -->
+<style>
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #E5E7EB;border-radius:10px}
+.modal-box label{font-size:13px;font-weight:700;margin-top:8px;display:block}
+.close-btn{float:right;border:none;background:#0A1931;color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.dash-card{background:#fff;border-radius:14px;padding:16px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #E5E7EB}
+.dash-card b{display:block;margin-top:6px}
+.kyc-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.pending{background:#FEF3C7;color:#92400E}
+.approved{background:#D1FAE5;color:#065F46}
+.rejected{background:#FEE2E2;color:#991B1B}
+</style>
+
+<!-- CUSTOMER DASHBOARD (hidden until login) -->
+<div class="section" id="dashboardSection" style="display:none">
+  <h2>👋 Welcome, <span id="userName">Customer</span></h2>
+  <p style="color:#666">KYC Status: <span id="kycStatusBadge" class="kyc-badge pending">PENDING - Please Verify</span></p>
+  <div class="dash-grid">
+    <div class="dash-card" onclick="showMyBookings()">📅<b>My Bookings</b><span id="countBookings">0</span></div>
+    <div class="dash-card" onclick="showMyPayments()">💳<b>My Payments</b><span id="countPayments">0</span></div>
+    <div class="dash-card" onclick="openKYC()">✅<b>My KYC</b><span>Verify Now</span></div>
+    <div class="dash-card" onclick="openTickets()">🎫<b>Support Tickets</b><span id="countTickets">0</span></div>
+    <div class="dash-card" onclick="openRefund()">💸<b>Refund (24hrs)</b><span>Request</span></div>
+    <div class="dash-card" onclick="openSocials()">📱<b>Social Media</b><span>Inside Only</span></div>
+    <div class="dash-card" onclick="openList()">🏠<b>List Car / Property</b><span>Host</span></div>
+    <div class="dash-card" onclick="logout()">🚪<b>Sign Out</b><span>Logout</span></div>
+  </div>
+  <div id="dashContent" style="margin-top:16px"></div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+    <h2>Sign In / Sign Up</h2><p style="color:#666;font-size:13px">Login to see Social Media, Book, and access Dashboard.</p>
+    <label>Full Name (for Sign Up)</label><input id="loginName" placeholder="John Doe">
+    <label>Email</label><input id="loginEmail" type="email" placeholder="you@gmail.com">
+    <label>Password</label><input id="loginPass" type="password" placeholder="••••••••">
+    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In / Sign Up</button>
+    <button style="width:100%;margin-top:8px;background:#fff;border:1px solid #0A1931;padding:11px;border-radius:20px;cursor:pointer" onclick="googleLogin()">🔍 Continue with Google</button>
+    <p style="font-size:11px;color:#888;margin-top:10px;text-align:center">Protected by Google reCAPTCHA v3 • By signing in you agree to Terms & Refund Policy</p>
+  </div>
+</div>
+
+<!-- KYC MODAL -->
+<div class="modal" id="kycModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('kycModal')">✕</button>
+    <h2>✅ KYC Verification</h2><p style="color:#666;font-size:13px">Step 1: Questions • Step 2: Documents • Step 3: Submit</p>
+    <label>Full Name</label><input id="kycName" placeholder="As on ID">
+    <label>Date of Birth</label><input id="kycDob" type="date">
+    <label>Nationality</label><input id="kycNation" placeholder="Nigerian">
+    <label>Address</label><input id="kycAddress" placeholder="Full address">
+    <label>Phone</label><input id="kycPhone" placeholder="+234...">
+    <label>Purpose</label><select id="kycPurpose"><option> Traveller - I want to book</option><option>Host - I want to list car/property</option><option>Both</option></select>
+    <label>How did you hear about us?</label><select id="kycHeard"><option>Instagram</option><option>TikTok</option><option>Google</option><option>Friend</option><option>Other</option></select>
+    <label>Government ID Front</label><input type="file" id="kycIdFront" accept="image/*">
+    <label>Government ID Back</label><input type="file" id="kycIdBack" accept="image/*">
+    <label>Selfie Holding ID</label><input type="file" id="kycSelfie" accept="image/*">
+    <label>Proof of Ownership / Address</label><input type="file" id="kycProof" accept="image/*,.pdf">
+    <label>CAC (if business, optional)</label><input type="file" id="kycCac" accept="image/*,.pdf">
+    <button class="btn-gold" style="width:100%;margin-top:12px" onclick="submitKYC()">Submit KYC For Review</button>
+    <p style="font-size:11px;color:#888;margin-top:8px">Your documents are PRIVATE. Only you + Admin can see them. Kept for 7 years for legal / fraud investigation.</p>
+  </div>
+</div>
+
+<!-- SOCIALS MODAL (LOGGED-IN ONLY) -->
+<div class="modal" id="socialsModal">
+  <div class="modal-box" style="text-align:center">
+    <button class="close-btn" onclick="closeModal('socialsModal')">✕</button>
+    <h2>📱 Follow Us — Members Only</h2><p style="color:#666;font-size:13px">Only logged-in users can see our socials.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <a href="#" onclick="socialClick('Instagram')" style="background:#0A1931;color:#fff;padding:14px;border-radius:12px;text-decoration:none">📸 Instagram</a>
+      <a href="#" onclick="socialClick('TikTok')" style="background:#000;padding:14px;border-radius:12px;color:#fff;text-decoration:none">🎵 TikTok</a>
+      <a href="#" onclick="socialClick('Facebook')" style="background:#1877F2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">👍 Facebook</a>
+      <a href="#" onclick="socialClick('X / Twitter')" style="background:#000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">𝕏 X / Twitter</a>
+      <a href="#" onclick="socialClick('LinkedIn')" style="background:#0A66C2;color:#fff;padding:14px;border-radius:12px;text-decoration:none">💼 LinkedIn</a>
+      <a href="#" onclick="socialClick('YouTube')" style="background:#FF0000;color:#fff;padding:14px;border-radius:12px;text-decoration:none">▶ YouTube</a>
+    </div>
+    <button class="btn-gold" style="width:100%;margin-top:14px" onclick="socialClick('WhatsApp')">💬 Chat on WhatsApp</button>
+    <p style="font-size:11px;color:#888;margin-top:10px">Admin adds links from Admin > Settings > Social Media. If empty, icon hides.</p>
+  </div>
+</div>
+
+<!-- TICKET / REFUND / LIST MODAL -->
+<div class="modal" id="genericModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('genericModal')">✕</button>
+    <h2 id="genericTitle">Support</h2>
+    <div id="genericBody"></div>
+  </div>
+</div>
+
+<script>
+// ===== PART 3 LOGIC =====
+let currentUser = JSON.parse(localStorage.getItem('travel_user') || 'null');
+let kycStatus = localStorage.getItem('travel_kyc') || 'PENDING';
+let myBookings = JSON.parse(localStorage.getItem('travel_bookings') || '[]');
+
+function updateUI(){
+  const dash = document.getElementById('dashboardSection');
+  if(currentUser){
+    dash.style.display='block';
+    document.getElementById('userName').innerText = currentUser.name;
+    const badge = document.getElementById('kycStatusBadge');
+    badge.innerText = kycStatus + (kycStatus==='PENDING' ? ' - Please Verify' : '');
+    badge.className = 'kyc-badge ' + (kycStatus==='APPROVED'?'approved':kycStatus==='REJECTED'?'rejected':'pending');
+    document.getElementById('countBookings').innerText = myBookings.length + ' bookings';
+  } else {
+    dash.style.display='none';
+  }
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openLogin(){ if(currentUser){ alert('You are already logged in as '+currentUser.name); return; } openModal('loginModal'); }
+function googleLogin(){ alert('Google Sign-In via Supabase Auth will work after you add Supabase keys.\nFor now, use Email login below.'); }
+function doLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  if(!email){ alert('Please enter email'); return; }
+  currentUser = {name: name || email.split('@')[0], email: email};
+  localStorage.setItem('travel_user', JSON.stringify(currentUser));
+  closeModal('loginModal');
+  updateUI();
+  alert('Welcome '+currentUser.name+'! You can now see Social Media, Book, and access Dashboard.');
+  document.getElementById('dashboardSection').scrollIntoView({behavior:'smooth'});
+}
+function logout(){ localStorage.removeItem('travel_user'); currentUser=null; updateUI(); alert('Signed out. Social Media is now hidden.'); location.reload(); }
+function openKYC(){
+  if(!currentUser){ openLogin(); return; }
+  if(kycStatus==='APPROVED'){ alert('Your KYC is already APPROVED ✅'); return; }
+  openModal('kycModal');
+}
+function submitKYC(){
+  const n = document.getElementById('kycName').value.trim();
+  if(!n){ alert('Please enter Full Name as on ID'); return; }
+  kycStatus='PENDING';
+  localStorage.setItem('travel_kyc','PENDING');
+  closeModal('kycModal');
+  updateUI();
+  alert('KYC Submitted! Status: PENDING.\nAdmin will review your ID + Selfie. You will get APPROVED soon.\n\nFor demo: Admin can approve you in Part 4.');
+  // Demo: auto-approve after 3 secs for testing - remove in real Supabase version
+  // setTimeout(()=>{kycStatus='APPROVED'; localStorage.setItem('travel_kyc','APPROVED'); updateUI();}, 3000);
+}
+function openSocials(){
+  if(!currentUser){ alert('Social Media is for logged-in users only. Please Sign In first.'); openLogin(); return; }
+  openModal('socialsModal');
+}
+function socialClick(name){ alert(name+' link will open here.\nAdmin adds link from Admin > Settings > Social Media.'); }
+function showMyBookings(){
+  const el=document.getElementById('dashContent');
+  if(myBookings.length===0) el.innerHTML='<div style="background:#fff;padding:16px;border-radius:12px">No bookings yet. Book a Hotel / Car / Flight above to see it here.</div>';
+  else el.innerHTML = myBookings.map(b=>`<div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:8px">📅 ${b} • Status: CONFIRMED</div>`).join('');
+}
+function showMyPayments(){ document.getElementById('dashContent').innerHTML='<div style="background:#fff;padding:16px;border-radius:12px">No payments yet. After you pay via Paystack/Flutterwave, your Payment Reference will show here.</div>'; }
+function openTickets(){
+  document.getElementById('genericTitle').innerText='🎫 Create Support Ticket';
+  document.getElementById('genericBody').innerHTML=`
+    <label>Type</label><select id="ticketType"><option>Return Flight Request</option><option>Date Change</option><option>Payment Refund</option><option>Rental Dispute</option><option>Other</option></select>
+    <label>Booking ID (if any)</label><input id="ticketBooking" placeholder="e.g BK-123">
+    <label>Message</label><textarea id="ticketMsg" rows="3" placeholder="Describe your issue..."></textarea>
+    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitTicket()">Submit Ticket</button>`;
+  openModal('genericModal');
+}
+function submitTicket(){ alert('Ticket Created! ID: TK-'+Math.floor(Math.random()*9000+1000)+'\nAdmin will reply. You can see it in Dashboard > Support Tickets.'); closeModal('genericModal'); }
+function openRefund(){
+  document.getElementById('genericTitle').innerText='💸 Request Refund (24hrs)';
+  document.getElementById('genericBody').innerHTML=`
+    <label>Booking ID</label><input id="refundBooking" placeholder="BK-123">
+    <label>Reason</label><textarea id="refundReason" rows="2" placeholder="Why refund?"></textarea>
+    <label>Account Name</label><input id="refundName" placeholder="As on bank">
+    <label>Account Number</label><input id="refundAcct" placeholder="0123456789">
+    <label>Bank Name</label><input id="refundBank" placeholder="GTBank / Access / Opay">
+    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitRefund()">Submit Refund Request</button>
+    <p style="font-size:11px;color:#888;margin-top:8px">Refund will be paid in 24hrs after Admin approves.</p>`;
+  openModal('genericModal');
+}
+function submitRefund(){ alert('Refund Request Submitted!\nStatus: PENDING. Admin will approve and pay in 24hrs.'); closeModal('genericModal'); }
+function openList(){
+  if(!currentUser){ openLogin(); return; }
+  if(kycStatus!=='APPROVED'){ alert('You must complete KYC and get APPROVED before you can list.\nPlease do KYC first.'); openKYC(); return; }
+  document.getElementById('genericTitle').innerText='🏠 List Your Car / Property';
+  document.getElementById('genericBody').innerHTML=`
+    <label>Title</label><input placeholder="e.g Lekki 2-Bed Apartment">
+    <label>Location</label><input placeholder="Lekki, Lagos">
+    <label>Price (NGN per night/day)</label><input type="number" placeholder="50000">
+    <label>YouTube Link</label><input placeholder="https://youtube.com/...">
+    <label>Google Maps Link</label><input placeholder="https://maps.google.com/...">
+    <label>Description</label><textarea rows="3" placeholder="Describe..."></textarea>
+    <label>Photos</label><input type="file" multiple accept="image/*">
+    <button class="btn-gold" style="width:100%;margin-top:10px" onclick="submitListing()">Submit For Admin Approval</button>`;
+  openModal('genericModal');
+}
+function submitListing(){ alert('Listing Submitted! Admin will review and approve before it goes public.'); closeModal('genericModal'); }
+
+// Override Part 1-2 book() to save booking + require login
+const oldBook = window.book;
+window.book = function(name){
+  if(!currentUser){ alert('Please Sign In first to book: '+name); openLogin(); return; }
+  if(!confirm('Book: '+name+'?\nClick OK to confirm booking.')) return;
+  myBookings.push(name);
+  localStorage.setItem('travel_bookings', JSON.stringify(myBookings));
+  updateUI();
+  alert('Booking Confirmed! '+name+'\nSee it in Dashboard > My Bookings.\nPayment Reference: PAY-'+Math.floor(Math.random()*900000+100000));
+};
+// Override openLogin/openAdmin from Part 1 to use new modals
+window.openLogin = openLogin;
+window.openAdmin = function(){ alert('Admin Dashboard is in Part 4.\nOnly your Admin Gmail can enter /admin'); };
+
+updateUI();
+</script>
 </html>
