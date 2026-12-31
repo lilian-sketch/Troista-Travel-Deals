@@ -15,7 +15,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:auto}
 nav a{color:#fff;text-decoration:none;font-size:14px;padding:8px 4px;display:inline-block}
 button{cursor:pointer;border:none;border-radius:8px;padding:11px 16px;font-weight:700;pointer-events:auto;touch-action:manipulation}
 button:active{transform:scale(.97)}
-.btn-gold{background:#D4AF37;color:#000}.btn-navy{background:#0A1931;color:#fff}.btn-white{background:#fff;border:1px solid #ddd;color:#000}.btn-red{background:#c00;color:#fff}
+.btn-gold{background:#D4AF37;color:#000}.btn-navy{background:#0A1931;color:#fff}.btn-white{background:#fff;border:1px solid #ddd;color:#000}.btn-red{background:#c00;color:#fff}.btn-green{background:#0a7a42;color:#fff}
 .hero{background:#0A1931;color:#fff;text-align:center;padding:32px 16px 42px;position:relative;z-index:1}
 .hero h1{font-size:32px;line-height:1.25}.hero h1 span{color:#D4AF37}
 .search{background:#fff;max-width:820px;margin:20px auto 0;padding:12px;border-radius:12px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;position:relative;z-index:2}
@@ -31,21 +31,30 @@ select{cursor:pointer}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
 .box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:12px;padding:18px;position:relative;z-index:10000}
+.box.large{max-width:850px}
 .close{float:right;font-size:26px;cursor:pointer;padding:4px 8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#eee;color:#000}.tabs button.active{background:#0A1931;color:#fff}
+.chatbox{border:1px solid #ddd;height:260px;overflow:auto;padding:10px;background:#fafafa;border-radius:10px}
+.msg{margin:6px 0;padding:8px 10px;border-radius:10px;max-width:85%;font-size:14px}.msg.me{background:#0A1931;color:#fff;margin-left:auto}.msg.bot{background:#eee}
 .flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .badge{background:#D4AF37;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.badge-green{background:#d4edda;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.preview img{width:80px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #D4AF37}
+.preview video{width:140px;height:90px;border-radius:8px;border:2px solid #D4AF37;object-fit:cover}
+.upload-box{border:2px dashed #D4AF37;padding:12px;border-radius:12px;text-align:center;background:#fffdf0;margin:6px 0}
+.upload-box.empty{border:2px dashed #999;background:#f9f9f9}
+.footer{background:#0A1931;color:#fff;padding:20px 16px}
 .hidden{display:none!important}
+.plan{border:2px solid #eee;border-radius:12px;padding:14px;flex:1;min-width:160px;cursor:pointer;text-align:center}
+.plan.selected{border-color:#D4AF37;background:#fffdf0}
+.locked{opacity:.5;pointer-events:none}
 .top-controls{display:flex;gap:8px;flex-wrap:wrap;width:100%}
 .top-controls select{flex:1;min-width:140px;padding:9px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#000}
-@media(max-width:700px){
-  header{padding:12px}
-  .logo{font-size:20px;width:100%}
-  nav{width:100%}
-  nav a{padding:8px 6px}
-  .hero h1{font-size:28px}
-  .search{grid-template-columns:1fr}
-  .search button{width:100%}
-}
+.code-box{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.code-box input{width:44px!important;height:52px;text-align:center;font-size:22px;font-weight:900;padding:0}
+.warn{background:#fff3cd;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
+.success{background:#d4edda;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
+@media(max-width:700px){header{padding:12px}.logo{font-size:20px;width:100%}nav{width:100%}.hero h1{font-size:28px}.search{grid-template-columns:1fr}.search button{width:100%}}
 </style>
 </head>
 <body>
@@ -56,9 +65,7 @@ select{cursor:pointer}
 <button type="button" class="btn-white" onclick="openModal('loginModal')">Login</button>
 <button type="button" id="logoutOutside" class="btn-red hidden" onclick="logout()">Logout</button>
 <div class="top-controls">
-<select id="langSel" onchange="changeLanguage(this.value)">
-<option value="en">English - Nigeria / US / UK</option><option value="fr">Français - France / Senegal</option><option value="es">Español - Spain / Mexico</option><option value="de">Deutsch - Germany</option><option value="it">Italiano - Italy</option><option value="pt">Português - Portugal / Brazil</option><option value="ar">العربية - UAE / Saudi</option><option value="zh">中文 - China</option><option value="ja">日本語 - Japan</option><option value="hi">हिन्दी - India</option><option value="sw">Kiswahili - Kenya / Tanzania</option><option value="ha">Hausa - Nigeria</option><option value="yo">Yorùbá - Nigeria</option><option value="ig">Igbo - Nigeria</option>
-</select>
+<select id="langSel" onchange="changeLanguage(this.value)"><option value="en">English - Nigeria / US / UK</option><option value="fr">Français - France / Senegal</option><option value="es">Español - Spain / Mexico</option><option value="de">Deutsch - Germany</option><option value="it">Italiano - Italy</option><option value="pt">Português - Portugal / Brazil</option><option value="ar">العربية - UAE / Saudi</option><option value="zh">中文 - China</option><option value="ja">日本語 - Japan</option><option value="hi">हिन्दी - India</option><option value="sw">Kiswahili - Kenya / Tanzania</option><option value="ha">Hausa - Nigeria</option><option value="yo">Yorùbá - Nigeria</option><option value="ig">Igbo - Nigeria</option></select>
 <select id="currencySel" onchange="changeCurrency(this.value)"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="KES">KES KSh</option><option value="GHS">GHS GH₵</option><option value="ZAR">ZAR R</option><option value="AED">AED د.إ</option><option value="CAD">CAD $</option><option value="AUD">AUD $</option></select>
 </div>
 </nav>
@@ -66,7 +73,7 @@ select{cursor:pointer}
 
 <section class="hero">
 <h1><span data-i18n="hero1">Book Hotels, Cars, Flights and Tours</span><br><span data-i18n="hero2">Verified and Trusted in Kuje, Abuja, Nigeria</span></h1>
-<p data-i18n="heroSub" style="margin-top:10px">Search freely. Login is only required to Book or List your Property.</p>
+<p style="margin-top:10px">Search freely. Login is only required to Book or List your Property.</p>
 <div class="search">
 <select id="searchType"><option value="hotel">Hotel</option><option value="car">Car</option><option value="flight">Flight</option><option value="tour">Tour / Fun Place</option></select>
 <input id="searchFrom" placeholder="From: Kuje / Abuja / Lagos">
@@ -86,41 +93,76 @@ select{cursor:pointer}
 <div class="section" id="blog"><h2>Travel Blog</h2><div class="grid" id="blogGrid"></div></div>
 </div>
 
+<div class="footer"><div class="container"><b>TRAVEL BOOKING - KUJE, ABUJA</b><p style="margin-top:10px;font-size:12px">© 2026 Travel Booking. All rights reserved.</p></div></div>
+
+<!-- LOGIN -->
 <div class="modal" id="loginModal"><div class="box"><span class="close" onclick="closeModal('loginModal')">×</span><h2>Login / Sign Up</h2><br>
+<div id="loginForm">
 <label>Full Name</label><input id="loginName" placeholder="John Doe">
 <label>Email</label><input id="loginEmail" placeholder="you@gmail.com">
 <label>Password</label><input id="loginPass" type="password" placeholder="********">
+<label>Phone Number (for 2FA code)</label><input id="loginPhone" placeholder="+234...">
 <button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="doLogin()">Login / Create Account</button>
+<button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="googleLogin()">Continue with Google</button>
 <p id="loginMsg" style="margin-top:10px;color:green;font-size:14px"></p>
+</div>
+<div id="loginLoggedIn" class="hidden">
+<p id="loginUserInfo"></p>
+<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>My Dashboard - Inside</h3><p style="font-size:13px;color:#555">Customer: My Bookings, My Tickets, My Listings, KYC, 2FA, Support.<br>Admin: Users, KYC, Listings, Payments, Approve.</p><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openDashboard()">Open My Dashboard</button><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openAdmin()">Open Admin Dashboard</button></div>
+<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>Social Media - Members Only</h3><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openModal('socialModal')">Open Socials</button></div>
+<button type="button" class="btn-red" style="width:100%" onclick="logout()">Logout</button>
+</div>
 </div></div>
 
-<script>
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
-let supabaseClient = null;
-try{ if(window.supabase && SUPABASE_URL.indexOf("YOUR-PROJECT")===-1){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } }catch(e){ supabaseClient=null; }
-let cur="NGN", currentLang="en", currentUser=null;
-try{ currentUser = JSON.parse(localStorage.getItem("tb_user")||"null"); }catch(e){ currentUser=null; }
-const rates={NGN:1,USD:0.00065,GBP:0.00051,EUR:0.00060,KES:0.084,GHS:0.0098,ZAR:0.012,AED:0.0024,CAD:0.00089,AUD:0.001};
-const symbols={NGN:"₦",USD:"$",GBP:"£",EUR:"€",KES:"KSh ",GHS:"GH₵ ",ZAR:"R ",AED:"د.إ ",CAD:"$",AUD:"$"};
-function fmt(n,c){ var cc=c||cur; return symbols[cc]+Math.round(n*(rates[cc]||1)).toLocaleString(); }
-function openModal(id){ var m=document.getElementById(id); if(m){ m.classList.add("open"); } }
-function closeModal(id){ var m=document.getElementById(id); if(m){ m.classList.remove("open"); } }
-function changeLanguage(v){ currentLang=v; try{localStorage.setItem("tb_lang",v);}catch(e){} alert("Language changed to: "+v); }
-function changeCurrency(v){ cur=v; renderAll(); alert("Currency changed to: "+v); }
-function doSearch(){ var t=document.getElementById("searchType").value; var to=document.getElementById("searchTo").value||"Abuja"; var el=document.getElementById(t==="hotel"?"hotels":t==="car"?"cars":t==="flight"?"flights":"tours"); if(el) el.scrollIntoView({behavior:"smooth"}); }
-function doLogin(){ var email=document.getElementById("loginEmail").value.trim(); var name=document.getElementById("loginName").value.trim()||email.split("@")[0]; if(!email||email.indexOf("@")===-1){ alert("Please enter a valid email"); return; } currentUser={email:email,name:name,is_admin:email==="admin@travel.com",kyc:"NOT_SUBMITTED"}; try{localStorage.setItem("tb_user",JSON.stringify(currentUser));}catch(e){} document.getElementById("loginMsg").innerText="Welcome "+name+". Login successful."; setTimeout(function(){ closeModal("loginModal"); document.getElementById("logoutOutside").classList.remove("hidden"); alert("Welcome "+name); },600); }
-function logout(){ currentUser=null; try{localStorage.removeItem("tb_user");}catch(e){} document.getElementById("logoutOutside").classList.add("hidden"); alert("Logged out"); location.reload(); }
-function openListFlow(){ if(!currentUser){ alert("Please login first to list."); openModal("loginModal"); return; } alert("List Property - Logged in as "+currentUser.email); }
-var hotels=[{id:1,title:"Eko Hotel and Suites",loc:"Lagos",price:125000,img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",desc:"Luxury hotel, pool, gym."},{id:2,title:"Luxury 3-Bed House Kuje",loc:"Kuje, Abuja",price:65000,img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600",desc:"Fully furnished, WiFi."}];
-var cars=[{id:101,title:"Toyota Camry 2022",loc:"Kuje, Abuja",price:45000,img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600",desc:"Automatic, AC."}];
-var flights=[{id:201,title:"Abuja to Lagos",loc:"Abuja to Lagos",price:85000,img:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600",desc:"Direct, 1h"}];
-var tours=[{id:301,title:"Kuje Hills Tour",loc:"Kuje, Abuja",price:35000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",desc:"Day tour, guide."}];
-function cardHTML(item){ return '<div class="card"><img src="'+item.img+'"><div style="padding:12px"><h3>'+item.title+'</h3><p>'+item.desc+'</p><b>'+fmt(item.price)+'</b><br><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="alert(\'Please login to book: '+item.title+'\')">Book Now</button></div></div>'; }
-function renderAll(){ document.getElementById("hotelGrid").innerHTML=hotels.map(cardHTML).join(""); document.getElementById("carGrid").innerHTML=cars.map(cardHTML).join(""); document.getElementById("flightGrid").innerHTML=flights.map(cardHTML).join(""); document.getElementById("tourGrid").innerHTML=tours.map(cardHTML).join(""); document.getElementById("hostGrid").innerHTML="<p>No host listings yet.</p>"; document.getElementById("videoGrid").innerHTML="<p>Travel videos coming soon.</p>"; document.getElementById("blogGrid").innerHTML="<p>Travel blog coming soon.</p>"; }
-document.querySelectorAll(".modal").forEach(function(m){ m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("open"); }); });
-if(currentUser){ document.getElementById("logoutOutside").classList.remove("hidden"); }
-renderAll();
-</script>
-</body>
-</html>
+<!-- 2FA -->
+<div class="modal" id="twoFAModal"><div class="box"><span class="close" onclick="closeModal('twoFAModal')">×</span><h2>2 Factor Authentication - Protect Your Account</h2><p style="font-size:14px;margin-top:8px">We sent a 6-digit code to your phone / email. Enter it to enter your Dashboard.</p><p id="twoFAHint" style="font-size:13px;color:#555;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0">Demo Code: <b id="twoFACodeShow">000000</b> - In live Supabase, this code is sent by SMS / Email.</p><div class="code-box"><input maxlength="1" id="c1" inputmode="numeric"><input maxlength="1" id="c2" inputmode="numeric"><input maxlength="1" id="c3" inputmode="numeric"><input maxlength="1" id="c4" inputmode="numeric"><input maxlength="1" id="c5" inputmode="numeric"><input maxlength="1" id="c6" inputmode="numeric"></div><button type="button" class="btn-gold" style="width:100%" onclick="verify2FA()">Verify Code and Enter Dashboard</button><button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="resend2FA()">Resend Code</button><p id="twoFAMsg" style="font-size:13px;color:red;margin-top:8px"></p></div></div>
+
+<!-- KYC - MUST BEFORE LISTING -->
+<div class="modal" id="kycModal"><div class="box large"><span class="close" onclick="closeModal('kycModal')">×</span><h2>KYC Verification - Required Before Listing</h2><div class="warn">You MUST complete KYC before you can list your House, Hotel or Car. Upload your own picture + ID + Selfie.</div>
+<label>Full Name (as on ID)</label><input id="kycName" placeholder="Full Name"><label>Date of Birth</label><input id="kycDob" type="date"><label>Nationality</label><input id="kycNat" placeholder="Nigerian"><label>Address</label><input id="kycAddr" placeholder="Full Address, Kuje, Abuja"><label>Phone</label><input id="kycPhone" placeholder="+234...">
+<div class="upload-box"><b>1. Your Own Picture - Face Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevMyPic')"><div class="preview" id="prevMyPic"></div><small>Upload a clear picture of yourself.</small></div>
+<div class="upload-box"><b>2. ID Front - NIN / Passport / Drivers License</b><br><input type="file" id="kycIdFront" accept="image/*" onchange="previewFile(this,'prevIdFront')"><div class="preview" id="prevIdFront"></div></div>
+<div class="upload-box"><b>3. ID Back</b><br><input type="file" id="kycIdBack" accept="image/*" onchange="previewFile(this,'prevIdBack')"><div class="preview" id="prevIdBack"></div></div>
+<div class="upload-box"><b>4. Selfie Holding Your ID</b><br><input type="file" id="kycSelfie" accept="image/*" onchange="previewFile(this,'prevSelfie')"><div class="preview" id="prevSelfie"></div><small>Hold your ID next to your face.</small></div>
+<div class="upload-box"><b>5. Proof of Address</b><br><input type="file" id="kycProof" accept="image/*,application/pdf" onchange="previewFile(this,'prevProof')"><div class="preview" id="prevProof"></div></div>
+<label><input type="checkbox" id="kycAgree" style="width:auto"> I confirm my documents are genuine.</label>
+<button type="button" class="btn-gold" style="width:100%;margin-top:10px" onclick="submitKYC()">Upload and Submit KYC</button></div></div>
+
+<!-- CUSTOMER DASHBOARD -->
+<div class="modal" id="dashModal"><div class="box large"><span class="close" onclick="closeModal('dashModal')">×</span><h2>My Dashboard - Customer</h2><p id="dashUser"></p><div id="dashKycStatus"></div>
+<div class="tabs"><button type="button" class="active" onclick="dashTab('bookings',this)">My Bookings</button><button type="button" onclick="dashTab('tickets',this)">My Tickets - Download</button><button type="button" onclick="dashTab('favs',this)">Favourites</button><button type="button" onclick="dashTab('kyc',this)">KYC Status</button><button type="button" onclick="dashTab('uploads',this)">My Uploaded Listings</button><button type="button" onclick="dashTab('listform',this)">List New Property - Form + Proof</button><button type="button" onclick="dashTab('refunds',this)">Refunds</button><button type="button" onclick="dashTab('security',this)">2FA Security</button><button type="button" onclick="dashTab('support',this)">Support Team</button></div>
+<div id="dashContent"></div>
+<div class="flex" style="margin-top:12px"><button type="button" class="btn-navy" onclick="openModal('kycModal')">Complete KYC</button><button type="button" class="btn-gold" onclick="openListFlow()">List Property - Pay for Spot</button><button type="button" class="btn-red" onclick="logout()">Logout</button></div></div></div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="modal" id="adminModal"><div class="box large"><span class="close" onclick="closeModal('adminModal')">×</span><h2>Admin Dashboard</h2><p style="font-size:13px">Admin only. Email must be admin@travel.com</p>
+<div class="tabs" style="margin-top:10px"><button type="button" class="active" onclick="adminTab('users',this)">Users</button><button type="button" onclick="adminTab('kyc',this)">KYC - Approve</button><button type="button" onclick="adminTab('listings',this)">Listings - Approve</button><button type="button" onclick="adminTab('listingPayments',this)">Listing Payments</button><button type="button" onclick="adminTab('bookings',this)">Bookings</button><button type="button" onclick="adminTab('settings',this)">Settings</button></div>
+<div id="adminContent"></div><div class="flex" style="margin-top:12px"><button type="button" class="btn-gold" onclick="openListFlow(true)">Admin: Upload Listing Free</button><button type="button" class="btn-white" onclick="openModal('cacModal')">Upload CAC</button></div></div></div>
+
+<!-- BOOKING -->
+<div class="modal" id="bookModal"><div class="box"><span class="close" onclick="closeModal('bookModal')">×</span><h2 id="bookTitle">Book Now</h2><p id="bookPrice"></p><label>From Date</label><input type="date" id="bookFrom"><label>To Date</label><input type="date" id="bookTo"><label>Guests</label><input type="number" id="bookGuests" value="1"><label>Payment Currency</label><select id="bookCurrency" onchange="updateBookPrice()"><option value="NGN">NGN - Naira ₦</option><option value="USD">USD - Dollar $</option><option value="GBP">GBP - Pound £</option><option value="EUR">EUR - Euro €</option><option value="KES">KES - Shilling KSh</option><option value="GHS">GHS - Cedi GH₵</option></select><label>Payment Method</label><select id="payMethod" onchange="toggleBank()"><option>CARD - Paystack</option><option>Flutterwave</option><option>BANK_TRANSFER</option></select><div id="bankDetails" class="hidden"><p style="background:#fff8dc;padding:10px;border-radius:8px;font-size:13px"><b>Bank Transfer:</b><br>Bank: Your Bank<br>Account Name: Your Brand<br>Account No: 0000000000</p></div><button type="button" class="btn-gold" style="width:100%" onclick="confirmBooking()">Confirm Booking and Pay</button></div></div>
+
+<!-- LISTING - PAY + PROOF + EMPTY CONTAINER + MUST VIDEO -->
+<div class="modal" id="listModal"><div class="box large"><span class="close" onclick="closeModal('listModal')">×</span>
+<h2>List Your Property / Car - Pay for Spot First</h2>
+<p id="listAdminNote" style="font-size:13px;color:#0a7a42;font-weight:700" class="hidden">Admin Mode: You can upload free, no payment required.</p>
+<div id="listPaySection">
+<h3>Step 1: Choose Your Spot Plan</h3>
+<div class="flex" id="planRow">
+<div class="plan" data-plan="7 Days - Basic" data-price="10000" onclick="selectPlan(this)"><b>Basic</b><br>7 Days<br><span class="price" data-plan-price="10000">₦10,000</span><br><small>1 Listing, 5 Photos</small></div>
+<div class="plan selected" data-plan="30 Days - Standard" data-price="25000" onclick="selectPlan(this)"><b>Standard - Popular</b><br>30 Days<br><span class="price" data-plan-price="25000">₦25,000</span><br><small>1 Listing, 10 Photos + Video</small></div>
+<div class="plan" data-plan="90 Days - Premium" data-price="50000" onclick="selectPlan(this)"><b>Premium</b><br>90 Days<br><span class="price" data-plan-price="50000">₦50,000</span><br><small>3 Listings, Unlimited Photos + Video + Featured</small></div>
+</div>
+<label>Payment Currency</label><select id="listPayCurrency" onchange="updatePlanPrices()"><option value="NGN">NGN - Naira ₦</option><option value="USD">USD - Dollar $</option><option value="GBP">GBP - Pound £</option><option value="EUR">EUR - Euro €</option><option value="KES">KES - Shilling KSh</option><option value="GHS">GHS - Cedi GH₵</option></select>
+<label>Payment Method for Spot</label><select id="listPayMethod"><option>CARD - Paystack</option><option>Flutterwave</option><option>BANK_TRANSFER</option></select>
+<p id="listPayInfo" style="font-size:13px;background:#fff8dc;padding:10px;border-radius:8px">Selected: 30 Days - Standard - ₦25,000. After payment, Upload Form will unlock.</p>
+<button type="button" class="btn-gold" style="width:100%" onclick="payForSpot()">Pay for Spot and Unlock Upload</button>
+</div>
+<div id="listUploadSection" class="locked">
+<h3 style="margin-top:14px">Step 2: Form Inside Dashboard - Proof You Own It</h3>
+<div class="warn">You must complete KYC first. Then fill this form with proof of ownership. Video is MUST.</div>
+<label>Type - Car or House</label><select id="listType"><option value="hotel">Hotel</option><option value="apartment">House / Apartment</option><option value="car">Car</option><option value="tour">Tour / Fun Place</option></select>
+<label>Title</label><input id="listTitle" placeholder="Example: Luxury 3-Bed House Kuje / Toyota Camry">
+<label>Location</label><input id="listLoc" placeholder="Kuje, Abuja">
+<label>Price</label><input id="listPrice" type="number" placeholder="50000">
+<label>Price Currency</label><select id="listPriceCurrency"><option value="
