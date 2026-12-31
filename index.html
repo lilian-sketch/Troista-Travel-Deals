@@ -94,25 +94,37 @@ select{cursor:pointer}
 </div>
 
 <div class="footer"><div class="container"><b>TRAVEL BOOKING - KUJE, ABUJA</b><p style="margin-top:10px;font-size:12px">© 2026 Travel Booking. All rights reserved.</p></div></div>
-<!-- LOGIN - CUSTOMER + ADMIN SEPARATED -->
-<div class="modal" id="loginModal"><div class="box"><span class="close" onclick="closeModal('loginModal')">×</span><h2>Login / Sign Up</h2><br>
+<!-- ADMIN LOGIN - YOU PUT YOUR OWN GMAIL + PASSWORD HERE IN PART 4 -->
+<!-- In Part 4 JavaScript, you will see: const ADMIN_EMAIL = "admin@travel.com"; const ADMIN_PASSWORD = "123456"; Change it to your Gmail + your password -->
+
+<!-- LOGIN - PICK SELLER OR BUYER -->
+<div class="modal" id="loginModal"><div class="box"><span class="close" onclick="closeModal('loginModal')">×</span><h2>Login / Sign Up - Kuje, Abuja</h2><br>
 <div id="loginForm">
 <label>Full Name</label><input id="loginName" placeholder="John Doe">
 <label>Email</label><input id="loginEmail" placeholder="you@gmail.com">
 <label>Password</label><input id="loginPass" type="password" placeholder="********">
 <label>Phone Number (for 2FA code)</label><input id="loginPhone" placeholder="+234...">
+<label>Who Are You? - Pick One</label>
+<div class="flex" style="margin:6px 0">
+<label style="flex:1;background:#fffdf0;border:2px solid #D4AF37;border-radius:10px;padding:10px;text-align:center;cursor:pointer"><input type="radio" name="userRole" value="seller" style="width:auto"> <b>SELLER</b><br><small>I want to list House / Hotel / Car</small></label>
+<label style="flex:1;background:#f0f8ff;border:2px solid #0A1931;border-radius:10px;padding:10px;text-align:center;cursor:pointer"><input type="radio" name="userRole" value="buyer" checked style="width:auto"> <b>BUYER</b><br><small>I want to Book Hotel / Car / Flight</small></label>
+</div>
 <button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="doLogin()">Login / Create Account</button>
 <button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="googleLogin()">Continue with Google</button>
 <p id="loginMsg" style="margin-top:10px;color:green;font-size:14px"></p>
 </div>
 <div id="loginLoggedIn" class="hidden">
 <p id="loginUserInfo"></p>
+<p id="loginRoleInfo" style="font-size:13px;font-weight:700"></p>
 
-<!-- CUSTOMER DASHBOARD BUTTON - EVERYONE SEES THIS -->
-<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>My Dashboard - Customer</h3><p style="font-size:13px;color:#555">My Bookings, My Tickets, My Listings, KYC, 2FA, Support.</p><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openDashboard()">Open My Dashboard</button></div>
+<!-- SELLER DASHBOARD BUTTON - ONLY SELLER SEES THIS -->
+<div id="sellerLoginBox" class="hidden" style="border:2px solid #D4AF37;border-radius:10px;padding:12px;margin:10px 0;background:#fffdf0"><h3>Seller Dashboard</h3><p style="font-size:13px">My Listings, KYC, Proof of Ownership, Video, Payments, Support Agents.</p><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openSellerDashboard()">Open Seller Dashboard</button></div>
 
-<!-- ADMIN DASHBOARD BUTTON - ONLY ADMIN SEES THIS - HIDDEN FOR CUSTOMER -->
-<div id="adminLoginBox" class="hidden" style="border:2px solid #D4AF37;border-radius:10px;padding:12px;margin:10px 0;background:#fffdf0"><h3>Admin Dashboard - Admin Only</h3><p style="font-size:13px;color:#555">Users, KYC Approve, Listings Approve, Payments.</p><button type="button" class="btn-gold" style="width:100%;margin-top:8px" onclick="openAdmin()">Open Admin Dashboard</button></div>
+<!-- BUYER DASHBOARD BUTTON - ONLY BUYER SEES THIS -->
+<div id="buyerLoginBox" class="hidden" style="border:2px solid #0A1931;border-radius:10px;padding:12px;margin:10px 0;background:#f0f8ff"><h3>Buyer Dashboard</h3><p style="font-size:13px">My Bookings, My Tickets, Favourites, Support Agents.</p><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openBuyerDashboard()">Open Buyer Dashboard</button></div>
+
+<!-- ADMIN DASHBOARD BUTTON - ONLY ADMIN SEES THIS -->
+<div id="adminLoginBox" class="hidden" style="border:2px solid #0a7a42;border-radius:10px;padding:12px;margin:10px 0;background:#e8f5e9"><h3>Admin Dashboard - Monitor Seller + Buyer</h3><p style="font-size:13px">Monitor all Sellers, Buyers, KYC, Listings, Payments.</p><button type="button" class="btn-green" style="width:100%;margin-top:8px" onclick="openAdmin()">Open Admin Dashboard - Monitor All</button></div>
 
 <div style="border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0"><h3>Social Media - Members Only</h3><button type="button" class="btn-navy" style="width:100%;margin-top:8px" onclick="openModal('socialModal')">Open Socials</button></div>
 <button type="button" class="btn-red" style="width:100%" onclick="logout()">Logout</button>
@@ -120,12 +132,12 @@ select{cursor:pointer}
 </div></div>
 
 <!-- 2FA -->
-<div class="modal" id="twoFAModal"><div class="box"><span class="close" onclick="closeModal('twoFAModal')">×</span><h2>2 Factor Authentication - Protect Your Account</h2><p style="font-size:14px;margin-top:8px">We sent a 6-digit code to your phone / email. Enter it to enter your Dashboard.</p><p style="font-size:13px;color:#555;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0">Demo Code: <b id="twoFACodeShow">000000</b> - In live Supabase, this code is sent by SMS / Email.</p><div class="code-box"><input maxlength="1" id="c1" inputmode="numeric"><input maxlength="1" id="c2" inputmode="numeric"><input maxlength="1" id="c3" inputmode="numeric"><input maxlength="1" id="c4" inputmode="numeric"><input maxlength="1" id="c5" inputmode="numeric"><input maxlength="1" id="c6" inputmode="numeric"></div><button type="button" class="btn-gold" style="width:100%" onclick="verify2FA()">Verify Code and Enter Dashboard</button><button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="resend2FA()">Resend Code</button><p id="twoFAMsg" style="font-size:13px;color:red;margin-top:8px"></p></div></div>
+<div class="modal" id="twoFAModal"><div class="box"><span class="close" onclick="closeModal('twoFAModal')">×</span><h2>2 Factor Authentication - Protect Your Account</h2><p style="font-size:14px;margin-top:8px">We sent a 6-digit code to your phone / email. Enter it to enter your Dashboard.</p><p style="font-size:13px;color:#555;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0">Demo Code: <b id="twoFACodeShow">000000</b></p><div class="code-box"><input maxlength="1" id="c1" inputmode="numeric"><input maxlength="1" id="c2" inputmode="numeric"><input maxlength="1" id="c3" inputmode="numeric"><input maxlength="1" id="c4" inputmode="numeric"><input maxlength="1" id="c5" inputmode="numeric"><input maxlength="1" id="c6" inputmode="numeric"></div><button type="button" class="btn-gold" style="width:100%" onclick="verify2FA()">Verify Code and Enter Dashboard</button><button type="button" class="btn-white" style="width:100%;margin-top:8px" onclick="resend2FA()">Resend Code</button><p id="twoFAMsg" style="font-size:13px;color:red;margin-top:8px"></p></div></div>
 
-<!-- KYC - MUST BEFORE LISTING -->
-<div class="modal" id="kycModal"><div class="box large"><span class="close" onclick="closeModal('kycModal')">×</span><h2>KYC Verification - Required Before Listing</h2><div class="warn">You MUST complete KYC before you can list your House, Hotel or Car. Upload your own picture + ID + Selfie.</div>
+<!-- KYC - SELLER MUST BEFORE LISTING -->
+<div class="modal" id="kycModal"><div class="box large"><span class="close" onclick="closeModal('kycModal')">×</span><h2>KYC Verification - Seller Must Complete Before Listing</h2><div class="warn">Seller MUST complete KYC before listing House, Hotel or Car. Upload your own picture + ID + Selfie.</div>
 <label>Full Name (as on ID)</label><input id="kycName" placeholder="Full Name"><label>Date of Birth</label><input id="kycDob" type="date"><label>Nationality</label><input id="kycNat" placeholder="Nigerian"><label>Address</label><input id="kycAddr" placeholder="Full Address, Kuje, Abuja"><label>Phone</label><input id="kycPhone" placeholder="+234...">
-<div class="upload-box"><b>1. Your Own Picture - Face Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevMyPic')"><div class="preview" id="prevMyPic"></div><small>Upload a clear picture of yourself.</small></div>
+<div class="upload-box"><b>1. Your Own Picture - Face Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevMyPic')"><div class="preview" id="prevMyPic"></div></div>
 <div class="upload-box"><b>2. ID Front - NIN / Passport / Drivers License</b><br><input type="file" id="kycIdFront" accept="image/*" onchange="previewFile(this,'prevIdFront')"><div class="preview" id="prevIdFront"></div></div>
 <div class="upload-box"><b>3. ID Back</b><br><input type="file" id="kycIdBack" accept="image/*" onchange="previewFile(this,'prevIdBack')"><div class="preview" id="prevIdBack"></div></div>
 <div class="upload-box"><b>4. Selfie Holding Your ID</b><br><input type="file" id="kycSelfie" accept="image/*" onchange="previewFile(this,'prevSelfie')"><div class="preview" id="prevSelfie"></div><small>Hold your ID next to your face.</small></div>
@@ -133,13 +145,88 @@ select{cursor:pointer}
 <label><input type="checkbox" id="kycAgree" style="width:auto"> I confirm my documents are genuine.</label>
 <button type="button" class="btn-gold" style="width:100%;margin-top:10px" onclick="submitKYC()">Upload and Submit KYC</button></div></div>
 
-<!-- CUSTOMER DASHBOARD - CUSTOMER ONLY -->
-<div class="modal" id="dashModal"><div class="box large"><span class="close" onclick="closeModal('dashModal')">×</span><h2>My Dashboard - Customer</h2><p id="dashUser"></p><div id="dashKycStatus"></div>
-<div class="tabs"><button type="button" class="active" onclick="dashTab('bookings',this)">My Bookings</button><button type="button" onclick="dashTab('tickets',this)">My Tickets - Download</button><button type="button" onclick="dashTab('favs',this)">Favourites</button><button type="button" onclick="dashTab('kyc',this)">KYC Status</button><button type="button" onclick="dashTab('uploads',this)">My Uploaded Listings</button><button type="button" onclick="dashTab('listform',this)">List New Property - Form + Proof</button><button type="button" onclick="dashTab('refunds',this)">Refunds</button><button type="button" onclick="dashTab('security',this)">2FA Security</button><button type="button" onclick="dashTab('support',this)">Support Team</button></div>
-<div id="dashContent"></div>
+<!-- SELLER DASHBOARD - SELLER ONLY -->
+<div class="modal" id="sellerModal"><div class="box large"><span class="close" onclick="closeModal('sellerModal')">×</span><h2>Seller Dashboard</h2><p id="sellerUser"></p><div id="sellerKycStatus"></div>
+<div class="tabs"><button type="button" class="active" onclick="sellerTab('listings',this)">My Listings</button><button type="button" onclick="sellerTab('listform',this)">List New Property - Form + Proof + Video</button><button type="button" onclick="sellerTab('payments',this)">My Listing Payments</button><button type="button" onclick="sellerTab('kyc',this)">KYC Status</button><button type="button" onclick="sellerTab('security',this)">2FA Security</button><button type="button" onclick="sellerTab('support',this)">Support Agents - Talk to Us</button></div>
+<div id="sellerContent"></div>
 <div class="flex" style="margin-top:12px"><button type="button" class="btn-navy" onclick="openModal('kycModal')">Complete KYC</button><button type="button" class="btn-gold" onclick="openListFlow()">List Property - Pay for Spot</button><button type="button" class="btn-red" onclick="logout()">Logout</button></div></div></div>
 
-<!-- ADMIN DASHBOARD - ADMIN ONLY - CUSTOMER CAN NEVER OPEN THIS -->
-<div class="modal" id="adminModal"><div class="box large"><span class="close" onclick="closeModal('adminModal')">×</span><h2>Admin Dashboard - Admin Only</h2><p style="font-size:13px">Only Admin can see this. Customer is blocked.</p><p id="adminUserInfo" style="font-size:13px;font-weight:700"></p>
-<div class="tabs" style="margin-top:10px"><button type="button" class="active" onclick="adminTab('users',this)">Users</button><button type="button" onclick="adminTab('kyc',this)">KYC - Approve</button><button type="button" onclick="adminTab('listings',this)">Listings - Approve</button><button type="button" onclick="adminTab('listingPayments',this)">Listing Payments</button><button type="button" onclick="adminTab('bookings',this)">Bookings</button><button type="button" onclick="adminTab('settings',this)">Settings</button></div>
+<!-- BUYER DASHBOARD - BUYER ONLY -->
+<div class="modal" id="buyerModal"><div class="box large"><span class="close" onclick="closeModal('buyerModal')">×</span><h2>Buyer Dashboard</h2><p id="buyerUser"></p>
+<div class="tabs"><button type="button" class="active" onclick="buyerTab('bookings',this)">My Bookings</button><button type="button" onclick="buyerTab('tickets',this)">My Tickets - Download</button><button type="button" onclick="buyerTab('favs',this)">Favourites</button><button type="button" onclick="buyerTab('refunds',this)">Refunds</button><button type="button" onclick="buyerTab('security',this)">2FA Security</button><button type="button" onclick="buyerTab('support',this)">Support Agents - Talk to Us</button></div>
+<div id="buyerContent"></div>
+<div class="flex" style="margin-top:12px"><button type="button" class="btn-white" onclick="openModal('ticketModal')">New Support Ticket</button><button type="button" class="btn-white" onclick="openModal('refundModal')">Request Refund</button><button type="button" class="btn-red" onclick="logout()">Logout</button></div></div></div>
+
+<!-- ADMIN DASHBOARD - ADMIN ONLY - MONITOR SELLER + BUYER -->
+<div class="modal" id="adminModal"><div class="box large"><span class="close" onclick="closeModal('adminModal')">×</span><h2>Admin Dashboard - Monitor Seller + Buyer</h2><p id="adminUserInfo" style="font-size:13px;font-weight:700"></p>
+<div class="tabs" style="margin-top:10px"><button type="button" class="active" onclick="adminTab('overview',this)">Overview - Seller + Buyer</button><button type="button" onclick="adminTab('sellers',this)">Sellers</button><button type="button" onclick="adminTab('buyers',this)">Buyers</button><button type="button" onclick="adminTab('kyc',this)">KYC - Approve</button><button type="button" onclick="adminTab('listings',this)">Listings - Approve</button><button type="button" onclick="adminTab('listingPayments',this)">Listing Payments</button><button type="button" onclick="adminTab('bookings',this)">Bookings</button><button type="button" onclick="adminTab('settings',this)">Settings</button></div>
 <div id="adminContent"></div><div class="flex" style="margin-top:12px"><button type="button" class="btn-gold" onclick="openListFlow(true)">Admin: Upload Listing Free</button><button type="button" class="btn-white" onclick="openModal('cacModal')">Upload CAC</button></div></div></div>
+<!-- BOOKING - BUYER BUYS FROM SELLER - TRANSACTION INSIDE APP -->
+<div class="modal" id="bookModal"><div class="box"><span class="close" onclick="closeModal('bookModal')">×</span><h2 id="bookTitle">Book Now</h2><p id="bookPrice"></p><p id="bookSellerInfo" style="font-size:13px;color:#555"></p><label>From Date</label><input type="date" id="bookFrom"><label>To Date</label><input type="date" id="bookTo"><label>Guests</label><input type="number" id="bookGuests" value="1"><label>Payment Currency - Pay in your currency</label><select id="bookCurrency" onchange="updateBookPrice()"><option value="NGN">NGN - Naira ₦</option><option value="USD">USD - Dollar $</option><option value="GBP">GBP - Pound £</option><option value="EUR">EUR - Euro €</option><option value="KES">KES - Shilling KSh</option><option value="GHS">GHS - Cedi GH₵</option><option value="ZAR">ZAR R</option><option value="AED">AED د.إ</option><option value="CAD">CAD $</option><option value="AUD">AUD $</option></select><label>Payment Method - Transaction Inside App</label><select id="payMethod" onchange="toggleBank()"><option>CARD - Paystack</option><option>Flutterwave</option><option>BANK_TRANSFER</option></select><div id="bankDetails" class="hidden"><p style="background:#fff8dc;padding:10px;border-radius:8px;font-size:13px"><b>Bank Transfer - Inside App:</b><br>Bank: Your Bank<br>Account Name: Your Brand<br>Account No: 0000000000<br><small>After transfer, upload evidence (receipt screenshot) in Chat.</small></p></div><button type="button" class="btn-gold" style="width:100%" onclick="confirmBooking()">Confirm Booking and Pay Inside App</button><p style="font-size:12px;color:#666;margin-top:8px">After payment, Chat with Seller opens. You can send evidence there.</p></div></div>
+
+<!-- LISTING - SELLER - PAY FOR SPOT + PROOF + EMPTY CONTAINER + MUST VIDEO -->
+<div class="modal" id="listModal"><div class="box large"><span class="close" onclick="closeModal('listModal')">×</span>
+<h2>List Your Property / Car - Pay for Spot First</h2>
+<p id="listAdminNote" style="font-size:13px;color:#0a7a42;font-weight:700" class="hidden">Admin Mode: You can upload free, no payment required.</p>
+<div id="listPaySection">
+<h3>Step 1: Choose Your Spot Plan</h3>
+<div class="flex" id="planRow">
+<div class="plan" data-plan="7 Days - Basic" data-price="10000" onclick="selectPlan(this)"><b>Basic</b><br>7 Days<br><span class="price" data-plan-price="10000">₦10,000</span><br><small>1 Listing, 5 Photos</small></div>
+<div class="plan selected" data-plan="30 Days - Standard" data-price="25000" onclick="selectPlan(this)"><b>Standard - Popular</b><br>30 Days<br><span class="price" data-plan-price="25000">₦25,000</span><br><small>1 Listing, 10 Photos + Video</small></div>
+<div class="plan" data-plan="90 Days - Premium" data-price="50000" onclick="selectPlan(this)"><b>Premium</b><br>90 Days<br><span class="price" data-plan-price="50000">₦50,000</span><br><small>3 Listings, Unlimited Photos + Video + Featured</small></div>
+</div>
+<label>Payment Currency</label><select id="listPayCurrency" onchange="updatePlanPrices()"><option value="NGN">NGN - Naira ₦</option><option value="USD">USD - Dollar $</option><option value="GBP">GBP - Pound £</option><option value="EUR">EUR - Euro €</option><option value="KES">KES - Shilling KSh</option><option value="GHS">GHS - Cedi GH₵</option><option value="ZAR">ZAR R</option><option value="AED">AED د.إ</option><option value="CAD">CAD $</option><option value="AUD">AUD $</option></select>
+<label>Payment Method for Spot</label><select id="listPayMethod"><option>CARD - Paystack</option><option>Flutterwave</option><option>BANK_TRANSFER</option></select>
+<p id="listPayInfo" style="font-size:13px;background:#fff8dc;padding:10px;border-radius:8px">Selected: 30 Days - Standard - ₦25,000. After payment, Upload Form will unlock.</p>
+<button type="button" class="btn-gold" style="width:100%" onclick="payForSpot()">Pay for Spot and Unlock Upload</button>
+</div>
+<div id="listUploadSection" class="locked">
+<h3 style="margin-top:14px">Step 2: Form Inside Seller Dashboard - Proof You Own It</h3>
+<div class="warn">Seller must complete KYC first. Then fill this form with proof of ownership. Video is MUST.</div>
+<label>Type - Car or House</label><select id="listType"><option value="hotel">Hotel</option><option value="apartment">House / Apartment</option><option value="car">Car</option><option value="tour">Tour / Fun Place</option></select>
+<label>Title</label><input id="listTitle" placeholder="Example: Luxury 3-Bed House Kuje / Toyota Camry">
+<label>Location</label><input id="listLoc" placeholder="Kuje, Abuja">
+<label>Price</label><input id="listPrice" type="number" placeholder="50000">
+<label>Price Currency</label><select id="listPriceCurrency"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="KES">KES KSh</option><option value="GHS">GHS GH₵</option><option value="ZAR">ZAR R</option><option value="AED">AED د.إ</option><option value="CAD">CAD $</option><option value="AUD">AUD $</option></select>
+<label>Description</label><textarea id="listDesc" rows="3" placeholder="Describe rooms, facilities, rules..."></textarea>
+<label>Owner Full Name (must match KYC)</label><input id="listOwnerName" placeholder="Full Name as on ID">
+<label>Proof of Ownership - Type</label><select id="proofType"><option>C of O - Certificate of Occupancy</option><option>Deed of Assignment</option><option>Tenancy Agreement</option><option>Vehicle Papers / Registration</option><option>Hotel CAC + Ownership Letter</option><option>Other Legal Document</option></select>
+<label>Proof Document Number</label><input id="proofNumber" placeholder="e.g. C of O Number / Vehicle Plate Number">
+<div class="upload-box"><b>Proof of Ownership Document - Upload</b><br><input type="file" id="proofDoc" accept="image/*,application/pdf" onchange="previewFile(this,'prevProofDoc')"><div class="preview" id="prevProofDoc"></div><small>Upload C of O, Deed, Vehicle Papers, or Hotel Ownership Letter.</small></div>
+<h3 style="margin-top:12px">Empty Container - Upload Your House Pictures</h3>
+<div class="upload-box empty" id="houseContainer"><b>🏠 EMPTY CONTAINER - Upload House / Hotel / Car Pictures Here</b><br><p style="font-size:13px;color:#555;margin:6px 0">Tap to add pictures. You can add many pictures.</p><input type="file" id="listPhotos" accept="image/*" multiple onchange="previewFile(this,'prevList')"><div class="preview" id="prevList"></div></div>
+<h3 style="margin-top:12px">MUST VIDEO - Video of the House / Car / Hotel</h3>
+<div class="upload-box" style="border-color:#c00;background:#fff5f5"><b>🎥 MUST VIDEO - Required Before Uploading</b><br><p style="font-size:13px;color:#c00;font-weight:700">You cannot submit without a video. Record a video walking through the house / car / hotel.</p><label>Option A: Upload Video File</label><input type="file" id="listVideoFile" accept="video/*" onchange="previewVideo(this,'prevVideoFile')"><div class="preview" id="prevVideoFile"></div><label>Option B: YouTube Video Link</label><input id="listYoutube" placeholder="https://www.youtube.com/watch?v=..."><div id="youtubePreview" style="margin-top:8px"></div><button type="button" class="btn-white" onclick="previewYouTube()">Preview YouTube Video</button></div>
+<label>Google Maps Link</label><input id="listMaps" placeholder="https://maps.google.com/...">
+<label><input type="checkbox" id="listAgree" style="width:auto"> I confirm I own this property / car and the video and documents are true.</label>
+<button type="button" class="btn-gold" style="width:100%" onclick="submitListing()">Upload and Submit for Admin Approval</button>
+<p id="listStatus" style="color:green;font-size:13px"></p>
+</div>
+</div></div>
+
+<!-- BUYER - SELLER CHAT + EVIDENCE - TRANSACTION INSIDE APP -->
+<div class="modal" id="chatModal"><div class="box large"><span class="close" onclick="closeModal('chatModal')">×</span><h2 id="chatTitle">Chat - Buyer and Seller</h2><p id="chatBookingInfo" style="font-size:13px;background:#f0f8ff;padding:10px;border-radius:8px"></p>
+<div class="chatbox" id="buyerSellerChatBox" style="height:300px;margin-top:10px"></div>
+<div class="flex" style="margin-top:10px"><input id="buyerSellerInput" placeholder="Type your message to Buyer / Seller..." style="flex:1"><button type="button" class="btn-gold" onclick="sendBuyerSellerChat()">Send</button></div>
+<div class="upload-box" style="margin-top:10px"><b>📎 Upload Evidence - Receipt / Screenshot / Photo / Video</b><br><p style="font-size:12px;color:#555">Buyer: Upload payment receipt. Seller: Upload proof you delivered. Admin can see all evidence.</p><input type="file" id="evidenceFile" accept="image/*,video/*,application/pdf" onchange="uploadEvidence()"><div class="preview" id="prevEvidence"></div><label>Evidence Note</label><input id="evidenceNote" placeholder="Example: Payment receipt for TRV-1234 / Photo of house key handed over"><button type="button" class="btn-navy" style="margin-top:6px" onclick="submitEvidence()">Submit Evidence</button></div>
+<div id="evidenceList" style="margin-top:10px"></div>
+<p style="font-size:12px;color:#666;margin-top:8px">All chats and evidence are saved. Admin can view them in Admin Dashboard > Bookings if there is a dispute.</p>
+</div></div>
+
+<!-- SUPPORT TICKET -->
+<div class="modal" id="ticketModal"><div class="box"><span class="close" onclick="closeModal('ticketModal')">×</span><h2>Support Ticket</h2><label>Type</label><select id="ticketType"><option>RETURN_FLIGHT</option><option>DATE_CHANGE</option><option>PAYMENT_REFUND</option><option>RENTAL_DISPUTE</option><option>OTHER</option></select><label>Booking ID</label><input id="ticketBooking" placeholder="TRV-1234"><label>Message</label><textarea id="ticketMsg" rows="4"></textarea><button type="button" class="btn-navy" style="width:100%" onclick="submitTicket()">Submit Ticket</button></div></div>
+
+<!-- REFUND -->
+<div class="modal" id="refundModal"><div class="box"><span class="close" onclick="closeModal('refundModal')">×</span><h2>Request Refund</h2><label>Booking ID</label><input id="refundBooking" placeholder="TRV-..."><label>Reason</label><textarea id="refundReason" rows="3"></textarea><label>Account Name</label><input id="refundAccName"><label>Account Number</label><input id="refundAccNo"><label>Bank</label><input id="refundBank"><button type="button" class="btn-gold" style="width:100%" onclick="submitRefund()">Submit Refund - 24 Hours Review</button></div></div>
+
+<!-- SOCIALS -->
+<div class="modal" id="socialModal"><div class="box"><span class="close" onclick="closeModal('socialModal')">×</span><h2>Socials - Members Only</h2><div id="socialContent"></div><div class="upload-box"><b>Post Your Photo</b><br><input type="file" accept="image/*" onchange="previewFile(this,'prevSocial')"><div class="preview" id="prevSocial"></div><button type="button" class="btn-gold" style="margin-top:8px" onclick="postSocial()">Post Photo</button></div></div></div>
+
+<!-- CAC -->
+<div class="modal" id="cacModal"><div class="box"><span class="close" onclick="closeModal('cacModal')">×</span><h2>CAC Certificate</h2><div class="upload-box"><b>Upload CAC Certificate</b><br><input type="file" id="cacFile" accept="image/*,application/pdf" onchange="previewFile(this,'prevCAC')"><div class="preview" id="prevCAC"></div><button type="button" class="btn-gold" style="margin-top:8px" onclick="uploadCAC()">Upload CAC</button></div></div></div>
+
+<!-- POLICY -->
+<div class="modal" id="policyModal"><div class="box"><span class="close" onclick="closeModal('policyModal')">×</span><h2 id="policyTitle">Policy</h2><div id="policyBody"></div></div></div>
+
+<!-- VIDEO PLAYER -->
+<div class="modal" id="videoModal"><div class="box"><span class="close" onclick="closeVideo()">×</span><h2 id="videoTitle">Video</h2><div id="videoPlayer" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div></div></div>
