@@ -11,31 +11,26 @@
   <link rel="canonical" href="https://blogspot.com" />
   <link rel="icon" id="siteFavicon" href="https://unsplash.com" />
 
-  <!-- Open Graph / Google Preview -->
+  <!-- Open Graph / Google Search Rich Preview -->
   <meta property="og:title" content="Troista Travel — Verified Properties, Cars, Flights & Tours" />
   <meta property="og:description" content="Safe on-app booking with 2FA protection, KYC-verified sellers, and instant split escrow." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://blogspot.com" />
   <meta property="og:image" id="ogLogoMeta" content="https://unsplash.com" />
 
-  <!-- Schema.org Structured Data for Google Search -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     "name": "Troista Travel",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Kuje, Abuja",
-      "addressCountry": "NG"
-    },
+    "address": { "@type": "PostalAddress", "addressLocality": "Kuje, Abuja", "addressCountry": "NG" },
     "email": "support@travelbooking.com",
     "telephone": "+2348000000000",
     "url": "https://blogspot.com"
   }
   </script>
 
-  <!-- External SDKs: Supabase, Paystack, Flutterwave, Leaflet -->
+  <!-- Full CDN Libraries -->
   <script src="https://jsdelivr.net"></script>
   <script src="https://paystack.co"></script>
   <script src="https://flutterwave.com"></script>
@@ -57,217 +52,75 @@
       --success: #1b7a3d;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: var(--ash);
-      color: var(--text);
-      line-height: 1.5;
-    }
+    body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--ash); color: var(--text); line-height: 1.5; }
     header {
-      background: var(--navy);
-      color: var(--white);
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 3px solid var(--gold);
+      background: var(--navy); color: var(--white); padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--gold);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--white);
-    }
-    .brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      background: var(--white);
-    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: var(--white); }
     .brand b { font-size: 21px; letter-spacing: 0.5px; }
     .brand b span { color: var(--gold-bright); }
     nav { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    nav a {
-      color: var(--white);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    nav a { color: var(--white); text-decoration: none; font-size: 13px; font-weight: 600; }
     nav a:hover { color: var(--gold-bright); }
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 70%, #153770 100%);
-      color: var(--white);
-      padding: 36px 16px;
-      text-align: center;
-      border-bottom: 4px solid var(--gold);
+      color: var(--white); padding: 36px 16px; text-align: center; border-bottom: 4px solid var(--gold);
     }
     .hero h1 { margin: 0 0 10px; font-size: 28px; }
     .hero p { max-width: 840px; margin: 6px auto; color: #dbe3f0; font-size: 14px; }
     .wrap { max-width: 1160px; margin: auto; padding: 14px; }
     .box, .section {
-      background: var(--white);
-      border-radius: 14px;
-      padding: 18px;
-      margin: 16px 0;
-      border: 1px solid var(--ash-border);
-      box-shadow: 0 4px 14px rgba(7, 20, 43, 0.05);
+      background: var(--white); border-radius: 14px; padding: 18px; margin: 16px 0;
+      border: 1px solid var(--ash-border); box-shadow: 0 4px 14px rgba(7, 20, 43, 0.05);
     }
-    h2 {
-      margin-top: 0;
-      color: var(--navy);
-      border-left: 4px solid var(--gold);
-      padding-left: 10px;
-      font-size: 20px;
-    }
+    h2 { margin-top: 0; color: var(--navy); border-left: 4px solid var(--gold); padding-left: 10px; font-size: 20px; }
     h3 { color: var(--navy-mid); margin-bottom: 8px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      margin: 6px 0;
-      border: 1px solid var(--ash-border);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fafbfd;
-      color: var(--text);
+      width: 100%; padding: 11px 12px; margin: 6px 0; border: 1px solid var(--ash-border);
+      border-radius: 10px; font-size: 14px; background: #fafbfd; color: var(--text);
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-      background: var(--white);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: var(--white); }
     .btn {
-      width: 100%;
-      padding: 12px 16px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--navy);
-      color: var(--white);
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-      min-height: 44px;
-      transition: 0.2s;
+      width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--navy);
+      color: var(--white); font-weight: 700; cursor: pointer; margin-top: 8px; min-height: 44px; transition: 0.2s;
     }
     .btn:hover { background: var(--navy-mid); }
     .btn-gold {
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: var(--navy);
-      border: 0;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      min-height: 44px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-bright)); color: var(--navy);
+      border: 0; padding: 12px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; min-height: 44px;
     }
     .btn-danger { background: var(--danger); color: var(--white); }
     .btn-ok { background: var(--success); color: var(--white); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      border: 1px solid var(--ash-border);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--white);
-      display: flex;
-      flex-direction: column;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { border: 1px solid var(--ash-border); border-radius: 14px; overflow: hidden; background: var(--white); display: flex; flex-direction: column; }
     .card img { width: 100%; height: 180px; object-fit: cover; }
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .badge {
-      display: inline-block;
-      background: var(--ash);
-      color: var(--navy);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
+    .badge { display: inline-block; background: var(--ash); color: var(--navy); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; margin-bottom: 6px; }
     .price { font-weight: 800; color: var(--navy); font-size: 18px; margin: 6px 0; }
-    .commission {
-      font-size: 12px;
-      color: var(--danger);
-      font-weight: 700;
-      background: #fff8e1;
-      border: 1px solid #f5c542;
-      padding: 7px;
-      border-radius: 8px;
-      margin-top: 6px;
-    }
+    .commission { font-size: 12px; color: var(--danger); font-weight: 700; background: #fff8e1; border: 1px solid #f5c542; padding: 7px; border-radius: 8px; margin-top: 6px; }
     .flex { display: flex; gap: 10px; flex-wrap: wrap; }
     .flex > * { flex: 1; min-width: 160px; }
-    .stat-card {
-      background: var(--ash);
-      border-left: 4px solid var(--gold);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .stat-card { background: var(--ash); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px; }
     .stat-card b { font-size: 12px; color: var(--muted); text-transform: uppercase; }
     .stat-card p { margin: 4px 0 0; font-size: 18px; font-weight: 800; color: var(--navy); }
-    .chatwin {
-      height: 220px;
-      overflow-y: auto;
-      border: 1px solid var(--ash-border);
-      border-radius: 10px;
-      padding: 10px;
-      background: #f8fafc;
-    }
+    .chatwin { height: 220px; overflow-y: auto; border: 1px solid var(--ash-border); border-radius: 10px; padding: 10px; background: #f8fafc; }
     .msg { padding: 8px 12px; border-radius: 10px; margin: 6px 0; background: #e2e8f0; max-width: 85%; }
     .msg.me { background: var(--navy); color: var(--white); margin-left: auto; }
     .err { color: var(--danger); font-weight: 700; }
     .ok { color: var(--success); font-weight: 700; }
     #map { height: 330px; border-radius: 12px; border: 2px solid var(--ash-border); }
     .auth-gated, .role-buyer, .role-seller, .role-admin { display: none; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(7, 20, 43, 0.85);
-      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
-    }
-    .modal-card {
-      background: var(--white); border-radius: 16px; max-width: 460px; width: 100%;
-      padding: 22px; border-top: 5px solid var(--gold); text-align: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(7, 20, 43, 0.85); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-card { background: var(--white); border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; border-top: 5px solid var(--gold); text-align: center; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .tabs button { width: auto; flex: 1; }
-    details.faq-item {
-      background: var(--ash);
-      border: 1px solid var(--ash-border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin: 8px 0;
-    }
-    details.faq-item summary {
-      font-weight: 700;
-      color: var(--navy);
-      cursor: pointer;
-    }
-    details.faq-item p {
-      margin: 8px 0 0;
-      font-size: 13px;
-      color: var(--text);
-    }
-    footer {
-      background: var(--navy);
-      color: var(--white);
-      text-align: center;
-      padding: 24px 14px;
-      margin-top: 28px;
-      border-top: 4px solid var(--gold);
-      line-height: 2;
-      font-size: 13px;
-    }
+    details.faq-item { background: var(--ash); border: 1px solid var(--ash-border); border-radius: 10px; padding: 12px 14px; margin: 8px 0; }
+    details.faq-item summary { font-weight: 700; color: var(--navy); cursor: pointer; }
+    details.faq-item p { margin: 8px 0 0; font-size: 13px; color: var(--text); }
+    footer { background: var(--navy); color: var(--white); text-align: center; padding: 24px 14px; margin-top: 28px; border-top: 4px solid var(--gold); line-height: 2; font-size: 13px; }
     footer a { color: var(--gold-bright); text-decoration: none; margin: 0 4px; }
     @media (max-width: 640px) {
       .flex > * { min-width: 100%; }
@@ -987,7 +840,7 @@
   </footer>
 <script>
   // =========================================================================
-  // 4A. CONFIGURATION, LOGO SYNC, LANGUAGE CONVERTER & 2FA / ROLE GATE
+  // 4A. CRASH-PROOF CONFIG, LOGO SYNC, LANGUAGE CONVERTER & 2FA / ROLE GATE
   // =========================================================================
   const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';
   const SUPABASE_ANON_KEY = 'PASTE_YOUR_PUBLISH_KEY_HERE';
@@ -1003,7 +856,21 @@
   const STRIPE_LINK = 'PASTE_YOUR_STRIPE_PAYMENT_LINK_HERE';
   let GA_MEASUREMENT_ID = localStorage.getItem('troista_ga_id') || 'PASTE_YOUR_G_ANALYTICS_ID';
 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Safe Supabase initialization — prevents blank white page before keys are pasted
+  function hasValidSupabase() {
+    return (
+      typeof SUPABASE_URL === 'string' &&
+      SUPABASE_URL.startsWith('https://') &&
+      typeof SUPABASE_ANON_KEY === 'string' &&
+      !SUPABASE_ANON_KEY.includes('PASTE') &&
+      window.supabase &&
+      typeof window.supabase.createClient === 'function'
+    );
+  }
+
+  const supabase = hasValidSupabase()
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
   // Sync Logo URL across App Header, Favicon & Meta Preview
   (function applyLogo() {
@@ -1129,7 +996,7 @@
       return alert('You must agree to the binding Platform Contract, Terms & Conditions, and Privacy Policy first.');
     }
 
-    if (!SUPABASE_URL.includes('PASTE')) {
+    if (supabase) {
       const { data: blk } = await supabase.from('blocked_users').select('*').eq('email', em).maybeSingle();
       if (blk) return alert('Account Blocked: ' + blk.reason);
       const assignedRole = em === ADMIN_EMAIL.toLowerCase() ? 'admin' : (localStorage.getItem('troista_role') || 'buyer');
@@ -1154,7 +1021,7 @@
     document.getElementById('roleModal').style.display = 'none';
     const em = getEmail();
     localStorage.setItem('troista_role', chosenRole);
-    if (!SUPABASE_URL.includes('PASTE') && em) {
+    if (supabase && em) {
       await supabase.from('users').update({ role: chosenRole }).eq('email', em);
     }
     updateVisibility();
@@ -1171,13 +1038,13 @@
   }
 
   async function loginWithGoogleFn() {
-    if (SUPABASE_URL.includes('PASTE')) return alert('Paste your real SUPABASE_URL and SUPABASE_ANON_KEY first.');
+    if (!supabase) return alert('Paste your real SUPABASE_URL and SUPABASE_ANON_KEY at top of script first.');
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
     if (error) document.getElementById('googleMsg').innerHTML = `<span class="err">${esc(error.message)}</span>`;
   }
 
   async function logoutGoogleFn() {
-    if (!SUPABASE_URL.includes('PASTE')) await supabase.auth.signOut();
+    if (supabase) await supabase.auth.signOut();
     localStorage.removeItem('troista_email');
     localStorage.removeItem('troista_role');
     localStorage.removeItem('troista_ga_enabled');
@@ -1188,7 +1055,7 @@
   }
 
   async function checkGoogleSessionFn() {
-    if (SUPABASE_URL.includes('PASTE')) return;
+    if (!supabase) return;
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (session && session.user) {
@@ -1321,7 +1188,7 @@
   async function uploadSellerAuthDocFn() {
     const file = document.getElementById('sellerAuthDocFile').files[0];
     if (!file) return alert('Select your Authorization to Sell / Ownership Document first.');
-    if (SUPABASE_URL.includes('PASTE')) return alert('Paste your real Supabase keys first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const path = `kyc/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
     const { error } = await supabase.storage.from('kyc-documents').upload(path, file);
     if (error) return alert('Upload error: ' + error.message);
@@ -1359,7 +1226,7 @@
     if (!youtubeVerified) return alert('Upload a valid YouTube walkthrough video link FIRST before uploading images.');
     const f = document.getElementById('uploadFileInput').files[0];
     if (!f) return alert('Choose an image file first.');
-    if (SUPABASE_URL.includes('PASTE')) return alert('Paste your real Supabase keys first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const path = `listings/${Date.now()}_${f.name.replace(/\s+/g, '_')}`;
     const { error } = await supabase.storage.from('listing-photos').upload(path, f);
     if (error) {
@@ -1374,6 +1241,7 @@
   async function saveOrgFn() {
     const em = getEmail();
     if (!em) return alert('Sign in first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const org = document.getElementById('orgName').value.trim();
     const acc = document.getElementById('accountName').value.trim();
     const num = document.getElementById('accountNumber').value.trim();
@@ -1393,6 +1261,7 @@
 
   async function submitSellerKycFn() {
     const em = getEmail();
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const n = document.getElementById('sellerKycName').value.trim();
     const nin = document.getElementById('sellerKycNin').value.trim();
     const idn = document.getElementById('sellerKycIdNumber').value.trim();
@@ -1427,6 +1296,7 @@
   async function createListingFn() {
     const em = getEmail();
     if (!em) return alert('Sign in first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     if (!youtubeVerified) return alert('Compulsory Rule: You must verify a YouTube video of the property/car BEFORE publishing.');
     const ty = document.getElementById('sellType').value;
     const mode = document.getElementById('sellMode').value;
@@ -1497,7 +1367,7 @@
 
   function initMap() {
     try {
-      if (!mapObj) {
+      if (!mapObj && window.L) {
         mapObj = L.map('map').setView([9.07, 7.48], 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapObj);
       }
@@ -1520,14 +1390,17 @@
   }
 
   async function loadAll() {
-    if (SUPABASE_URL.includes('PASTE')) {
-      document.getElementById('connMsg').innerHTML = '<span class="err">Ready — Paste your real SUPABASE_URL &amp; SUPABASE_ANON_KEY at top of script to go live.</span>';
+    if (!supabase) {
+      document.getElementById('connMsg').innerHTML = '<span class="ok">Preview Mode Active — Paste your SUPABASE_URL &amp; SUPABASE_ANON_KEY in Step 4a to connect live database.</span>';
       renderMap([
         { title: 'Lekki Beachfront Resort', place: 'Lekki, Lagos', price: 180000, type: 'hotel' },
         { title: 'Paris Eiffel Tower Tour', place: 'Paris, France', price: 950000, type: 'house' }
       ], [
         { title: 'Executive Porsche Panamera', place: 'Abuja, Nigeria', price: 250000 }
       ]);
+      document.getElementById('hotelsGrid').innerHTML = '<p>Sign in as Seller after connecting Supabase to publish live hotels.</p>';
+      document.getElementById('housesGrid').innerHTML = '<p>No houses listed yet.</p>';
+      document.getElementById('carsGridAlt').innerHTML = '<p>No cars listed yet.</p>';
       return;
     }
     document.getElementById('connMsg').innerHTML = '<span class="ok">Connected to Troista Travel Live Database</span>';
@@ -1626,6 +1499,7 @@
   async function bookFn() {
     const em = getEmail();
     if (!em || !gaEnabled) return alert('Sign in and verify 2FA first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const ti = document.getElementById('bookTitle').value.trim();
     const ty = document.getElementById('bookType').value;
     const lp = Number(document.getElementById('bookPrice').value);
@@ -1709,6 +1583,7 @@
   }
 
   async function finalizePaymentRecord(ref, gw, gwRef, amtNGN, cu, me, card) {
+    if (!supabase) return;
     const em = getEmail();
     const { data: bk } = await supabase.from('bookings').select('*').eq('ref', ref).maybeSingle();
     const comm = bk ? Number(bk.commission_amount || 0) : 0;
@@ -1738,6 +1613,7 @@
   async function placeBidFn() {
     const em = getEmail();
     if (!em || !gaEnabled) return alert('Sign in and verify 2FA first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const lid = document.getElementById('bidListingId').value.trim();
     const bp = Number(document.getElementById('bidPrice').value);
     const lp = Number(document.getElementById('bidListingPrice').value);
@@ -1764,6 +1640,7 @@
   async function reportOverpriceFn() {
     const em = getEmail();
     if (!em) return alert('Sign in first.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const lid = document.getElementById('overListingId').value.trim();
     const se = document.getElementById('overSellerEmail').value.trim().toLowerCase();
     const lp = Number(document.getElementById('overListingPrice').value);
@@ -1794,7 +1671,7 @@
   // =========================================================================
   async function loadBuyerDashboardFn() {
     const em = getEmail();
-    if (!em || SUPABASE_URL.includes('PASTE')) return;
+    if (!em || !supabase) return;
     const { data: bk } = await supabase.from('bookings').select('*').eq('buyer_email', em).order('created_at', { ascending: false });
     const { data: pay } = await supabase.from('payments').select('*').eq('buyer_email', em).order('created_at', { ascending: false });
     const { data: bids } = await supabase.from('bids').select('*').eq('buyer_email', em);
@@ -1821,7 +1698,7 @@
 
   async function loadSellerDashboardFn() {
     const em = getEmail();
-    if (!em || SUPABASE_URL.includes('PASTE')) return;
+    if (!em || !supabase) return;
     const { data: li } = await supabase.from('listings').select('*').eq('seller_email', em);
     const { data: ca } = await supabase.from('cars').select('*').eq('seller_email', em);
     const { data: sa } = await supabase.from('bookings').select('*').eq('seller_email', em).eq('payment_status', 'SUCCESS');
@@ -1843,6 +1720,7 @@
   async function confirmDeliveryFn() {
     const ref = document.getElementById('confirmRef').value.trim();
     if (!ref) return alert('Enter your Booking Ref.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     await supabase.from('bookings').update({ escrow_status: 'RELEASED', status: 'DELIVERED' }).eq('ref', ref);
     alert('Delivery confirmed! 75% escrow has been released to the seller.');
     loadBuyerDashboardFn();
@@ -1852,6 +1730,7 @@
     const em = getEmail();
     const amt = Number(document.getElementById('wdAmount').value);
     if (!em || !amt) return alert('Enter withdrawal amount.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const { data: sa } = await supabase.from('bookings').select('*').eq('seller_email', em).eq('payment_status', 'SUCCESS').eq('escrow_status', 'RELEASED');
     const released = (sa || []).reduce((s, b) => s + Number(b.seller_payout || 0), 0);
     if (amt > released) {
@@ -1868,7 +1747,9 @@
   async function signContractFn(ty) {
     const em = getEmail();
     if (!em) return alert('Sign in first.');
-    await supabase.from('contracts').upsert([{ user_email: em, contract_type: ty, signed: true, signed_at: new Date().toISOString() }], { onConflict: 'user_email,contract_type' });
+    if (supabase) {
+      await supabase.from('contracts').upsert([{ user_email: em, contract_type: ty, signed: true, signed_at: new Date().toISOString() }], { onConflict: 'user_email,contract_type' });
+    }
     document.getElementById('contractMsg').innerHTML = `<span class="ok">Binding ${esc(ty)} Contract Signed Digitally!</span>`;
   }
 
@@ -1885,7 +1766,7 @@
       localStorage.setItem('troista_subscribers', JSON.stringify(subs));
     }
 
-    if (!SUPABASE_URL.includes('PASTE')) {
+    if (supabase) {
       await supabase.from('chats').insert([{
         ref: 'NEWSLETTER',
         from_name: nm,
@@ -1896,6 +1777,7 @@
 
     document.getElementById('subMsg').innerHTML = `<span style="color:var(--gold-bright);font-weight:700">Subscribed! Free flight alerts &amp; ${esc(interest)} deals will be sent to ${esc(em)}.</span>`;
     document.getElementById('subEmail').value = '';
+    trackVisitorAnalytics();
   }
 
   function sendMailCampaignFn() {
@@ -1921,7 +1803,7 @@
     const card = `<div class="card"><div class="card-body"><div><span class="badge">${esc(ro)}</span><b>${esc(nm)}</b><p style="font-size:13px">"${esc(tx)}"</p></div></div></div>`;
     grid.insertAdjacentHTML('afterbegin', card);
 
-    if (!SUPABASE_URL.includes('PASTE')) {
+    if (supabase) {
       await supabase.from('chats').insert([{
         ref: 'TESTIMONY',
         from_name: nm,
@@ -1996,7 +1878,7 @@
 
   async function loadAdminFn() {
     if (getEmail() !== ADMIN_EMAIL.toLowerCase()) return alert('Access Denied: Admin Only.');
-    if (SUPABASE_URL.includes('PASTE')) return;
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const { data: users } = await supabase.from('users').select('*');
     const { data: bks } = await supabase.from('bookings').select('*').order('created_at', { ascending: false }).limit(40);
     const { data: ov } = await supabase.from('overprice_reports').select('*').order('created_at', { ascending: false }).limit(30);
@@ -2021,6 +1903,7 @@
 
   async function loadKycAdminFn() {
     if (getEmail() !== ADMIN_EMAIL.toLowerCase()) return alert('Admin only.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const { data } = await supabase.from('kyc').select('*').order('created_at', { ascending: false }).limit(40);
     document.getElementById('kycAdminList').innerHTML = (data || []).map(d =>
       `<p><b>${esc(d.user_email)}</b> (${esc(d.user_type)}) • Name: ${esc(d.full_name)} • NIN: ${esc(d.nin)} • Status: <b>${esc(d.status)}</b>
@@ -2030,6 +1913,7 @@
   }
 
   async function approveKycFn(em, ty, st) {
+    if (!supabase) return;
     await supabase.from('kyc').update({ status: st }).eq('user_email', em).eq('user_type', ty);
     alert(`${ty} KYC updated to ${st}`);
     loadKycAdminFn();
@@ -2037,14 +1921,14 @@
 
   async function blockFn() {
     const e = document.getElementById('blockEmail').value.trim().toLowerCase();
-    if (!e) return alert('Enter user email.');
+    if (!e || !supabase) return alert('Enter user email.');
     await supabase.from('blocked_users').upsert([{ email: e, reason: 'Blocked by Admin' }], { onConflict: 'email' });
     alert('User blocked: ' + e);
   }
 
   async function removeSellerFn() {
     const e = document.getElementById('removeSellerEmail').value.trim().toLowerCase();
-    if (!e) return alert('Enter seller email.');
+    if (!e || !supabase) return alert('Enter seller email.');
     await supabase.from('blocked_users').upsert([{ email: e, reason: 'Removed by Admin for Scam / Policy Breach' }], { onConflict: 'email' });
     await supabase.from('listings').update({ is_active: false }).eq('seller_email', e);
     await supabase.from('cars').update({ is_active: false }).eq('seller_email', e);
@@ -2052,7 +1936,7 @@
   }
 
   async function callEdge(action, payload) {
-    if (!EDGE_URL || EDGE_URL.includes('PASTE')) throw new Error('Paste your real EDGE_URL at top of script to fetch live flight/tour APIs.');
+    if (!EDGE_URL || EDGE_URL.includes('PASTE')) throw new Error('Paste your real EDGE_URL in Step 4a to fetch live flight/tour APIs.');
     const r = await fetch(EDGE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
@@ -2095,6 +1979,7 @@
     const dob = document.getElementById('ticketDob').value;
     const pp = document.getElementById('ticketPassport').value.trim();
     if (!ref || !pa) return alert('Enter Paid Booking Ref and Passenger Full Name.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const { data: bk } = await supabase.from('bookings').select('*').eq('ref', ref).maybeSingle();
     if (!bk || bk.payment_status !== 'SUCCESS') {
       document.getElementById('ticketMsg').innerHTML = '<span class="err">Booking must be PAID first before issuing ticket.</span>';
@@ -2112,6 +1997,7 @@
   async function loadChatFn() {
     const ref = document.getElementById('chatRef').value.trim();
     if (!ref) return alert('Enter Booking Ref.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     const { data } = await supabase.from('chats').select('*').eq('ref', ref).order('created_at', { ascending: true });
     document.getElementById('chatWin').innerHTML = (data || []).map(m =>
       `<div class="msg ${m.from_email === getEmail() ? 'me' : ''}"><b>${esc(m.from_name)}:</b> ${esc(m.message)}</div>`
@@ -2124,6 +2010,7 @@
     const em = getEmail();
     if (!em) return alert('Sign in to send chat messages.');
     if (!ref || !msg) return alert('Enter Booking Ref and message.');
+    if (!supabase) return alert('Paste your real Supabase keys first.');
     await supabase.from('chats').insert([{ ref, from_name: localStorage.getItem('troista_name') || em, from_email: em, message: msg }]);
     document.getElementById('chatMsg').value = '';
     loadChatFn();
@@ -2135,7 +2022,7 @@
     const box = document.getElementById('itBotAns');
     if (q.includes('legal') || q.includes('law') || q.includes('court') || q.includes('police') || q.includes('fraud') || q.includes('hack')) {
       box.innerHTML = '<b>Tunde (IT &amp; Security Personnel):</b> Legal / Security alert detected. I have logged and escalated this ticket directly to the <b>Admin Control Center</b> for immediate action.';
-      if (!SUPABASE_URL.includes('PASTE')) {
+      if (supabase) {
         await supabase.from('overprice_reports').insert([{
           report_id: 'IT-ESC-' + Date.now(), listing_id: 'SYSTEM', listing_price: 0, seller_price: 0,
           seller_email: getEmail() || 'guest', reporter_email: getEmail() || 'guest',
