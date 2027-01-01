@@ -788,10 +788,10 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- BUYER-SELLER CHATROOM & 3 AI PERSONNEL BOTS               -->
+    <!-- BUYER-SELLER CHATROOM & 3 NAMED AI SUPPORT PERSONNEL      -->
     <!-- ========================================================= -->
     <div class="box" id="chatAndBotsSection">
-      <h2>Live Buyer–Seller Chatroom &amp; 3 AI Support Personnel</h2>
+      <h2>Live Buyer–Seller Chatroom &amp; Support Team (Tunde, Zainab &amp; Chidi)</h2>
       <div class="flex">
         <!-- BUYER-SELLER CHATROOM -->
         <div>
@@ -805,27 +805,27 @@
           </div>
         </div>
 
-        <!-- 3 AI BOTS: IT PERSONNEL, GENERAL SUPPORT, DISPUTE ROBOT -->
+        <!-- 3 NAMED AI BOTS: TUNDE (IT), ZAINAB (SUPPORT), CHIDI (DISPUTES) -->
         <div>
-          <h3>3 Automated AI Support Bots</h3>
-          <label style="font-size:12px;font-weight:700">1. IT Personnel Bot (Technical, 2FA &amp; Legal Escalation to Admin):</label>
+          <h3>Your 24/7 Automated Support Team</h3>
+          <label style="font-size:12px;font-weight:700">1. Tunde — IT &amp; Security Personnel (Technical, 2FA &amp; Legal Escalation to Admin):</label>
           <div class="flex">
-            <input id="itBotQ" placeholder="Ask IT Bot (e.g., legal issue, 2FA, bug, hack)..." />
-            <button type="button" class="btn" style="width:auto" onclick="askItBotFn()">Ask IT</button>
+            <input id="itBotQ" placeholder="Ask Tunde (e.g., legal issue, 2FA, bug, security)..." />
+            <button type="button" class="btn" style="width:auto" onclick="askItBotFn()">Ask Tunde</button>
           </div>
           <p id="itBotAns" style="font-size:13px;background:var(--ash);padding:8px;border-radius:8px"></p>
 
-          <label style="font-size:12px;font-weight:700">2. General Support Bot (Refunds, Payments, Bookings &amp; KYC):</label>
+          <label style="font-size:12px;font-weight:700">2. Zainab — General Support Officer (Refunds, Payments, Bookings &amp; KYC):</label>
           <div class="flex">
-            <input id="supportBotQ" placeholder="Ask Support (e.g., refund, bank transfer, flight)..." />
-            <button type="button" class="btn-gold" style="width:auto" onclick="askSupportBotFn()">Ask Support</button>
+            <input id="supportBotQ" placeholder="Ask Zainab (e.g., refund, bank transfer, flight)..." />
+            <button type="button" class="btn-gold" style="width:auto" onclick="askSupportBotFn()">Ask Zainab</button>
           </div>
           <p id="supportBotAns" style="font-size:13px;background:var(--ash);padding:8px;border-radius:8px"></p>
 
-          <label style="font-size:12px;font-weight:700">3. Dispute Resolution Robot (Auto-Solves Scam, Overprice &amp; Bid Strikes):</label>
+          <label style="font-size:12px;font-weight:700">3. Chidi — Dispute Resolution Officer (Auto-Solves Scam, Overprice &amp; Bid Strikes):</label>
           <div class="flex">
-            <input id="disputeBotQ" placeholder="Report dispute (e.g., seller raised price, wrong bank, bid)..." />
-            <button type="button" class="btn btn-danger" style="width:auto" onclick="askDisputeBotFn()">Resolve Dispute</button>
+            <input id="disputeBotQ" placeholder="Report dispute to Chidi (e.g., seller raised price, wrong bank, bid)..." />
+            <button type="button" class="btn btn-danger" style="width:auto" onclick="askDisputeBotFn()">Ask Chidi</button>
           </div>
           <p id="disputeBotAns" style="font-size:13px;background:#fff5f5;padding:8px;border-radius:8px"></p>
         </div>
@@ -1693,7 +1693,7 @@
     }
   }
   // =========================================================================
-  // 4C. DASHBOARD LOADERS, GOOGLE ANALYTICS, 3 AI BOTS, POLICIES & STARTUP
+  // 4C. DASHBOARD LOADERS, GOOGLE ANALYTICS, NAMED AI BOTS, POLICIES & STARTUP
   // =========================================================================
   async function loadBuyerDashboardFn() {
     const em = getEmail();
@@ -1963,24 +1963,25 @@
     loadChatFn();
   }
 
+  // 3 NAMED SUPPORT PERSONNEL: TUNDE (IT), ZAINAB (SUPPORT), CHIDI (DISPUTES)
   async function askItBotFn() {
     const q = (document.getElementById('itBotQ').value || '').toLowerCase();
     const box = document.getElementById('itBotAns');
     if (q.includes('legal') || q.includes('law') || q.includes('court') || q.includes('police') || q.includes('fraud') || q.includes('hack')) {
-      box.innerHTML = '<b>IT Personnel Bot:</b> Legal / Security alert detected. I have logged and escalated this ticket directly to the <b>Admin Control Center</b> for immediate intervention.';
+      box.innerHTML = '<b>Tunde (IT &amp; Security Personnel):</b> Legal / Security alert detected. I have logged and escalated this ticket directly to the <b>Admin Control Center</b> for immediate action.';
       if (!SUPABASE_URL.includes('PASTE')) {
         await supabase.from('overprice_reports').insert([{
           report_id: 'IT-ESC-' + Date.now(), listing_id: 'SYSTEM', listing_price: 0, seller_price: 0,
           seller_email: getEmail() || 'guest', reporter_email: getEmail() || 'guest',
-          reason: 'IT BOT LEGAL/SECURITY ESCALATION: ' + q, status: 'ESCALATED_TO_ADMIN'
+          reason: 'TUNDE (IT) LEGAL/SECURITY ESCALATION: ' + q, status: 'ESCALATED_TO_ADMIN'
         }]);
       }
     } else if (q.includes('2fa') || q.includes('qr') || q.includes('login')) {
-      box.innerHTML = '<b>IT Personnel Bot:</b> Click "1. Generate 2FA QR Code" under Sign In, scan with Google Authenticator, and enter the 6-digit code to unlock your dashboard.';
+      box.innerHTML = '<b>Tunde (IT &amp; Security Personnel):</b> Click "1. Generate 2FA QR Code" under Sign In, scan with Google Authenticator, and enter the 6-digit code to unlock your dashboard.';
     } else if (q.includes('video') || q.includes('youtube')) {
-      box.innerHTML = '<b>IT Personnel Bot:</b> Sellers must paste a valid YouTube link (youtube.com... or youtu.be/...) to automatically unlock the image upload box.';
+      box.innerHTML = '<b>Tunde (IT &amp; Security Personnel):</b> Sellers must paste a valid YouTube link (youtube.com... or youtu.be/...) to automatically unlock the image upload box.';
     } else {
-      box.innerHTML = '<b>IT Personnel Bot:</b> System online. Ask me about 2FA setup, YouTube video verification, camera face scan, or report any legal/security issue to escalate to Admin.';
+      box.innerHTML = '<b>Tunde (IT &amp; Security Personnel):</b> Hi, I am Tunde from IT. Ask me about 2FA setup, YouTube video verification, camera face scan, or report any legal/security issue so I can escalate it to Admin.';
     }
   }
 
@@ -1988,13 +1989,13 @@
     const q = (document.getElementById('supportBotQ').value || '').toLowerCase();
     const box = document.getElementById('supportBotAns');
     if (q.includes('refund') || q.includes('return')) {
-      box.innerHTML = '<b>General Support Bot:</b> Full refunds are guaranteed if a seller fails to deliver, demands off-app payment, or uses unverified bank details. Provide your Booking Ref (e.g., BK-1234) in the chatroom to trigger an escrow refund.';
+      box.innerHTML = '<b>Zainab (General Support Officer):</b> Full refunds are guaranteed if a seller fails to deliver, demands off-app payment, or uses unverified bank details. Share your Booking Ref (e.g., BK-1234) in the chatroom to trigger an escrow refund.';
     } else if (q.includes('bank') || q.includes('transfer') || q.includes('pay')) {
-      box.innerHTML = '<b>General Support Bot:</b> Pay on-app using Paystack, Flutterwave, PayPal, Stripe, or Direct Bank Transfer to the official Troista Travel Admin account (FirstBank / OPay). Never pay into an unverified personal account.';
+      box.innerHTML = '<b>Zainab (General Support Officer):</b> Pay on-app using Paystack, Flutterwave, PayPal, Stripe, or Direct Bank Transfer to the official Troista Travel Admin account (FirstBank / OPay). Never pay into an unverified personal account.';
     } else if (q.includes('flight') || q.includes('tour')) {
-      box.innerHTML = '<b>General Support Bot:</b> Search flights or fun destinations from the homepage or your dashboard, create a Booking Ref, pay on-app, and issue your PNR E-Ticket immediately.';
+      box.innerHTML = '<b>Zainab (General Support Officer):</b> Search flights or fun destinations from the homepage or your dashboard, create a Booking Ref, pay on-app, and issue your PNR E-Ticket immediately.';
     } else {
-      box.innerHTML = '<b>General Support Bot:</b> How can I assist you today? Ask about refunds, bank transfers, KYC approval, flights, tours, or escrow protection.';
+      box.innerHTML = '<b>Zainab (General Support Officer):</b> Hello! I am Zainab. Ask me about refunds, bank transfers, KYC approval, flights, tours, or escrow protection.';
     }
   }
 
@@ -2002,13 +2003,13 @@
     const q = (document.getElementById('disputeBotQ').value || '').toLowerCase();
     const box = document.getElementById('disputeBotAns');
     if (q.includes('price') || q.includes('increase') || q.includes('higher') || q.includes('bank') || q.includes('kyc') || q.includes('scam')) {
-      box.innerHTML = '<b>Dispute Resolution Robot:</b> Automated Ruling — Increasing price above listing or using a bank account that does not match KYC is a violation. Use the "Report Seller Scam" box to immediately block their card and issue Strike 1/3 (3 strikes = permanent removal + buyer refund).';
+      box.innerHTML = '<b>Chidi (Dispute Resolution Officer):</b> Automated Ruling — Increasing price above listing or using a bank account that does not match KYC is a violation. Use the "Report Seller Scam" box to immediately block their card and issue Strike 1/3 (3 strikes = permanent removal + buyer refund).';
     } else if (q.includes('bid') || q.includes('reduce') || q.includes('lower')) {
-      box.innerHTML = '<b>Dispute Resolution Robot:</b> Automated Ruling — Buyers are allowed up to 3 downward bids. Strike 1 & 2 issue warnings; Strike 3 automatically blocks the buyer account.';
+      box.innerHTML = '<b>Chidi (Dispute Resolution Officer):</b> Automated Ruling — Buyers are allowed up to 3 downward bids. Strike 1 &amp; 2 issue warnings; Strike 3 automatically blocks the buyer account.';
     } else if (q.includes('legal') || q.includes('lawyer')) {
-      box.innerHTML = '<b>Dispute Resolution Robot:</b> Routing legal dispute to <b>IT Personnel &amp; Admin</b> for formal review and escrow freeze.';
+      box.innerHTML = '<b>Chidi (Dispute Resolution Officer):</b> Routing legal dispute to <b>Tunde (IT Personnel) &amp; Admin</b> for formal review and escrow freeze.';
     } else {
-      box.innerHTML = '<b>Dispute Resolution Robot:</b> State your dispute (overpricing, wrong KYC bank account, non-delivery, or bid warning) for an instant automated rule decision.';
+      box.innerHTML = '<b>Chidi (Dispute Resolution Officer):</b> Hi, I am Chidi. State your dispute (overpricing, wrong KYC bank account, non-delivery, or bid warning) for an instant automated rule decision.';
     }
   }
 
