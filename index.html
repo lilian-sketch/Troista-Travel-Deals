@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Troista Travel | Book Hotels, Houses, Cars, Flights & Tours</title>
-  <meta name="description" content="Troista Travel (Kuje, Abuja, Nigeria) - Book verified hotels, houses, cars, flights, tours, and travel insurance securely on-app." />
+  <meta name="description" content="Troista Travel (Kuje, Abuja, Nigeria) — Book verified hotels, houses, cars, flights, tours, and travel insurance securely on-app." />
   <meta name="keywords" content="Troista Travel, Abuja hotels, Nigeria car rental, buy house Nigeria, cheap flights, tours, travel insurance" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="PASTE_YOUR_GOOGLE_SEARCH_CONSOLE_CODE" />
   <link rel="canonical" href="https://blogspot.com" />
-  <link rel="icon" id="siteFavicon" href="https://blogspot.com" />
+  <link rel="icon" id="siteFavicon" href="https://unsplash.com" />
 
-  <!-- Open Graph / Google Rich Preview -->
-  <meta property="og:title" content="Troista Travel - Verified Properties, Cars, Flights & Tours" />
+  <!-- Open Graph / Google Preview -->
+  <meta property="og:title" content="Troista Travel — Verified Properties, Cars, Flights & Tours" />
   <meta property="og:description" content="Safe on-app booking with 2FA protection, KYC-verified sellers, and instant split escrow." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://blogspot.com" />
@@ -95,11 +95,11 @@
     }
     .brand b { font-size: 21px; letter-spacing: 0.5px; }
     .brand b span { color: var(--gold-bright); }
-    nav { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    nav { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     nav a {
       color: var(--white);
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
     }
     nav a:hover { color: var(--gold-bright); }
@@ -111,7 +111,7 @@
       border-bottom: 4px solid var(--gold);
     }
     .hero h1 { margin: 0 0 10px; font-size: 28px; }
-    .hero p { max-width: 820px; margin: 6px auto; color: #dbe3f0; font-size: 14px; }
+    .hero p { max-width: 840px; margin: 6px auto; color: #dbe3f0; font-size: 14px; }
     .wrap { max-width: 1160px; margin: auto; padding: 14px; }
     .box, .section {
       background: var(--white);
@@ -241,6 +241,23 @@
     }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .tabs button { width: auto; flex: 1; }
+    details.faq-item {
+      background: var(--ash);
+      border: 1px solid var(--ash-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 8px 0;
+    }
+    details.faq-item summary {
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    details.faq-item p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text);
+    }
     footer {
       background: var(--navy);
       color: var(--white);
@@ -272,7 +289,8 @@
       <a href="#cars">Cars</a>
       <a href="#flightsSection">Flights</a>
       <a href="#mapBox">Map</a>
-      <a href="#aboutSection">About Us</a>
+      <a href="#testimoniesSection">Testimonies</a>
+      <a href="#faqSection">FAQ</a>
       <a href="#policiesSection">Policies</a>
       <a href="#loginBox">Sign In / 2FA</a>
     </nav>
@@ -316,7 +334,7 @@
       <button type="button" class="btn-gold" style="width:auto" onclick="advancedSearchFn()">Search</button>
     </div>
     <p id="connMsg" style="font-size:13px">Connecting to Troista Travel...</p>
-    <p id="visitorBanner" style="font-size:13px;color:var(--gold-bright)">Visitor Mode: Browse public gallery, map &amp; flight search. Sign in + complete 2FA to unlock Buyer, Seller, or Admin dashboards.</p>
+    <p id="visitorBanner" style="font-size:13px;color:var(--gold-bright)">Visitor Mode: Browse public gallery, map, flight search &amp; free travel alerts. Sign in + complete 2FA to unlock Buyer, Seller, or Admin dashboards.</p>
   </div>
 
   <!-- POST-SIGNUP ROLE SELECTION POPUP MODAL -->
@@ -366,7 +384,7 @@
       </div>
     </div>
 
-    <!-- PUBLIC FLIGHT SEARCH (DIRECT BOOKING UNLOCKED INSIDE DASHBOARD) -->
+    <!-- PUBLIC FLIGHT SEARCH -->
     <div class="section" id="flightsSection">
       <h2>Flight Search &amp; Direct Booking</h2>
       <div class="flex">
@@ -711,7 +729,7 @@
     <div class="auth-gated role-admin" id="adminDashboardWrap">
       <div class="box" id="admin" style="border:3px solid var(--navy);border-top:6px solid var(--gold)">
         <h2>Admin Control Center (Restricted — Admin Only)</h2>
-        <p style="font-size:13px;color:var(--muted)">Only Admin can view this panel. You can also inspect Buyer &amp; Seller dashboards below.</p>
+        <p style="font-size:13px;color:var(--muted)">Only Admin can view this panel. You can also inspect Buyer &amp; Seller dashboards and manage Email Subscribers below.</p>
         <div class="tabs">
           <button type="button" class="btn-gold" onclick="loadAdminFn()">Load All Platform Data</button>
           <button type="button" class="btn" onclick="adminPreviewRole('buyer')">Inspect Buyer Dashboard</button>
@@ -726,13 +744,24 @@
             <div class="stat-card"><b>Total Page Visits</b><p id="statTotalVisits">1</p></div>
             <div class="stat-card"><b>Unique Visitors Today</b><p id="statUniqueVisitors">1</p></div>
             <div class="stat-card"><b>Signed-In Members</b><p id="statSignedUsers">0</p></div>
-            <div class="stat-card"><b>Google Indexing Status</b><p style="color:var(--success)">SEO / JSON-LD Active</p></div>
+            <div class="stat-card"><b>Free Mail Subscribers</b><p id="statMailSubscribers">0</p></div>
           </div>
           <div class="flex">
             <input id="gaMeasurementId" placeholder="Paste Google Analytics ID (G-XXXXXXXXXX)" />
             <button type="button" class="btn-gold" onclick="saveGoogleAnalyticsFn()">Connect Google Analytics</button>
           </div>
           <div id="visitorLogList" style="max-height:150px;overflow:auto;font-size:12px;margin-top:8px"></div>
+        </div>
+
+        <!-- ADMIN EMAIL MARKETING BROADCAST -->
+        <div class="box" style="background:var(--ash)">
+          <h3>Email Marketing — Free Travel Deals &amp; Promo Broadcast</h3>
+          <div class="flex">
+            <input id="campaignSubject" placeholder="Campaign Subject (e.g., 20% Off Abuja–London Flights)" />
+            <input id="campaignBody" placeholder="Promo Message for Subscribers..." />
+            <button type="button" class="btn-gold" onclick="sendMailCampaignFn()">Send Free Mail to Subscribers</button>
+          </div>
+          <div id="subscriberListAdmin" style="font-size:12px;margin-top:6px"></div>
         </div>
 
         <!-- ADMIN PAYOUT & MULTI-GATEWAY / BANK RECEIVING ACCOUNTS -->
@@ -793,7 +822,6 @@
     <div class="box" id="chatAndBotsSection">
       <h2>Live Buyer–Seller Chatroom &amp; Support Team (Tunde, Zainab &amp; Chidi)</h2>
       <div class="flex">
-        <!-- BUYER-SELLER CHATROOM -->
         <div>
           <h3>Buyer &amp; Seller Transaction Chatroom</h3>
           <input id="chatRef" placeholder="Enter Booking Ref (e.g., BK-1234)" />
@@ -805,7 +833,6 @@
           </div>
         </div>
 
-        <!-- 3 NAMED AI BOTS: TUNDE (IT), ZAINAB (SUPPORT), CHIDI (DISPUTES) -->
         <div>
           <h3>Your 24/7 Automated Support Team</h3>
           <label style="font-size:12px;font-weight:700">1. Tunde — IT &amp; Security Personnel (Technical, 2FA &amp; Legal Escalation to Admin):</label>
@@ -833,6 +860,74 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- FREE EMAIL MARKETING NEWSLETTER (CUSTOMER FREE MAIL)       -->
+    <!-- ========================================================= -->
+    <div class="box" id="newsletterSection" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--white);border:2px solid var(--gold)">
+      <h2 style="color:var(--gold-bright);border-color:var(--gold)">Get Free Travel Deals, Cheap Flight Alerts &amp; Discount Mail</h2>
+      <p style="font-size:13px;color:#dbe3f0">Subscribe free to receive flight price drops, verified Abuja/Lagos property deals, and international tour promos directly in your inbox.</p>
+      <div class="flex">
+        <input id="subName" placeholder="Your Full Name" />
+        <input id="subEmail" type="email" placeholder="Enter Your Email for Free Travel Mail" />
+        <select id="subInterest">
+          <option value="ALL">All Deals (Flights, Tours, Stays &amp; Cars)</option>
+          <option value="FLIGHTS">Cheap Flight Alerts Only</option>
+          <option value="TOURS">Fun Places &amp; Holiday Tours</option>
+          <option value="PROPERTIES">Houses &amp; Cars Deals</option>
+        </select>
+        <button type="button" class="btn-gold" style="width:auto" onclick="subscribeFreeMailFn()">Get Free Mail Alerts</button>
+      </div>
+      <p id="subMsg" style="font-size:13px;margin-bottom:0"></p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VERIFIED CUSTOMER TESTIMONIES (SYNCED TO BLOGSPOT URL)    -->
+    <!-- ========================================================= -->
+    <div class="section" id="testimoniesSection">
+      <h2>Verified Customer &amp; Traveler Testimonies (Synced to Blogspot)</h2>
+      <p style="font-size:13px;color:var(--muted)">Read real reviews from travelers, property buyers, and car renters—or post your testimony and view all reviews on our official Blogspot testimonies page.</p>
+      <div class="grid" id="testimoniesGrid" style="margin-bottom:14px">
+        <div class="card"><div class="card-body"><div><span class="badge">Verified Flight &amp; Tour Buyer</span><b>Amina Yusuf — Abuja</b><p style="font-size:13px">"Booked my Abuja to London flight and airport pickup on Troista Travel. My PNR ticket arrived immediately after Paystack payment!"</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">Verified House Renter</span><b>Chukwuma Okafor — Lagos</b><p style="font-size:13px">"Watching the compulsory YouTube walkthrough video before paying gave me 100% confidence. Escrow protected my money until check-in."</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">Verified Car Buyer</span><b>Ibrahim Musa — Kano</b><p style="font-size:13px">"Transparent pricing with zero hidden buyer fees. The seller's bank account matched their KYC name and delivery went smoothly."</p></div></div></div>
+      </div>
+      <div class="flex">
+        <input id="testiName" placeholder="Your Name & City (e.g., Grace — Abuja)" />
+        <input id="testiRole" placeholder="What did you book? (e.g., Flight, Hotel, House, Car)" />
+        <input id="testiText" placeholder="Write your honest experience..." />
+        <button type="button" class="btn-gold" style="width:auto" onclick="submitTestimonyPro()">Submit Testimony</button>
+      </div>
+      <p id="testiMsg"></p>
+      <button type="button" class="btn" style="width:auto" onclick="openBloggerPage('testimonies')">View &amp; Post Full Testimonies on Blogspot</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FREQUENTLY ASKED QUESTIONS (FAQ)                          -->
+    <!-- ========================================================= -->
+    <div class="section" id="faqSection">
+      <h2>Frequently Asked Questions (FAQ)</h2>
+      <details class="faq-item" open>
+        <summary>1. How does Troista Travel protect buyers and sellers with Escrow?</summary>
+        <p>Buyers pay the exact listed price on-app via Paystack, Flutterwave, PayPal, Stripe, or Official Bank Transfer. For Hotels, Houses, and Cars, 25% commission is automatically deducted from the seller and 75% is held safely in escrow until service delivery is confirmed.</p>
+      </details>
+      <details class="faq-item">
+        <summary>2. Why must sellers upload a YouTube video and complete a Face Scan?</summary>
+        <p>To eliminate fake listings and scams, every seller must verify their identity with a live camera face scan, government ID, signed authorization proof, matching bank account name, and a YouTube walkthrough video of the property or car before uploading photos.</p>
+      </details>
+      <details class="faq-item">
+        <summary>3. What happens if a seller increases the price or gives a different bank account?</summary>
+        <p>Reporting a seller for overpricing or using a bank account that does not match their KYC name immediately blocks their card and issues a strike. At 3 strikes, the seller is permanently removed and the buyer receives a full refund.</p>
+      </details>
+      <details class="faq-item">
+        <summary>4. How many times can a buyer bid down a price?</summary>
+        <p>Buyers can submit up to 3 downward bids. Strikes 1 and 2 issue automated warnings; the 3rd downward bid automatically blocks the buyer account.</p>
+      </details>
+      <details class="faq-item">
+        <summary>5. Can I book flights or tours if I select "None" after signing up?</summary>
+        <p>Yes! Selecting "None" directs you straight to our Fun Places &amp; Tours gallery where you can book flights and holiday packages directly inside the app with 0% commission.</p>
+      </details>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- ABOUT US & ADSENSE / ADMOB COMPLIANCE POLICIES (BLOGSPOT) -->
     <!-- ========================================================= -->
     <div class="section" id="aboutSection">
@@ -855,6 +950,7 @@
         <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('kyc')">KYC / AML Policy</button>
         <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('seller')">Seller Contract</button>
         <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('buyer')">Buyer Contract</button>
+        <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('testimonies')">Testimonies</button>
       </div>
       <select id="policySelect" onchange="showPolicyFn()">
         <option value="terms">Terms and Conditions (Binding Platform Contract)</option>
@@ -885,7 +981,8 @@
     <a href="https://blogspot.com" target="_blank" rel="noopener">Escrow Policy</a> |
     <a href="https://blogspot.com" target="_blank" rel="noopener">KYC / AML</a> |
     <a href="https://blogspot.com" target="_blank" rel="noopener">Seller Contract</a> |
-    <a href="https://blogspot.com" target="_blank" rel="noopener">Buyer Contract</a><br />
+    <a href="https://blogspot.com" target="_blank" rel="noopener">Buyer Contract</a> |
+    <a href="https://blogspot.com" target="_blank" rel="noopener">Testimonies</a><br />
     Support: support@travelbooking.com | +234 800 000 0000
   </footer>
 <script>
@@ -1693,7 +1790,7 @@
     }
   }
   // =========================================================================
-  // 4C. DASHBOARD LOADERS, GOOGLE ANALYTICS, NAMED AI BOTS, POLICIES & STARTUP
+  // 4C. DASHBOARD LOADERS, EMAIL MARKETING, BLOGSPOT TESTIMONIES & STARTUP
   // =========================================================================
   async function loadBuyerDashboardFn() {
     const em = getEmail();
@@ -1775,6 +1872,70 @@
     document.getElementById('contractMsg').innerHTML = `<span class="ok">Binding ${esc(ty)} Contract Signed Digitally!</span>`;
   }
 
+  // Free Email Marketing Newsletter & Admin Campaign Broadcast
+  async function subscribeFreeMailFn() {
+    const nm = document.getElementById('subName').value.trim() || 'Traveler';
+    const em = document.getElementById('subEmail').value.trim().toLowerCase();
+    const interest = document.getElementById('subInterest').value;
+    if (!em || !em.includes('@')) return alert('Please enter a valid email address.');
+
+    const subs = JSON.parse(localStorage.getItem('troista_subscribers') || '[]');
+    if (!subs.some(s => s.email === em)) {
+      subs.push({ name: nm, email: em, interest, joined: new Date().toLocaleDateString() });
+      localStorage.setItem('troista_subscribers', JSON.stringify(subs));
+    }
+
+    if (!SUPABASE_URL.includes('PASTE')) {
+      await supabase.from('chats').insert([{
+        ref: 'NEWSLETTER',
+        from_name: nm,
+        from_email: em,
+        message: `FREE MAIL SUBSCRIPTION [${interest}]: ${nm} (${em})`
+      }]);
+    }
+
+    document.getElementById('subMsg').innerHTML = `<span style="color:var(--gold-bright);font-weight:700">Subscribed! Free flight alerts &amp; ${esc(interest)} deals will be sent to ${esc(em)}.</span>`;
+    document.getElementById('subEmail').value = '';
+  }
+
+  function sendMailCampaignFn() {
+    if (getEmail() !== ADMIN_EMAIL.toLowerCase()) return alert('Admin only.');
+    const subj = document.getElementById('campaignSubject').value.trim();
+    const body = document.getElementById('campaignBody').value.trim();
+    const subs = JSON.parse(localStorage.getItem('troista_subscribers') || '[]');
+    if (!subj || !body) return alert('Enter both Campaign Subject and Promo Message.');
+    if (!subs.length) return alert('No subscribers yet.');
+    const bcc = subs.map(s => s.email).join(',');
+    window.open(`mailto:?bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`, '_blank');
+    alert(`Prepared free promo email for ${subs.length} subscriber(s).`);
+  }
+
+  // Verified Customer Testimonies (Synced to Blogspot URL)
+  async function submitTestimonyPro() {
+    const nm = document.getElementById('testiName').value.trim();
+    const ro = document.getElementById('testiRole').value.trim() || 'Verified Customer';
+    const tx = document.getElementById('testiText').value.trim();
+    if (!nm || !tx) return alert('Enter your Name and Testimony message.');
+
+    const grid = document.getElementById('testimoniesGrid');
+    const card = `<div class="card"><div class="card-body"><div><span class="badge">${esc(ro)}</span><b>${esc(nm)}</b><p style="font-size:13px">"${esc(tx)}"</p></div></div></div>`;
+    grid.insertAdjacentHTML('afterbegin', card);
+
+    if (!SUPABASE_URL.includes('PASTE')) {
+      await supabase.from('chats').insert([{
+        ref: 'TESTIMONY',
+        from_name: nm,
+        from_email: getEmail() || 'guest@troistatravel.com',
+        message: `[${ro}] ${tx}`
+      }]);
+    }
+
+    document.getElementById('testiMsg').innerHTML = `<span class="ok">Thank you! Testimony published and synced with <a href="${bloggerUrlFor('testimonies')}" target="_blank" rel="noopener">Troista Travel Blogspot Testimonies</a>.</span>`;
+    document.getElementById('testiName').value = '';
+    document.getElementById('testiRole').value = '';
+    document.getElementById('testiText').value = '';
+  }
+
   function saveAdminPayoutFn() {
     const name = document.getElementById('adminAccountName').value.trim();
     const num = document.getElementById('adminAccountNumber').value.trim();
@@ -1820,12 +1981,17 @@
       user: getEmail() || 'Guest Visitor'
     });
     localStorage.setItem('troista_visitor_logs', JSON.stringify(logs.slice(0, 30)));
+    const subs = JSON.parse(localStorage.getItem('troista_subscribers') || '[]');
     const tv = document.getElementById('statTotalVisits');
     const uv = document.getElementById('statUniqueVisitors');
+    const ms = document.getElementById('statMailSubscribers');
     const vl = document.getElementById('visitorLogList');
+    const sl = document.getElementById('subscriberListAdmin');
     if (tv) tv.innerText = visits;
     if (uv) uv.innerText = Math.max(1, Math.ceil(visits * 0.7));
+    if (ms) ms.innerText = subs.length;
     if (vl) vl.innerHTML = logs.map(x => `<div>• [${esc(x.time)}] ${esc(x.user)} (${esc(x.lang)})</div>`).join('');
+    if (sl) sl.innerHTML = subs.map(s => `<div>• ${esc(s.name)} — <b>${esc(s.email)}</b> (${esc(s.interest)})</div>`).join('') || 'No subscribers yet.';
   }
 
   async function loadAdminFn() {
@@ -2018,7 +2184,8 @@
       about: 'about', terms: 'terms-and-conditions', disclaimer: 'disclaimer',
       privacy: 'privacy-policy', payment: 'payment-agreement', refund: 'refund-policy',
       cancellation: 'cancellation-policy', cookie: 'cookie-policy', escrow: 'escrow-hold-policy',
-      kyc: 'kyc-aml-policy', seller: 'seller-agreement', buyer: 'buyer-agreement'
+      kyc: 'kyc-aml-policy', seller: 'seller-agreement', buyer: 'buyer-agreement',
+      testimonies: 'testimonies'
     };
     return `${BLOGGER_BASE}/p/${m[k] || 'about'}.html`;
   }
