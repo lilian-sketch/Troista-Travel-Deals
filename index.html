@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Troista Travel - Houses, Cars, Tours, Flights</title>
+<title>Troista Travel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="https://checkout.flutterwave.com/v3.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f6f7f9;color:#111}
 header{background:#0b1e3a;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:10px}
@@ -16,190 +19,276 @@ nav{display:flex;gap:12px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;f
 .search input,.search select{padding:12px;border-radius:10px;border:0;min-width:150px;flex:1}
 .search button{background:#f5b301;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
 .wrap{max-width:1100px;margin:auto;padding:16px}
-.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0}
-.box input,.box select,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.box,.section{background:#fff;border-radius:14px;padding:16px;margin:14px 0}
+.box input,.box select,.box textarea,.section input,.section select,.section textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
 .btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b1e3a;color:#fff;font-weight:700;cursor:pointer;margin-top:8px}
 .btn2{background:#f5b301;color:#111}
+.btn-gold{background:#f5b301;color:#111;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.07);border:1px solid #eee}
 .card img{width:100%;height:170px;object-fit:cover}
 .card div{padding:12px}.price{font-weight:800;color:#0e4d8c}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:10px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer}.tabs button.active{background:#0b1e3a;color:#fff}
+.flex{display:flex;gap:8px;flex-wrap:wrap}.flex>*{flex:1;min-width:150px}
 .chatwin{height:200px;overflow:auto;border:1px solid #ddd;border-radius:10px;padding:10px;background:#f9fbff}
 .msg{padding:8px;border-radius:10px;margin:6px 0;background:#e8f5e9}
 .msg.me{background:#0b1e3a;color:#fff;margin-left:auto;max-width:85%}
 pre{white-space:pre-wrap;background:#0b1e3a;color:#c8f5c8;padding:12px;border-radius:10px;font-size:11px;overflow:auto;max-height:250px}
-footer{background:#0b1e3a;color:#fff;text-align:center;padding:18px}
 .err{color:#c00;font-weight:700}.ok{color:#1a7a2e;font-weight:700}
+footer{background:#0b1e3a;color:#fff;text-align:center;padding:18px}
 </style>
-  <script>
-/* ADMIN + DATABASE */
-const ADMIN_EMAIL = "admin@travel.com";
-const ADMIN_PASSWORD = "123456";
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
-let supabaseClient=null;
-try{ if(window.supabase && SUPABASE_URL.indexOf("YOUR-PROJECT")===-1){ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);} }catch(e){ supabaseClient=null; }
-async function supabaseInsert(table,data){ if(!supabaseClient) return null; try{ return await supabaseClient.from(table).insert(data).select(); }catch(e){ return null; } }
-
-/* CONFIG */
-let cur="NGN", bookCur="NGN", listPayCur="NGN", currentLang="en", twoFACode="123456", pendingUser=null, contractType="SELLER", contractAcceptedSeller=false, contractAcceptedBuyer=false, currentChatRef="", currentChatListing="";
-const rates={NGN:1,USD:0.00065,GBP:0.00051,EUR:0.00060,KES:0.084,GHS:0.0098,ZAR:0.012,AED:0.0024,CAD:0.00089,AUD:0.001};
-const symbols={NGN:"₦",USD:"$",GBP:"£",EUR:"€",KES:"KSh ",GHS:"GH₵ ",ZAR:"R ",AED:"د.إ ",CAD:"$",AUD:"$"};
-const translations={en:{hero1:"Find your next stay, car, flight & tour",hero2:"Verified Houses, Cars, Hotels in Kuje, Abuja + Flights + Tours. Contract signed before payment. Seller Name = Account Name."},fr:{hero1:"Trouvez votre prochain séjour, voiture, vol et visite",hero2:"Vérifié à Kuje, Abuja"},ha:{hero1:"Nemo gida, mota, jirgi da yawon shakatawa",hero2:"An Tabbatar a Kuje, Abuja"},yo:{hero1:"Wa ile, oko, ofurufu ati irin ajo",hero2:"Ti a Fidi Mulẹ ni Kuje, Abuja"},ig:{hero1:"Chọta ụlọ, ụgbọala, ụgbọelu na njem",hero2:"Ekwenyere na Kuje, Abuja"}};
-function changeLanguage(v){ currentLang=v; try{localStorage.setItem("tb_lang",v);}catch(e){} var d=translations[v]||translations.en; document.querySelectorAll("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(d[k]) el.innerText=d[k]; }); var t=document.getElementById("langSelTop"); if(t) t.value=v; if(window.gtag) gtag('event','language_change',{language:v}); }
-function fmt(n,c){ var cc=c||cur; return symbols[cc]+Math.round(n*(rates[cc]||1)).toLocaleString(); }
-function changeCurrency(v){ cur=v; bookCur=v; listPayCur=v; updatePlanPrices(); renderAll(); }
-function updatePlanPrices(){ var payCur=document.getElementById("listPayCurrency")?document.getElementById("listPayCurrency").value:listPayCur; listPayCur=payCur; document.querySelectorAll("[data-plan-price]").forEach(function(el){ el.innerText=fmt(parseFloat(el.getAttribute("data-plan-price")),payCur); }); var info=document.getElementById("listPayInfo"); if(info) info.innerText="Selected: "+selectedPlan+" - "+fmt(selectedPlanPrice,payCur)+". After payment, Upload Form will unlock."; }
-function updateBookPrice(){ var bc=document.getElementById("bookCurrency"); if(bc) bookCur=bc.value; if(currentBooking) document.getElementById("bookPrice").innerHTML="<b>Price: "+fmt(currentBooking.price,bookCur)+"</b> - "+currentBooking.loc+" - Paying in "+bookCur; }
-
-/* STORAGE */
-let currentUser=null; try{currentUser=JSON.parse(localStorage.getItem("tb_user")||"null")}catch(e){currentUser=null}
-let bookings=[]; try{bookings=JSON.parse(localStorage.getItem("tb_bookings")||"[]")}catch(e){bookings=[]}
-let favs=[]; try{favs=JSON.parse(localStorage.getItem("tb_favs")||"[]")}catch(e){favs=[]}
-let tickets=[]; try{tickets=JSON.parse(localStorage.getItem("tb_tickets")||"[]")}catch(e){tickets=[]}
-let refunds=[]; try{refunds=JSON.parse(localStorage.getItem("tb_refunds")||"[]")}catch(e){refunds=[]}
-let userListings=[]; try{userListings=JSON.parse(localStorage.getItem("tb_userListings")||"[]")}catch(e){userListings=[]}
-let listingPayments=[]; try{listingPayments=JSON.parse(localStorage.getItem("tb_listingPayments")||"[]")}catch(e){listingPayments=[]}
-let chats=[]; try{chats=JSON.parse(localStorage.getItem("tb_chats")||"[]")}catch(e){chats=[]}
-let evidences=[]; try{evidences=JSON.parse(localStorage.getItem("tb_evidences")||"[]")}catch(e){evidences=[]}
-let allUsers=[]; try{allUsers=JSON.parse(localStorage.getItem("tb_allUsers")||"[]")}catch(e){allUsers=[]}
-let testimonies=[]; try{testimonies=JSON.parse(localStorage.getItem("tb_testimonies")||"[]")}catch(e){testimonies=[]}
-let sellerPrivateDetails={}; try{sellerPrivateDetails=JSON.parse(localStorage.getItem("tb_sellerPrivate")||"{}")}catch(e){sellerPrivateDetails={}}
-let sellerPhonePublic={}; try{sellerPhonePublic=JSON.parse(localStorage.getItem("tb_sellerPhonePublic")||"{}")}catch(e){sellerPhonePublic={}}
-let buyerPhonePublic={}; try{buyerPhonePublic=JSON.parse(localStorage.getItem("tb_buyerPhonePublic")||"{}")}catch(e){buyerPhonePublic={}}
-let sellerDocs={}; try{sellerDocs=JSON.parse(localStorage.getItem("tb_sellerDocs")||"{}")}catch(e){sellerDocs={}}
-let exchangeStatus={}; try{exchangeStatus=JSON.parse(localStorage.getItem("tb_exchange")||"{}")}catch(e){exchangeStatus={}}
-let viewings=[]; try{viewings=JSON.parse(localStorage.getItem("tb_viewings")||"[]")}catch(e){viewings=[]}
-let buyerStrikes={}; try{buyerStrikes=JSON.parse(localStorage.getItem("tb_buyerStrikes")||"{}")}catch(e){buyerStrikes={}}
-let blockedUsers=[]; try{blockedUsers=JSON.parse(localStorage.getItem("tb_blocked")||"[]")}catch(e){blockedUsers=[]}
-let sellerOrgInfo={}; try{sellerOrgInfo=JSON.parse(localStorage.getItem("tb_sellerOrg")||"{}")}catch(e){sellerOrgInfo={}}
-let carTransactions=[]; try{carTransactions=JSON.parse(localStorage.getItem("tb_carTransactions")||"[]")}catch(e){carTransactions=[]}
-let carSeeProof={}; try{carSeeProof=JSON.parse(localStorage.getItem("tb_carSeeProof")||"{}")}catch(e){carSeeProof={}}
-let priceReports=[]; try{priceReports=JSON.parse(localStorage.getItem("tb_priceReports")||"[]")}catch(e){priceReports=[]}
-let carContractSigned={}; try{carContractSigned=JSON.parse(localStorage.getItem("tb_carContractSigned")||"{}")}catch(e){carContractSigned={}}
-let withdrawRequests=[]; try{withdrawRequests=JSON.parse(localStorage.getItem("tb_withdraws")||"[]")}catch(e){withdrawRequests=[]}
-let notifications=[]; try{notifications=JSON.parse(localStorage.getItem("tb_notifications")||"[]")}catch(e){notifications=[]}
-let gaSecrets={}; try{gaSecrets=JSON.parse(localStorage.getItem("tb_gaSecrets")||"{}")}catch(e){gaSecrets={}}
-let gaEnabledUsers=[]; try{gaEnabledUsers=JSON.parse(localStorage.getItem("tb_gaEnabled")||"[]")}catch(e){gaEnabledUsers=[]}
-let forgotCode="654321", forgotEmailForReset="";
-let selectedPlan="30 Days - Standard",selectedPlanPrice=25000,currentSupport="Ada",currentBooking=null,isAdminUpload=false,authSaved=false,authIsOwner="YES",sellerNINValue="",authOwnerNameValue="",authOwnerPhoneValue="",currentViewingListing=null,currentCarRef="";
-function saveAll(){ try{ localStorage.setItem("tb_bookings",JSON.stringify(bookings)); localStorage.setItem("tb_favs",JSON.stringify(favs)); localStorage.setItem("tb_tickets",JSON.stringify(tickets)); localStorage.setItem("tb_refunds",JSON.stringify(refunds)); localStorage.setItem("tb_user",JSON.stringify(currentUser)); localStorage.setItem("tb_userListings",JSON.stringify(userListings)); localStorage.setItem("tb_listingPayments",JSON.stringify(listingPayments)); localStorage.setItem("tb_chats",JSON.stringify(chats)); localStorage.setItem("tb_evidences",JSON.stringify(evidences)); localStorage.setItem("tb_allUsers",JSON.stringify(allUsers)); localStorage.setItem("tb_testimonies",JSON.stringify(testimonies)); localStorage.setItem("tb_sellerPrivate",JSON.stringify(sellerPrivateDetails)); localStorage.setItem("tb_sellerPhonePublic",JSON.stringify(sellerPhonePublic)); localStorage.setItem("tb_buyerPhonePublic",JSON.stringify(buyerPhonePublic)); localStorage.setItem("tb_sellerDocs",JSON.stringify(sellerDocs)); localStorage.setItem("tb_exchange",JSON.stringify(exchangeStatus)); localStorage.setItem("tb_viewings",JSON.stringify(viewings)); localStorage.setItem("tb_buyerStrikes",JSON.stringify(buyerStrikes)); localStorage.setItem("tb_blocked",JSON.stringify(blockedUsers)); localStorage.setItem("tb_sellerOrg",JSON.stringify(sellerOrgInfo)); localStorage.setItem("tb_carTransactions",JSON.stringify(carTransactions)); localStorage.setItem("tb_carSeeProof",JSON.stringify(carSeeProof)); localStorage.setItem("tb_priceReports",JSON.stringify(priceReports)); localStorage.setItem("tb_carContractSigned",JSON.stringify(carContractSigned)); localStorage.setItem("tb_withdraws",JSON.stringify(withdrawRequests)); localStorage.setItem("tb_notifications",JSON.stringify(notifications)); localStorage.setItem("tb_gaSecrets",JSON.stringify(gaSecrets)); localStorage.setItem("tb_gaEnabled",JSON.stringify(gaEnabledUsers)); }catch(e){} updateLoginModal(); }
-function saveCarAll(){ saveAll(); } function savePriceReports(){ saveAll(); } function saveCarContractSigned(){ saveAll(); } function save5D(){ saveAll(); } function saveGA(){ saveAll(); }
-
-/* HELPERS */
-function openModal(id){ var m=document.getElementById(id); if(m) m.classList.add("open"); if(id==="loginModal") updateLoginModal(); }
-function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove("open"); }
-function updateLoginModal(){
-  var form=document.getElementById("loginForm"), logged=document.getElementById("loginLoggedIn"), outBtn=document.getElementById("logoutOutside");
-  var sellerBox=document.getElementById("sellerLoginBox"), buyerBox=document.getElementById("buyerLoginBox"), adminBox=document.getElementById("adminLoginBox");
-  if(currentUser && currentUser.twoFAVerified){
-    if(form) form.classList.add("hidden"); if(logged) logged.classList.remove("hidden");
-    document.getElementById("loginUserInfo").innerText="Logged in as "+currentUser.name+" ("+currentUser.email+") - Role: "+(currentUser.role||"").toUpperCase()+" - KYC: "+currentUser.kyc+" - Phone: "+(currentUser.phone||"")+" - 2FA: Verified";
-    document.getElementById("loginRoleInfo").innerText = currentUser.is_admin ? "Admin - Monitor Seller + Buyer" : currentUser.role==="seller" ? "Seller - List House / Car - Same Dashboard" : "Buyer - Book from Seller - You see ONLY Seller Phone";
-    if(sellerBox) sellerBox.classList.toggle("hidden", !(currentUser.role==="seller"));
-    if(buyerBox) buyerBox.classList.toggle("hidden", !(currentUser.role==="buyer"));
-    if(adminBox) adminBox.classList.toggle("hidden", !currentUser.is_admin);
-    if(outBtn) outBtn.classList.remove("hidden");
-  } else {
-    if(form) form.classList.remove("hidden"); if(logged) logged.classList.add("hidden");
-    if(sellerBox) sellerBox.classList.add("hidden"); if(buyerBox) buyerBox.classList.add("hidden"); if(adminBox) adminBox.classList.add("hidden");
-    if(outBtn) outBtn.classList.add("hidden");
-  }
-}
-function toggleBank(){ var s=document.getElementById("payMethod"), b=document.getElementById("bankDetails"); if(s&&b) b.classList.toggle("hidden",s.value!=="BANK_TRANSFER"); }
-function previewFile(input,pid){ var box=document.getElementById(pid); if(!box) return; box.innerHTML=""; if(!input.files) return; for(var i=0;i<input.files.length;i++){ var f=input.files[i]; if(f.type.indexOf("image")!==-1) box.innerHTML+='<img src="'+URL.createObjectURL(f)+'">'; } }
-function previewVideo(input,pid){ var box=document.getElementById(pid); if(!box) return; box.innerHTML=""; if(!input.files||!input.files[0]) return; var f=input.files[0]; box.innerHTML='<video src="'+URL.createObjectURL(f)+'" controls></video><p style="font-size:12px;color:green">Video uploaded: '+f.name+'</p>'; }
-function postSocial(){ alert("Photo Posted Successfully"); closeModal("socialModal"); }
-function uploadCAC(){ var f=document.getElementById("cacFile").files[0]; if(!f){ alert("Please select your CAC file first"); return; } alert("CAC Uploaded Successfully"); closeModal("cacModal"); }
-function getYouTubeId(url){ if(!url) return ""; var m=url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/); return m?m[1]:""; }
-function previewYouTube(){ var url=document.getElementById("listYoutube").value,id=getYouTubeId(url),box=document.getElementById("youtubePreview"); if(!id){ box.innerHTML="<p style='color:red;font-size:13px'>Please paste a valid YouTube link.</p>"; return; } box.innerHTML='<iframe width="100%" height="180" src="https://www.youtube.com/embed/'+id+'" frameborder="0" allowfullscreen></iframe>'; }
-function playVideo(id,title){ document.getElementById("videoTitle").innerText=title; document.getElementById("videoPlayer").innerHTML='<iframe width="100%" height="100%" src="https://www.youtube.com/embed/'+id+'?autoplay=1" frameborder="0" allowfullscreen></iframe>'; openModal("videoModal"); }
-function closeVideo(){ document.getElementById("videoPlayer").innerHTML=""; closeModal("videoModal"); }
-function submitTestimony(){ var n=document.getElementById("testiName").value.trim(), t=document.getElementById("testiText").value.trim(); if(!n||!t){ alert("Please enter Your Name + Testimony"); return; } testimonies.unshift({name:n,text:t,time:new Date().toLocaleString()}); saveAll(); document.getElementById("testiList").innerHTML=testimonies.map(function(x){return "<div style='border:1px solid #eee;padding:10px;margin:6px 0;border-radius:10px'><b>"+x.name+"</b> - "+x.time+"<br>"+x.text+"</div>"}).join(""); alert("Testimony Posted. Thank you "+n); document.getElementById("testiName").value=""; document.getElementById("testiText").value=""; }
-function submitTestimonyPro(){ var n=document.getElementById("testiNamePro").value.trim(), t=document.getElementById("testiTextPro").value.trim(); if(!n||!t){ alert("Please enter Your Name + Testimony"); return; } var box=document.getElementById("testiListPro"); box.innerHTML="<div style='border:1px solid #eee;padding:10px;margin:6px 0;border-radius:10px'><b>"+n+"</b><br>"+t+"<br>⭐⭐⭐⭐⭐</div>"+box.innerHTML; alert("Testimony Posted. Thank you "+n); document.getElementById("testiNamePro").value=""; document.getElementById("testiTextPro").value=""; try{ testimonies.unshift({name:n,text:t,time:new Date().toLocaleString()}); saveAll(); }catch(e){} }
-function heroSearchPro(){ var where=document.getElementById("heroSearchWhere").value.trim(), type=document.getElementById("heroSearchType").value; if(!where){ alert("Where are you going? Type e.g. Kuje, Lagos, Dubai, London"); return; } if(type==="hotel") document.getElementById("hotels").scrollIntoView({behavior:"smooth"}); if(type==="car") document.getElementById("cars").scrollIntoView({behavior:"smooth"}); if(type==="flight") document.getElementById("flightSearchVisitor").scrollIntoView({behavior:"smooth"}); if(type==="tour") document.getElementById("toursWorld").scrollIntoView({behavior:"smooth"}); alert("Showing results for: "+where+" - Type: "+type); }
-function openPolicy(t){ var titles={PRIVACY:"Privacy Policy",TERMS:"Terms",REFUND:"Refund Policy"}; var bodies={PRIVACY:"We collect Name, Email, Phone and KYC for verification. NIN / Address / Full Documents are PRIVATE. Buyer sees ONLY Seller Phone. Seller sees ONLY Buyer Phone. Data retained for 7 years. We do NOT sell data.",TERMS:"Provide true information. Fake = Ban. Seller must sell using Organization Name in Contract, NOT personal name. If Seller uses personal name and Buyer reports, Seller gets kicked out. Buyer must follow Seller Contract before Property. Buyer sees ONLY Necessary Documents after Exchange, ONLY Seller gives. Sensitive Documents NEVER shown to Buyer. Release ONLY on Breach - Illegal + Report + Evidence + Refusal. Admin is platform only. Contract signed BEFORE payment. Seller Name MUST be SAME as Account Name.",REFUND:"Refund reviewed within 24 hours. Evidence in Chat is used to decide. If Seller breaches, Buyer gets refund. If Buyer does fake booking 3 times, Admin reviews - Not auto-block for price bargain."}; document.getElementById("policyTitle").innerText=titles[t]||t; document.getElementById("policyBody").innerText=bodies[t]||""; openModal("policyModal"); }
-
-/* CONTRACT - SELLER NAME = ACCOUNT NAME */
-function openContract(type){
-  contractType=type;
-  var sellerName=currentUser?currentUser.name:"";
-  var org=currentUser && sellerOrgInfo[currentUser.email] ? sellerOrgInfo[currentUser.email] : {orgName:"Seller Organization",accountNumber:"In Contract",accountName:"",bank:""};
-  if(currentBooking && currentBooking.sellerEmail && sellerOrgInfo[currentBooking.sellerEmail]){ org=sellerOrgInfo[currentBooking.sellerEmail]; sellerName=currentBooking.sellerName||sellerName; }
-  var accName=org.accountName||"";
-  var match=sellerName && accName && sellerName.trim().toLowerCase()===accName.trim().toLowerCase();
-  var title= type==="SELLER" ? "Seller Contract - Must Sign BEFORE Payment" : type==="CAR" ? "Car Contract - Must Sign BEFORE Payment" : type==="HOUSE" ? "House Contract - Must Sign BEFORE Payment" : "Buyer Contract - Must Sign BEFORE Payment";
-  var body="<h3>"+title+"</h3><p><b>1. Payment is made ONLY after this Contract is signed.</b> Buyer CANNOT pay until Seller + Buyer sign. If Contract NOT signed, Payment Button is LOCKED.</p>"+
-  "<div style='border:3px solid "+(match?"green":"red")+";padding:12px;margin:10px 0;border-radius:10px;background:"+(match?"#f0fff0":"#fff0f0")+"'><h3>🔒 SCAM CHECK - SELLER NAME MUST MATCH ACCOUNT NAME</h3><p><b>Person Selling (Seller Name):</b> "+sellerName+"</p><p><b>Person In Account (Account Name):</b> "+accName+"</p><p><b>Account Number:</b> "+(org.accountNumber||"In Contract")+" | <b>Bank:</b> "+(org.bank||"")+"</p><p><b>Organization:</b> "+(org.orgName||"")+"</p><p><b>Status:</b> "+(match?"✅ MATCHED - Same Person - Safe To Sign + Pay":"❌ NOT MATCHED - Different Person - SCAM - Contract CANNOT Be Signed - Payment CANNOT Be Made")+"</p><p><b>Seller confirms:</b> \"My name as Seller is SAME as name in Account I will receive money to. If different, it is scam, I agree to be blocked immediately and Buyer must NOT pay me.\"</p><p><b>Buyer confirms:</b> \"I will pay ONLY if Seller Name = Account Name. If different, I will NOT pay. I will press Report ❌❌❌ to Block Seller Immediately.\"</p></div>";
-  if(type==="CAR" || contractType==="CAR"){ body+="<p><b>2. Car:</b> Seller must be Owner, NOT necessarily Dealer, but MUST have Documents to Sell. Car MUST be available for Buyer to see. Car = House Flow: See Car > Accept / Reject > Pay On App > Admin Sends To Seller > Documents Via App. Snap is OPTIONAL.</p><p><b>3. Money In Full To Seller, All Documents To Buyer:</b> Buyer pays Money in FULL on App. Admin sends to Seller Dashboard. Seller gives ALL Documents Via App.</p><p><b>4. Price:</b> Seller increases price = Block Immediately ❌❌❌. Buyer bets price down = Block Immediately ❌❌❌.</p>"; }
-  else if(type==="HOUSE" || type==="SELLER"){ body+="<p><b>2. House:</b> Seller must own House or have Right To Sell + Authorization. House MUST be available for Buyer to see.</p><p><b>3. Documents:</b> Buyer sees ONLY Necessary Documents after Exchange, ONLY Seller gives. Buyer NEVER sees Sensitive - Full C of O, Full Deed, NIN.</p><p><b>4. Seller must sell using Organization Name, NOT personal name.</b> If Seller uses personal name and Buyer reports, Seller kicked out.</p>"; }
-  else { body+="<p><b>2. Buyer:</b> I buy from Seller, not Admin. I give Seller ONLY Name + Phone + Booking Date. I do NOT give NIN / Address / ID.</p><p><b>3. I must follow Seller Contract before I get Property.</b> Pay inside App, follow House Rules, chat inside App.</p><p><b>4. Documents:</b> I see ONLY Necessary Documents after Exchange, ONLY Seller gives. I NEVER see Sensitive - Full C of O, Full Deed, NIN.</p><p><b>5. Breach:</b> If Seller scams me, I Report + Upload Evidence. Admin releases Seller details ONLY on Breach.</p>"; }
-  body+="<p><b>6. I Agree + Sign.</b> By signing, this Contract binds me.</p>";
-  document.getElementById("contractTitle").innerText=title;
-  document.getElementById("contractBody").innerHTML=body;
-  openModal("contractModal");
-  setTimeout(function(){
-    var btn=document.querySelector("#contractModal .btn-gold");
-    if(btn){
-      if(!match){ btn.innerText="❌ CANNOT SIGN - SELLER NAME != ACCOUNT NAME - SCAM - DO NOT PAY"; btn.style.background="#cc0000"; btn.style.color="#fff"; 
 </head>
 <body>
-<header><b>TROISTA <span>TRAVEL</span></b><nav><a href="#listings">Houses</a><a href="#cars">Cars</a><a href="#tours">Tours</a><a href="#book">Booking</a><a href="#admin">Admin</a><a href="#chat">Chat</a></nav></header>
-<div class="hero"><h1>Book Houses, Cars, Tours & Flights - Pay On App</h1><p>Mastercard, Verve, Visa via Paystack • Bank Transfer • USSD • PayPal • Stripe • NGN USD EUR GBP GHS KES ZAR CAD</p><div class="search"><input id="q" placeholder="Search Lekki, Abuja, Dubai..."><select id="cur"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="GHS">GHS ₵</option><option value="KES">KES KSh</option><option value="ZAR">ZAR R</option><option value="CAD">CAD C$</option></select><button onclick="searchAll()">Search</button></div><p id="connMsg">⏳ Connecting...</p></div>
+<header><b>TROISTA <span>TRAVEL</span></b><nav><a href="#hotels">Houses</a><a href="#cars">Cars</a><a href="#flightSearchVisitor">Flights</a><a href="#toursWorld">Tours</a><a href="#insuranceSection">Insurance</a><a href="#buyerDashboard">My Dashboard</a></nav></header>
+<div class="hero"><h1>Book Houses, Cars, Tours & Flights - Pay On App</h1><p>Real Flights + Real Fun Tours via Your Travel API • Mastercard, Verve, Visa via Paystack • Bank Transfer • USSD • PayPal • Stripe • Flutterwave</p><div class="search"><input id="q" placeholder="Search Lekki, Abuja, Dubai..."><select id="cur"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="GHS">GHS ₵</option><option value="KES">KES KSh</option><option value="ZAR">ZAR R</option><option value="CAD">CAD C$</option></select><button onclick="searchAll()">Search</button></div><p id="connMsg">⏳ Connecting...</p></div>
 <div class="wrap">
-<!-- PART 1 - SUPABASE -->
-<div class="box"><h2>Part 1 - Supabase Connection</h2><input id="sbUrl" placeholder="https://xyz.supabase.co"><input id="sbKey" placeholder="Anon Key - eyJ..."><button class="btn btn2" onclick="saveSupabase()">Save & Test</button><p id="saveMsg"></p></div>
-<!-- PART 2 - LISTINGS -->
-<div class="box"><h2>Part 2 - Houses / Cars / Tours</h2><div class="tabs"><button id="tab-listings" class="active" onclick="showTab('listings',this)">Houses</button><button onclick="showTab('cars',this)">Cars</button><button onclick="showTab('tours',this)">Tours</button></div><p id="loadMsg"></p><div id="listings"><h3>Houses</h3><div class="grid" id="listingsGrid">Loading...</div></div><div id="cars" style="display:none"><h3>Cars</h3><div class="grid" id="carsGrid"></div></div><div id="tours" style="display:none"><h3>Tours</h3><div class="grid" id="toursGrid"></div></div><div id="testi"></div></div>
-<!-- PART 3 - STORAGE -->
-<div class="box"><h2>Part 3 - Storage - 5 Buckets</h2><p>🔒 kyc-documents (Private) • 🔒 certificates (Private + Watermark) • 🌍 blog-photos (Public) • 🌍 listing-photos (Public) • 🌍 marketplace-media (Public)</p><p style="color:#c00;font-size:13px">Delete kyc-docs + market-media in Dashboard only, NOT in SQL.</p><select id="uploadBucket"><option value="listing-photos">listing-photos</option><option value="blog-photos">blog-photos</option><option value="marketplace-media">marketplace-media</option><option value="kyc-documents">kyc-documents</option><option value="certificates">certificates</option></select><input id="uploadFileInput" type="file" accept="image/*,.pdf"><button class="btn" onclick="uploadFileFn()">Upload</button><p id="uploadMsg"></p></div>
-<!-- PART 4 - AUTH -->
-<div class="box"><h2>Part 4 - Login + Contracts</h2><p id="authMsg">Not logged in</p><input id="email" placeholder="Email - YOUR-GMAIL@gmail.com"><input id="name" placeholder="Full Name - YOUR-NAME"><input id="phone" placeholder="Phone"><select id="roleSelect"><option value="buyer">Buyer</option><option value="seller">Seller</option></select><button class="btn" onclick="loginFn()">Login / Sign Up</button><button class="btn btn2" onclick="signContractFn('BUYER')">Sign BUYER Contract</button><button class="btn" onclick="signContractFn('SELLER')">Sign SELLER Contract</button><p id="contractMsg"></p><h3>Seller Org - Org Name = Account Name</h3><input id="orgName" placeholder="Org Name"><input id="accountName" placeholder="Account Name - Must Match"><input id="accountNumber" placeholder="Account Number"><input id="bankName" placeholder="Bank Name"><button class="btn" onclick="saveOrgFn()">Save Seller Org</button><p id="orgMsg"></p></div>
-<!-- PART 5 - SELL -->
-<div class="box"><h2>Part 5 - Sell - Add Listing</h2><select id="sellType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option></select><input id="sellTitle" placeholder="Title"><input id="sellPlace" placeholder="Place"><input id="sellPrice" type="number" placeholder="Price NGN"><input id="sellImg" placeholder="Photo URL"><button class="btn btn2" onclick="createListingFn()">Publish Listing</button><p id="sellMsg"></p><h3>Viewing + Price Report</h3><input id="viewId" placeholder="Listing ID for Viewing - e.g LST-1001"><button class="btn" onclick="viewingFn()">Request Viewing</button><input id="repId" placeholder="Listing ID to Report"><input id="repReason" placeholder="Reason - Fake price"><button class="btn" onclick="reportFn()" style="background:#c00">Report Fake Price</button><p id="repMsg"></p></div>
-<!-- PART 6 - BOOKING -->
-<div class="box" id="book"><h2>Part 6 - Book + Flight + Insurance</h2><input id="bookTitle" placeholder="Title"><select id="bookType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option><option value="flight">Flight</option><option value="insurance">Insurance</option></select><input id="bookPrice" type="number" placeholder="Price NGN"><input id="bookSeller" placeholder="Seller Email"><input id="bkRef" placeholder="Check Ref - e.g BK-1234"><button class="btn btn2" onclick="bookFn()">Book Now - Get Ref</button><button class="btn" onclick="checkBookingFn()">Check Booking</button><p id="bookMsg"></p><div id="bookResult"></div></div>
-<!-- PART 7 - PAYMENT -->
-<div class="box"><h2>Part 7 - Payment</h2><input id="payRef" placeholder="Booking Ref - BK-1234"><input id="payAmount" type="number" placeholder="Amount NGN"><select id="payGateway"><option value="PAYSTACK">PAYSTACK</option><option value="PAYPAL">PAYPAL</option><option value="STRIPE">STRIPE</option></select><select id="payMethod"><option value="CARD">CARD</option><option value="BANK_TRANSFER">BANK_TRANSFER</option><option value="USSD">USSD</option><option value="PAYPAL">PAYPAL</option><option value="STRIPE">STRIPE</option></select><select id="payCard"><option value="MASTERCARD">MASTERCARD</option><option value="VERVE">VERVE</option><option value="VISA">VISA</option><option value="AMEX">AMEX</option></select><button class="btn" style="background:#1a7a2e" onclick="payFn()">Pay Now</button><p id="payMsg"></p></div>
-<!-- PART 8 - ADMIN -->
-<div class="box" id="admin"><h2>Part 8 - Admin - Admin Only</h2><button class="btn btn2" onclick="loadAdminFn()">Load Admin</button><div id="adminMsg"></div><div id="adminData"></div><input id="blockEmail" placeholder="Email to Block"><button class="btn" style="background:#c00" onclick="blockFn()">Block User</button></div>
-<!-- PART 9 - CHAT + BOT -->
-<div class="box" id="chat"><h2>Part 9 - Chat + Bot</h2><input id="chatRef" placeholder="Booking Ref - BK-1234"><div class="chatwin" id="chatWin"><p>No messages</p></div><input id="chatMsg" placeholder="Type message..."><button class="btn" onclick="sendChatFn()">Send Chat</button><button class="btn btn2" onclick="loadChatFn()">Load Chat</button><hr><input id="botQ" placeholder="Ask Bot - How do I pay?"><button class="btn btn2" onclick="askBotFn()">Ask Bot</button><p id="botAns"></p></div>
-<!-- PART 10 - WITHDRAW + SQL -->
-<div class="box"><h2>Part 10 - Withdraw + SQL</h2><input id="wdAmount" type="number" placeholder="Withdraw Amount NGN"><button class="btn" onclick="withdrawFn()">Request Withdraw</button><p id="wdMsg"></p><h3>SQL - CODE 1</h3><pre>ALTER DATABASE postgres REFRESH COLLATION VERSION;</pre><h3>SQL - CODE 2 - Change YOUR-NAME + YOUR-GMAIL</h3><pre id="sqlCode">Loading...</pre><button class="btn btn2" onclick="copySQLFn()">Copy CODE 2</button></div>
+
+<div class="box"><h2>Travel API - REAL - Flights - Write Name + Link + Key Yourself</h2>
+<input id="travelApiName" placeholder="Travel API Name - e.g Duffel">
+<input id="travelApiLink" placeholder="Travel API Link - e.g https://api.duffel.com/air/offer_requests">
+<input id="travelApiKey" placeholder="Travel API Key - e.g duffel_test_...">
+<select id="travelApiType"><option value="DUFFEL">Duffel - Real Flights</option><option value="AMADEUS">Amadeus - Real Flights</option><option value="GENERIC">Generic - My Own API</option></select>
+<button class="btn btn2" onclick="saveTravelApiFn()">Save Travel API - Flights</button>
+<button class="btn" onclick="testTravelApiFn()">Test Travel API - Flights</button>
+<p id="travelApiMsg"></p>
 </div>
-<footer>© Troista Travel - Part 1-10 - Pay On App - Admin Sends To Seller</footer>
+
+<div class="box"><h2>Tour API - REAL - Fun Places - Write Name + Link + Key Yourself</h2>
+<p style="font-size:13px;color:#666">No demo. For fun places: Viator, GetYourGuide, Tiqets, or your own tour supplier. You write name + link + key yourself.</p>
+<input id="tourApiName" placeholder="Tour API Name - type yourself e.g Viator">
+<input id="tourApiLink" placeholder="Tour API Link - paste yourself e.g https://api.sandbox.viator.com/partner">
+<input id="tourApiKey" placeholder="Tour API Key - paste yourself e.g your Viator API key">
+<select id="tourApiType"><option value="VIATOR">Viator - Real Fun Tours</option><option value="GETYOURGUIDE">GetYourGuide - Real Fun Tours</option><option value="GENERIC">Generic - My Own Tour API - JSON</option></select>
+<button class="btn btn2" onclick="saveTourApiFn()">Save Tour API - Fun Places</button>
+<button class="btn" onclick="testTourApiFn()">Test Tour API - Real Check</button>
+<p id="tourApiMsg"></p>
+<p style="font-size:13px;color:#c00">Viator Sandbox: Link = https://api.sandbox.viator.com/partner , Key = Viator exp-api-key from Viator Partner portal. GetYourGuide: Link = https://api.getyourguide.com , Key = GetYourGuide Partner Token. If e say CORS, tell me, I go add Edge Function.</p>
+</div>
+
+<div class="section" id="hotels"><h2>🏠 Houses & Hotels in Kuje, Abuja</h2><div class="grid" id="hotelsGrid"></div></div>
+<div class="section" id="cars"><h2>🚗 Cars - Like House - See First, Accept / Reject, Pay On App</h2><div class="grid" id="carsGridAlt"></div></div>
+
+<div class="section" id="flightSearchVisitor"><h2>✈️ Flights - REAL - Your Travel API</h2>
+<div class="flex">
+<select id="flightFrom"><option value="ABV">Abuja (ABV)</option><option value="LOS">Lagos (LOS)</option><option value="KAN">Kano (KAN)</option><option value="PHC">Port Harcourt (PHC)</option><option value="LHR">London (LHR)</option><option value="JFK">New York (JFK)</option><option value="DXB">Dubai (DXB)</option></select>
+<select id="flightTo"><option value="LOS">Lagos (LOS)</option><option value="ABV">Abuja (ABV)</option><option value="KAN">Kano (KAN)</option><option value="LHR">London (LHR)</option><option value="JFK">New York (JFK)</option><option value="DXB">Dubai (DXB)</option></select>
+<input id="flightDate" type="date" value="2026-12-31">
+<select id="flightPassengers"><option value="1">1 Passenger</option><option value="2">2 Passengers</option><option value="3">3 Passengers</option></select>
+<select id="flightClass"><option value="economy">Economy</option><option value="business">Business</option><option value="first">First</option></select>
+<button type="button" class="btn-gold" onclick="searchFlightsReal()">Search REAL Flights</button>
+</div><p id="flightApiStatus" style="font-size:13px;color:#666">REAL MODE - Paste Travel API above first</p><div id="flightResults" class="grid"></div></div>
+
+<div class="section" id="toursWorld"><h2>🌍 Tours - REAL Fun Places - Your Tour API + Your Supabase Tours</h2>
+<div class="flex">
+<select id="tourCountry" onchange="loadToursByCountry()"><option value="Nigeria">Nigeria</option><option value="Ghana">Ghana</option><option value="Kenya">Kenya</option><option value="South Africa">South Africa</option><option value="Egypt">Egypt</option><option value="Morocco">Morocco</option><option value="UK">UK</option><option value="USA">USA</option><option value="France">France</option><option value="UAE">UAE</option><option value="Turkey">Turkey</option><option value="Canada">Canada</option><option value="Brazil">Brazil</option><option value="India">India</option><option value="Thailand">Thailand</option><option value="Germany">Germany</option><option value="Italy">Italy</option><option value="Spain">Spain</option><option value="Japan">Japan</option><option value="Australia">Australia</option><option value="Qatar">Qatar</option><option value="Saudi Arabia">Saudi Arabia</option></select>
+<input id="tourSearchInput" type="text" placeholder="Search fun place - e.g beach, zoo, museum, park, boat...">
+<button type="button" class="btn-gold" onclick="searchToursReal()">Search REAL Fun Tours</button>
+</div><p id="tourApiStatus" style="font-size:13px;color:#666">REAL MODE - Paste Tour API above first, or e go show your Supabase tours only</p><div id="tourWorldGrid" class="grid" style="margin-top:12px"></div></div>
+
+<div class="section" id="insuranceSection"><h2>🛡️ Insurance - Flight Cancel + Bag Lost + Medical</h2>
+<div class="flex"><input id="insFrom" type="text" placeholder="From - e.g. Abuja" value="Abuja"><input id="insTo" type="text" placeholder="To - e.g. London" value="London"><select id="insType"><option value="FLIGHT">Flight Insurance</option><option value="TRIP">Trip Insurance</option><option value="MEDICAL">Medical Insurance</option></select><button type="button" class="btn-gold" onclick="getInsuranceQuote()">Get Insurance Quote</button></div><div id="insuranceResults" style="margin-top:10px"></div></div>
+
+<div class="section" id="videos"><h2>🎥 Watch Videos - Houses, Cars, Tours</h2><div class="grid" id="videosGrid"></div></div>
+<div class="section" id="testimoniesPro"><h2>⭐ What People Say</h2><div id="testiList"></div><input id="testiName" type="text" placeholder="Your Name"><textarea id="testiText" placeholder="Your testimony..."></textarea><button type="button" class="btn-gold" onclick="submitTestimonyPro()">Submit Testimony</button></div>
+<div class="section" id="about"><h2>About Travel Booking</h2><p>Verified travel platform in Kuje, Abuja. Houses, Cars, Flights, Tours. Contract signed before payment. Seller Name = Account Name. Pay On App. Admin Sends To Seller.</p></div>
+<div class="section" id="certificates"><h2>📜 Certificates - CAC Registered</h2><p>CAC RC Number: <b>RC 1234567</b></p><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600" style="width:100%;max-width:400px;border-radius:12px"></div>
+<div class="section" id="contact"><h2>📞 Contact Us</h2><p>Phone: +234 800 000 0000<br>Email: support@travelbooking.com<br>Address: Kuje, Abuja, Nigeria</p><button type="button" class="btn-gold" onclick="emergencyAlert()">🚨 Emergency - Call Now</button></div>
+<div class="section" id="blogs"><h2>📝 Blogs</h2><p>How to Book a House in Kuje Safely<br>How to Buy a Car in Abuja Without Scam<br>Best Tours in Nigeria for Family</p></div>
+
+<div class="box"><h2>Supabase Connection</h2><input id="sbUrl" placeholder="https://xyz.supabase.co"><input id="sbKey" placeholder="Anon Key - eyJ..."><button class="btn btn2" onclick="saveSupabase()">Save & Test</button><p id="saveMsg"></p><p id="loadMsg"></p></div>
+
+<div class="box"><h2>Houses / Cars / Tours</h2>
+<div class="tabs"><button id="tab-listings" class="active" onclick="showTab('listings',this)">Houses</button><button onclick="showTab('carsTab',this)">Cars</button><button onclick="showTab('toursTab',this)">Tours</button></div>
+<p id="loadMsgExtra"></p>
+<div id="listings"><h3>Houses</h3><div class="grid" id="listingsGrid">Loading...</div></div>
+<div id="carsTab" style="display:none"><h3>Cars</h3><div class="grid" id="carsGrid"></div></div>
+<div id="toursTab" style="display:none"><h3>Tours</h3><div class="grid" id="toursGrid"></div></div>
+<div id="testi"></div>
+</div>
+
+<div class="box"><h2>Storage - Buckets</h2>
+<p>🔒 kyc-documents • 🔒 certificates • 🌍 blog-photos • 🌍 listing-photos • 🌍 marketplace-media</p>
+<select id="uploadBucket"><option value="listing-photos">listing-photos</option><option value="blog-photos">blog-photos</option><option value="marketplace-media">marketplace-media</option><option value="kyc-documents">kyc-documents</option><option value="certificates">certificates</option></select>
+<input id="uploadFileInput" type="file" accept="image/*,.pdf">
+<button class="btn" onclick="uploadFileFn()">Upload</button>
+<p id="uploadMsg"></p>
+</div>
+
+<div class="box"><h2>Login + Contracts</h2>
+<p id="authMsg">Not logged in</p>
+<input id="email" placeholder="Email - YOUR-GMAIL@gmail.com">
+<input id="name" placeholder="Full Name - YOUR-NAME">
+<input id="phone" placeholder="Phone">
+<select id="roleSelect"><option value="buyer">Buyer</option><option value="seller">Seller</option></select>
+<button class="btn" onclick="loginFn()">Login / Sign Up</button>
+<button class="btn" style="background:#fff;color:#111;border:1px solid #ddd" onclick="loginWithGoogleFn()">Continue with Google - G</button>
+<button class="btn" style="background:#333" onclick="logoutGoogleFn()">Logout Google</button>
+<p id="googleMsg"></p>
+<button class="btn btn2" onclick="signContractFn('BUYER')">Sign BUYER Contract</button>
+<button class="btn" onclick="signContractFn('SELLER')">Sign SELLER Contract</button>
+<p id="contractMsg"></p>
+<h3>Seller Org - Org Name = Account Name</h3>
+<input id="orgName" placeholder="Org Name">
+<input id="accountName" placeholder="Account Name - Must Match">
+<input id="accountNumber" placeholder="Account Number">
+<input id="bankName" placeholder="Bank Name">
+<button class="btn" onclick="saveOrgFn()">Save Seller Org</button>
+<p id="orgMsg"></p>
+</div>
+
+<div class="box"><h2>Google Authenticator - 2FA</h2>
+<p id="gaStatus">Not enabled yet</p>
+<button class="btn btn2" onclick="setupGoogleAuthenticatorFn()">Setup Google Authenticator - Get Secret + QR</button>
+<div id="gaSetup" style="display:none;text-align:center"><p><b>Secret:</b></p><p id="gaSecretText" style="font-size:18px;font-weight:800;letter-spacing:2px;background:#f6f7f9;padding:10px;border-radius:10px"></p><img id="gaQrImg" style="width:200px;height:200px;border:1px solid #ddd;border-radius:12px"></div>
+<input id="gaCode" placeholder="Type 6-digit code" maxlength="6" inputmode="numeric">
+<button class="btn" style="background:#1a7a2e" onclick="verifyGoogleAuthenticatorFn()">Verify Code - Enable 2FA</button>
+<button class="btn" onclick="disableGoogleAuthenticatorFn()">Disable 2FA</button>
+<p id="gaMsg"></p>
+</div>
+
+<div class="box"><h2>KYC - Buyer + Seller</h2>
+<p id="kycStatus">KYC Status: Not Submitted</p>
+<div class="tabs"><button class="active" onclick="showKycTab('buyerKyc',this)">Buyer KYC</button><button onclick="showKycTab('sellerKyc',this)">Seller KYC</button></div>
+<div id="buyerKyc"><h3>Buyer KYC</h3><input id="buyerKycName" placeholder="Full Name"><input id="buyerKycNin" placeholder="NIN - 11 digits"><select id="buyerKycIdType"><option value="NIN">NIN Slip</option><option value="NATIONAL_ID">National ID Card</option><option value="PASSPORT">International Passport</option><option value="DRIVERS_LICENSE">Drivers License</option><option value="VOTERS_CARD">Voters Card</option></select><input id="buyerKycIdNumber" placeholder="ID Number"><input id="buyerKycSelfie" placeholder="Selfie Photo URL"><input id="buyerKycAddress" placeholder="Home Address"><button class="btn btn2" onclick="submitBuyerKycFn()">Submit Buyer KYC</button><p id="buyerKycMsg"></p></div>
+<div id="sellerKyc" style="display:none"><h3>Seller KYC</h3><input id="sellerKycName" placeholder="Full Name"><input id="sellerKycNin" placeholder="NIN - 11 digits"><select id="sellerKycIdType"><option value="NIN">NIN Slip</option><option value="NATIONAL_ID">National ID Card</option><option value="PASSPORT">International Passport</option><option value="DRIVERS_LICENSE">Drivers License</option><option value="VOTERS_CARD">Voters Card</option></select><input id="sellerKycIdNumber" placeholder="ID Number"><input id="sellerKycSelfie" placeholder="Selfie Photo URL"><input id="sellerKycCac" placeholder="CAC RC Number"><input id="sellerKycOrg" placeholder="Org Name - Must = Account Name"><input id="sellerKycAddress" placeholder="Business Address"><button class="btn" onclick="submitSellerKycFn()">Submit Seller KYC</button><p id="sellerKycMsg"></p></div>
+<button class="btn" onclick="loadKycFn()">Check My KYC Status</button><div id="kycList"></div>
+</div>
+
+<div class="box" id="buyerDashboard"><h2>Buyer Dashboard</h2><p id="buyerDashMsg">Not loaded yet</p><div class="flex"><div style="background:#f6f7f9;border-radius:10px;padding:12px"><b>Total Bookings</b><p id="buyerTotalBookings" style="font-size:22px;font-weight:800">0</p></div><div style="background:#e8f5e9;border-radius:10px;padding:12px"><b>Total Paid</b><p id="buyerTotalPaid" style="font-size:22px;font-weight:800">₦0</p></div><div style="background:#fff3cd;border-radius:10px;padding:12px"><b>KYC Status</b><p id="buyerDashKyc" style="font-size:16px;font-weight:800">Not Submitted</p></div><div style="background:#e3f2fd;border-radius:10px;padding:12px"><b>2FA Status</b><p id="buyerDash2fa" style="font-size:16px;font-weight:800">OFF</p></div></div><button class="btn btn2" onclick="loadBuyerDashboardFn()">Load My Dashboard</button><button class="btn" onclick="refreshBuyerDashboardFn()">Refresh Dashboard</button><h3>My KYC</h3><div id="buyerDashKycList">No KYC yet</div><h3>My Bookings</h3><div id="buyerDashBookings">No bookings yet</div><h3>My Payments</h3><div id="buyerDashPayments">No payments yet</div><h3>My Viewings</h3><div id="buyerDashViewings">No viewings yet</div><h3>My Chats</h3><input id="buyerDashChatRef" placeholder="Booking Ref - e.g BK-1234"><button class="btn" onclick="openBuyerChatFn()">Open My Chat</button><div id="buyerDashChat"></div></div>
+
+<div class="box"><h2>Sell - Add Listing</h2><select id="sellType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option></select><input id="sellTitle" placeholder="Title"><input id="sellPlace" placeholder="Place"><input id="sellPrice" type="number" placeholder="Price NGN"><input id="sellImg" placeholder="Photo URL"><button class="btn btn2" onclick="createListingFn()">Publish Listing</button><p id="sellMsg"></p><h3>Viewing + Price Report</h3><input id="viewId" placeholder="Listing ID - e.g LST-1001"><button class="btn" onclick="viewingFn()">Request Viewing</button><input id="repId" placeholder="Listing ID to Report"><input id="repReason" placeholder="Reason - Fake price"><button class="btn" onclick="reportFn()" style="background:#c00">Report Fake Price</button><p id="repMsg"></p></div>
+
+<div class="box" id="book"><h2>Book + Flight + Insurance</h2><input id="bookTitle" placeholder="Title"><select id="bookType"><option value="house">House</option><option value="car">Car</option><option value="tour">Tour</option><option value="flight">Flight</option><option value="insurance">Insurance</option></select><input id="bookPrice" type="number" placeholder="Price NGN"><input id="bookSeller" placeholder="Seller Email"><input id="bkRef" placeholder="Check Ref - e.g BK-1234"><button class="btn btn2" onclick="bookFn()">Book Now - Get Ref</button><button class="btn" onclick="checkBookingFn()">Check Booking</button><p id="bookMsg"></p><div id="bookResult"></div></div>
+
+<div class="box"><h2>Payment - Paystack + PayPal + Stripe + Flutterwave - Mastercard, Transfer, Multiple Currency</h2>
+<h3>Paystack Key</h3><input id="paystackKey" placeholder="Paystack Public Key - pk_test_..."><button class="btn" onclick="savePaystackKeyFn()">Save Paystack Key</button><p id="paystackKeyMsg"></p>
+<h3>PayPal Client ID</h3><input id="paypalClientId" placeholder="PayPal Client ID"><button class="btn" onclick="savePaypalKeyFn()">Save PayPal Client ID + Load PayPal Button</button><p id="paypalKeyMsg"></p><div id="paypalButtons"></div>
+<h3>Stripe</h3><input id="stripeKey" placeholder="Stripe Publishable Key - pk_test_..."><input id="stripeLink" placeholder="Stripe Payment Link - https://buy.stripe.com/..."><button class="btn" onclick="saveStripeKeyFn()">Save Stripe Keys</button><p id="stripeKeyMsg"></p>
+<h3>Flutterwave</h3><input id="flutterKey" placeholder="Flutterwave Public Key - FLWPUBK_TEST-..."><button class="btn" onclick="saveFlutterKeyFn()">Save Flutterwave Key</button><p id="flutterKeyMsg"></p>
+<hr><input id="payRef" placeholder="Booking Ref - BK-1234"><input id="payAmount" type="number" placeholder="Amount - e.g 500000"><select id="payCurrency"><option value="NGN">NGN ₦</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="GHS">GHS ₵</option><option value="KES">KES KSh</option><option value="ZAR">ZAR R</option><option value="CAD">CAD C$</option></select><select id="payGateway"><option value="PAYSTACK">PAYSTACK - REAL</option><option value="PAYPAL">PAYPAL - REAL</option><option value="STRIPE">STRIPE - REAL</option><option value="FLUTTERWAVE">FLUTTERWAVE - REAL</option></select><select id="payMethod"><option value="CARD">CARD - Mastercard, Verve, Visa, Amex</option><option value="BANK_TRANSFER">BANK_TRANSFER</option><option value="USSD">USSD</option><option value="PAYPAL">PAYPAL</option><option value="STRIPE">STRIPE</option></select><select id="payCard"><option value="MASTERCARD">MASTERCARD</option><option value="VERVE">VERVE</option><option value="VISA">VISA</option><option value="AMEX">AMEX</option></select><button class="btn" style="background:#1a7a2e" onclick="payFn()">Pay Now - Real Payment</button><p id="payMsg"></p><p id="stripeMsg" style="font-size:13px"></p></div>
+
+<div class="box" id="admin"><h2>Admin - Admin Only</h2><button class="btn btn2" onclick="loadAdminFn()">Load Admin</button><div id="adminMsg"></div><div id="adminData"></div><h3>KYC Approval</h3><button class="btn" onclick="loadKycAdminFn()">Load KYC For Approval</button><div id="kycAdminList"></div><input id="blockEmail" placeholder="Email to Block"><button class="btn" style="background:#c00" onclick="blockFn()">Block User</button></div>
+
+<div class="box" id="chat"><h2>Chat + Bot</h2><input id="chatRef" placeholder="Booking Ref - BK-1234"><div class="chatwin" id="chatWin"><p>No messages</p></div><input id="chatMsg" placeholder="Type message..."><button class="btn" onclick="sendChatFn()">Send Chat</button><button class="btn btn2" onclick="loadChatFn()">Load Chat</button><hr><h3>Buyer Bot</h3><input id="buyerBotQ" placeholder="Buyer ask - How do I book?"><button class="btn btn2" onclick="askBuyerBotFn()">Ask Buyer Bot</button><p id="buyerBotAns"></p><hr><h3>Seller Bot</h3><input id="sellerBotQ" placeholder="Seller ask - How do I list?"><button class="btn" onclick="askSellerBotFn()">Ask Seller Bot</button><p id="sellerBotAns"></p><hr><h3>Support Bot</h3><input id="supportBotQ" placeholder="Support ask - Scam?"><button class="btn" style="background:#c00" onclick="askSupportBotFn()">Ask Support Bot</button><p id="supportBotAns"></p><hr><input id="botQ" placeholder="Ask Bot - How do I pay?"><button class="btn btn2" onclick="askBotFn()">Ask Bot</button><p id="botAns"></p></div>
+
+<div class="box"><h2>Withdraw + SQL</h2><input id="wdAmount" type="number" placeholder="Withdraw Amount NGN"><button class="btn" onclick="withdrawFn()">Request Withdraw</button><p id="wdMsg"></p><h3>SQL - Refresh</h3><pre>ALTER DATABASE postgres REFRESH COLLATION VERSION;</pre><h3>SQL - Change YOUR-NAME + YOUR-GMAIL</h3><pre id="sqlCode">Loading...</pre><button class="btn btn2" onclick="copySQLFn()">Copy SQL</button></div>
+
+</div>
+<footer>© Troista Travel - Pay On App - Admin Sends To Seller</footer>
+
 <script>
 let SUPABASE_URL = localStorage.getItem('TROISTA_URL') || '';
 let SUPABASE_KEY = localStorage.getItem('TROISTA_KEY') || '';
-let supabase = null;
-let pendingBooking = null;
-let lastRef = '';
-function initSupabase(){
-  if(!SUPABASE_URL || !SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY || SUPABASE_KEY.length < 20){
-    document.getElementById('connMsg').innerHTML = '<span class="err">❌ Paste Supabase URL + Anon Key in Part 1 + Save</span>';
-    return false;
-  }
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  document.getElementById('connMsg').innerHTML = '<span class="ok">✅ Connected: ' + SUPABASE_URL + '</span>';
-  return true;
-}
+let supabase = null; let pendingBooking = null; let lastRef = '';
+let gaSecret = localStorage.getItem('troista_ga_secret') || '';
+let gaEnabled = localStorage.getItem('troista_ga_enabled') === 'yes';
+let PAYSTACK_KEY = localStorage.getItem('troista_paystack_key') || '';
+let PAYPAL_CLIENT = localStorage.getItem('troista_paypal_client') || '';
+let STRIPE_KEY = localStorage.getItem('troista_stripe_key') || '';
+let STRIPE_LINK = localStorage.getItem('troista_stripe_link') || '';
+let FLUTTER_KEY = localStorage.getItem('troista_flutter_key') || '';
+let TRAVEL_NAME = localStorage.getItem('troista_travel_name') || '';
+let TRAVEL_LINK = localStorage.getItem('troista_travel_link') || '';
+let TRAVEL_KEY = localStorage.getItem('troista_travel_key') || '';
+let TRAVEL_TYPE = localStorage.getItem('troista_travel_type') || 'DUFFEL';
+let TOUR_NAME = localStorage.getItem('troista_tour_name') || '';
+let TOUR_LINK = localStorage.getItem('troista_tour_link') || '';
+let TOUR_KEY = localStorage.getItem('troista_tour_key') || '';
+let TOUR_TYPE = localStorage.getItem('troista_tour_type') || 'VIATOR';
+
+function initSupabase(){ if(!SUPABASE_URL || !SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY || SUPABASE_KEY.length < 20){ document.getElementById('connMsg').innerHTML = '<span class="err">❌ Paste Supabase URL + Anon Key + Save</span>'; return false; } supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); document.getElementById('connMsg').innerHTML = '<span class="ok">✅ Connected: ' + SUPABASE_URL + '</span>'; return true; }
 function getEmail(){ return (document.getElementById('email') ? document.getElementById('email').value.trim() : '') || localStorage.getItem('troista_email') || ''; }
-function saveSupabase(){
-  let u = document.getElementById('sbUrl').value.trim();
-  let k = document.getElementById('sbKey').value.trim();
-  if(!u.startsWith('https://') || !u.includes('supabase.co')){ alert('URL must be https://xyz.supabase.co'); return; }
-  if(k.length < 20){ alert('Paste full Anon Key'); return; }
-  localStorage.setItem('TROISTA_URL', u); localStorage.setItem('TROISTA_KEY', k);
-  SUPABASE_URL = u; SUPABASE_KEY = k;
-  document.getElementById('saveMsg').innerHTML = '✅ Saved - Testing...';
-  initSupabase(); loadAll();
-}
+function saveSupabase(){ let u = document.getElementById('sbUrl').value.trim(); let k = document.getElementById('sbKey').value.trim(); if(!u.startsWith('https://') || !u.includes('supabase.co')){ alert('URL must be https://xyz.supabase.co'); return; } if(k.length < 20){ alert('Paste full Anon Key'); return; } localStorage.setItem('TROISTA_URL', u); localStorage.setItem('TROISTA_KEY', k); SUPABASE_URL = u; SUPABASE_KEY = k; document.getElementById('saveMsg').innerHTML = '✅ Saved - Testing...'; initSupabase(); loadAll(); }
 function cur(){ return document.getElementById('cur').value; }
 function convert(p){ let rates={NGN:1500,USD:1,EUR:0.92,GBP:0.79,GHS:15.5,KES:130,ZAR:18.5,CAD:1.36}; let sym={NGN:'₦',USD:'$',EUR:'€',GBP:'£',GHS:'₵',KES:'KSh',ZAR:'R',CAD:'C$'}; let c=cur(); let v=(Number(p)/1500)*rates[c]; return sym[c]+' '+v.toLocaleString(undefined,{maximumFractionDigits:0}); }
-function showTab(id,btn){ ['listings','cars','tours'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+function convertToCurrency(amountNGN, toCur){ let rates={NGN:1500,USD:1,EUR:0.92,GBP:0.79,GHS:15.5,KES:130,ZAR:18.5,CAD:1.36}; if(toCur==='NGN') return amountNGN; return (amountNGN/1500)*rates[toCur]; }
+function showTab(id,btn){ ['listings','carsTab','toursTab'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+function showKycTab(id,btn){ ['buyerKyc','sellerKyc'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
 function searchAll(){ loadAll(document.getElementById('q').value); }
+
+// TRAVEL API - FLIGHTS - REAL
+function saveTravelApiFn(){ let n=document.getElementById('travelApiName').value.trim(); let l=document.getElementById('travelApiLink').value.trim(); let k=document.getElementById('travelApiKey').value.trim(); let t=document.getElementById('travelApiType').value; if(!n||!l||!k){ alert('Fill Travel Name + Link + Key'); return; } if(!l.startsWith('https://')){ alert('Link must start with https://'); return; } localStorage.setItem('troista_travel_name', n); localStorage.setItem('troista_travel_link', l); localStorage.setItem('troista_travel_key', k); localStorage.setItem('troista_travel_type', t); TRAVEL_NAME=n; TRAVEL_LINK=l; TRAVEL_KEY=k; TRAVEL_TYPE=t; document.getElementById('travelApiMsg').innerHTML='✅ Travel API Saved - '+n+' - '+l; document.getElementById('flightApiStatus').innerHTML='REAL MODE - Using '+n; }
+async function testTravelApiFn(){ let n=TRAVEL_NAME||document.getElementById('travelApiName').value.trim(); if(!TRAVEL_LINK && !document.getElementById('travelApiLink').value.trim()){ alert('Save Travel API first'); return; } document.getElementById('travelApiMsg').innerHTML='⏳ Testing real Flight API - '+n+'...'; try{ let res=await callTravelApiReal('ABV','LOS','2026-12-31',1,'economy',true); document.getElementById('travelApiMsg').innerHTML='✅ Real Flight API Connected - '+n+' returned '+res.length+' real offers'; }catch(e){ document.getElementById('travelApiMsg').innerHTML='❌ Real Flight API Failed - '+e.message+' - If CORS, tell me, I go add Edge Function'; } }
+async function callTravelApiReal(from,to,date,passengers,cabin,testMode){ let link=TRAVEL_LINK||document.getElementById('travelApiLink').value.trim(); let key=TRAVEL_KEY||document.getElementById('travelApiKey').value.trim(); let type=TRAVEL_TYPE||document.getElementById('travelApiType').value; if(!link||!key) throw new Error('No Travel API saved - Paste Name + Link + Key first'); if(type==='DUFFEL'){ let body={data:{slices:[{origin:from,[STRIPPED]
+    for(let i=0;i<passengers;i++) body.data.passengers.push({type:'adult'}); let r=await fetch(link,{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Duffel-Version':'v2'},body:JSON.stringify(body)}); let j=await r.json(); if(!r.ok) throw new Error((j.errors&&j.errors[0]&&j.errors[0].message) || ('Duffel error '+r.status)); return (j.data && j.data.offers) || []; } if(type==='AMADEUS'){ let parts=key.split(':'); if(parts.length!==2) throw new Error('For Amadeus, Key must be API_KEY:API_SECRET'); let tokenRes=await fetch('https://test.api.amadeus.com/v1/security/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials&client_id='+encodeURIComponent(parts[0])+'&client_secret='+encodeURIComponent(parts[1])}); let tokenJson=await tokenRes.json(); if(!tokenJson.access_token) throw new Error('Amadeus login failed'); let url=link+'?originLocationCode='+from+'&destinationLocationCode='+to+'&departureDate='+date+'&adults='+passengers+'&travelClass='+cabin.toUpperCase()+'&max=20'; let r=await fetch(url,{headers:{'Authorization':'Bearer '+tokenJson.access_token}}); let j=await r.json(); if(!r.ok) throw new Error('Amadeus error '+r.status); return j.data || []; } let r=await fetch(link,{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from,to,date,passengers,cabin})}); let j=await r.json(); if(!r.ok) throw new Error('Your API returned '+r.status); if(Array.isArray(j)) return j; if(j.data && Array.isArray(j.data)) return j.data; if(j.offers) return j.offers; return []; }
+
+// TOUR API - FUN PLACES - REAL
+function saveTourApiFn(){ let n=document.getElementById('tourApiName').value.trim(); let l=document.getElementById('tourApiLink').value.trim(); let k=document.getElementById('tourApiKey').value.trim(); let t=document.getElementById('tourApiType').value; if(!n||!l||!k){ alert('Fill Tour API Name + Link + Key - all three'); return; } if(!l.startsWith('https://')){ alert('Link must start with https://'); return; } localStorage.setItem('troista_tour_name', n); localStorage.setItem('troista_tour_link', l); localStorage.setItem('troista_tour_key', k); localStorage.setItem('troista_tour_type', t); TOUR_NAME=n; TOUR_LINK=l; TOUR_KEY=k; TOUR_TYPE=t; document.getElementById('tourApiMsg').innerHTML='✅ Tour API Saved - '+n+' - '+l+' - Now click Test Tour API'; document.getElementById('tourApiStatus').innerHTML='REAL MODE - Using '+n+' - '+l; }
+async function testTourApiFn(){ let n=TOUR_NAME||document.getElementById('tourApiName').value.trim(); if(!TOUR_LINK && !document.getElementById('tourApiLink').value.trim()){ alert('Save Tour API first'); return; } document.getElementById('tourApiMsg').innerHTML='⏳ Testing real Tour API - '+n+'...'; try{ let res=await callTourApiReal('Nigeria','beach',true); document.getElementById('tourApiMsg').innerHTML='✅ Real Tour API Connected - '+n+' returned '+res.length+' real fun tours'; }catch(e){ document.getElementById('tourApiMsg').innerHTML='❌ Real Tour API Failed - '+e.message+' - Check Name + Link + Key. If CORS, tell me, I go add Edge Function'; } }
+async function callTourApiReal(country, query, testMode){
+  let link=TOUR_LINK||document.getElementById('tourApiLink').value.trim();
+  let key=TOUR_KEY||document.getElementById('tourApiKey').value.trim();
+  let type=TOUR_TYPE||document.getElementById('tourApiType').value;
+  if(!link||!key) throw new Error('No Tour API saved - Paste Tour Name + Link + Key first');
+  if(type==='VIATOR'){
+    let url=link.replace(/\/$/,'')+'/products/search';
+    if(link.includes('/products/search')) url=link;
+    let r=await fetch(url,{method:'POST',headers:{'exp-api-key':key,'Content-Type':'application/json','Accept':'application/json;version=2.0'},body:JSON.stringify({filtering:{destination:query||country},sorting:{sort:'RECOMMENDED'},pagination:{start:1,count:20},currency:'USD'})});
+    let j=await r.json();
+    if(!r.ok) throw new Error((j.message||j.error) || ('Viator error '+r.status+' - Check API Key + Link'));
+    if(j.products) return j.products;
+    if(j.data) return j.data;
+    if(Array.isArray(j)) return j;
+    return [];
+  }
+  if(type==='GETYOURGUIDE'){
+    let url=link;
+    if(!link.includes('?')) url=link+'?q='+encodeURIComponent(query||country)+'&limit=20';
+    let r=await fetch(url,{headers:{'X-ACCESS-TOKEN':key,'Accept':'application/json'}});
+    let j=await r.json();
+    if(!r.ok) throw new Error('GetYourGuide error '+r.status+' - Check Token + Link');
+    if(j.data) return j.data;
+    if(j.tours) return j.tours;
+    if(Array.isArray(j)) return j;
+    return [];
+  }
+  let r=await fetch(link,{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({country,query,search:query})});
+  let j=await r.json();
+  if(!r.ok) throw new Error('Your Tour API returned '+r.status+' - '+JSON.stringify(j).slice(0,200));
+  if(Array.isArray(j)) return j;
+  if(j.data && Array.isArray(j.data)) return j.data;
+  if(j.tours) return j.tours;
+  if(j.products) return j.products;
+  return [];
+}
+async function searchToursReal(){
+  let country=document.getElementById('tourCountry').value;
+  let query=(document.getElementById('tourSearchInput').value||'').trim() || 'fun';
+  if(!TOUR_LINK && !document.getElementById('tourApiLink').value.trim()){
+    document.getElementById('tourApiStatus').innerHTML='No Tour API saved - Showing your Supabase tours only. Paste Tour API above for real fun tours.';
+    if(initSupabase()){
+      let {data:t}=await supabase.from('tours').select('*').eq('is_active',true);
+      let ft=(t||[]).filter(x=>!country||(x.country||'').toLowerCase().includes(country.toLowerCase())||(x.place||'').toLowerCase().includes(query.toLowerCase()));
+      document.getElementById('tourWorldGrid').innerHTML=ft.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''} - ${x.country||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'tour','')">Book Tour</button></div></div>`).join('')||'No tours in Supabase yet - Add Tour API or Publish Tour';
+    }
+    return;
+  }
+  document.getElementById('tourWorldGrid').innerHTML='<p>⏳ Calling REAL Tour API - '+(TOUR_NAME||'Your Tour API')+' - Fun places for '+country+' - '+query+'...</p>';
+  document.getElementById('tourApiStatus').innerHTML='Calling REAL Tour API...';
+  try{
+    let tours=await callTourApiReal(country, query, false);
+    if(!tours || !tours.length){ document.getElementById('tourWorldGrid').innerHTML='<p>No real fun tours found for '+country+' - '+query+' - Try another fun place like beach, zoo, museum, park, boat. This na real result from your Tour API, not demo.</p>'; document.getElementById('tourApiStatus').innerHTML='✅ Real Tour API returned 0 tours'; return; }
+    document.getElementById('tourApiStatus').innerHTML='✅ Real Tour API - '+(TOUR_NAME||'')+' returned '+tours.length+' real fun tours';
+    document.getElementById('tourWorldGrid').innerHTML=tours.slice(0,20).map((t,i)=>{
+      let title=t.title||t.name||t.productTitle||'Fun Tour';
+      let desc=t.description||t.shortDescription||t.summary||'Fun place - Real tour from your Tour API';
+      let img=t.thumbnailHiResURL||t.thumbnailURL||t.image||t.img_url||t.primaryPhoto||'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800';
+      if(typeof img==='object' && img.url) img=img.url;
+      let price=t.price||t.fromPrice||t.priceFrom||0;
+      if(typeof price==='object') price=price.amount||price.from||0;
+      let curr=t.currency||t.currencyCode||'USD';
+      let code=t.productCode||t.id||t.code||('TOUR-'+i);
+      let priceNGN = curr==='USD' ? Number(price)*1500 : Number(price);
+      return `<div class="card"><img src="${img}"><div><b>REAL FUN TOUR - ${title}</b><p>${String(desc).slice(0,120)}...</p><p>Code: ${code} - ${country}</p><div class="price">${curr} ${price} - ${convert(priceNGN||0)}</div><button class="btn" onclick="selectBook('Tour ${title.replace(/'/g,'')}',${Math.round(priceNGN||0)},'tour','')">Book This Real Tour</button></div></div>`;
+    }).join('');
+  }catch(e){
+    document.getElementById('tourWorldGrid').innerHTML='<p style="color:#c00">❌ Real Tour API Error: '+e.message+'<br>Check your Tour Name + Link + Key. If e say Failed to fetch / CORS, your Tour API dey block browser - you need Supabase Edge Function. Tell me, I go add Edge Function.</p>';
+    document.getElementById('tourApiStatus').innerHTML='❌ Real Tour API Failed - '+e.message;
+  }
+}
+function loadToursByCountry(){ searchToursReal(); }
+function filterToursWorld(){ searchToursReal(); }
+
 async function loadAll(filter){
   if(!initSupabase()) return;
   try{
@@ -211,142 +300,93 @@ async function loadAll(filter){
     let fl=(l||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
     let fc=(c||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
     let ft=(t||[]).filter(x=>!f||(x.title+' '+x.place).toLowerCase().includes(f));
-    document.getElementById('listingsGrid').innerHTML = fl.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'house','${x.seller_email||''}')">Book</button></div></div>`).join('')||'No houses';
-    document.getElementById('carsGrid').innerHTML = fc.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'car','${x.seller_email||''}')">Book</button></div></div>`).join('')||'No cars';
-    document.getElementById('toursGrid').innerHTML = ft.map(x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'tour','')">Book Tour</button></div></div>`).join('')||'No tours';
+    let houseCard = x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'house','${x.seller_email||''}')">Book</button></div></div>`;
+    let carCard = x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'car','${x.seller_email||''}')">Book</button></div></div>`;
+    let tourCard = x=>`<div class="card"><img src="${x.img_url}"><div><b>${x.title}</b><p>${x.place||''}</p><div class="price">${convert(x.price)}</div><button class="btn" onclick="selectBook('${x.title.replace(/'/g,'')}',${x.price},'tour','')">Book Tour</button></div></div>`;
+    document.getElementById('hotelsGrid').innerHTML = fl.map(houseCard).join('')||'No houses yet';
+    document.getElementById('carsGridAlt').innerHTML = fc.map(carCard).join('')||'No cars yet';
+    document.getElementById('listingsGrid').innerHTML = fl.map(houseCard).join('')||'No houses';
+    document.getElementById('carsGrid').innerHTML = fc.map(carCard).join('')||'No cars';
+    document.getElementById('toursGrid').innerHTML = ft.map(tourCard).join('')||'No tours';
     document.getElementById('testi').innerHTML = (te||[]).map(x=>`<p><b>${x.name}</b> - ${x.text}</p>`).join('');
     document.getElementById('loadMsg').innerHTML = '✅ Loaded: '+fl.length+' Houses, '+fc.length+' Cars, '+ft.length+' Tours';
-  }catch(e){ document.getElementById('loadMsg').innerHTML = '❌ '+e.message+' - Run CODE 1 + CODE 2 in Supabase SQL'; }
+    document.getElementById('loadMsgExtra').innerHTML = '✅ Loaded: '+fl.length+' Houses, '+fc.length+' Cars, '+ft.length+' Tours';
+  }catch(e){ document.getElementById('loadMsg').innerHTML = '❌ '+e.message+' - Run SQL'; }
 }
+async function uploadFileFn(){ if(!initSupabase()) return; let f=document.getElementById('uploadFileInput').files[0]; let b=document.getElementById('uploadBucket').value; if(!f){ alert('Choose file'); return; } let path=Date.now()+'_'+f.name.replace(/\s/g,'_'); let {error}=await supabase.storage.from(b).upload(path,f); document.getElementById('uploadMsg').innerHTML = error ? '❌ '+error.message : '✅ Uploaded to '+b+' - '+path; }
+async function loginFn(){ if(!initSupabase()) return; let email=getEmail(); let name=document.getElementById('name').value.trim()||'User'; let phone=document.getElementById('phone').value.trim(); let role=document.getElementById('roleSelect').value; if(!email.includes('@')){ alert('Enter valid email'); return; } let {data,error}=await supabase.from('users').upsert([{name,email,phone,role}],{onConflict:'email'}).select().single(); if(error){ document.getElementById('authMsg').innerHTML='❌ '+error.message; return; } localStorage.setItem('troista_email',email); localStorage.setItem('troista_name',name); document.getElementById('authMsg').innerHTML='✅ Logged in as '+email+' - Role: '+data.role; }
+async function loginWithGoogleFn(){ if(!initSupabase()) return; document.getElementById('googleMsg').innerHTML = '⏳ Opening Google...'; let {error} = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); if(error) document.getElementById('googleMsg').innerHTML = '❌ '+error.message; }
+async function logoutGoogleFn(){ if(!initSupabase()) return; await supabase.auth.signOut(); localStorage.removeItem('troista_email'); localStorage.removeItem('troista_name'); document.getElementById('authMsg').innerHTML = 'Not logged in'; document.getElementById('googleMsg').innerHTML = '✅ Logged out'; document.getElementById('email').value = ''; document.getElementById('name').value = ''; }
+async function checkGoogleSessionFn(){ if(!initSupabase()) return; try{ let {data:{session}} = await supabase.auth.getSession(); if(session && session.user){ let u = session.user; let email = u.email || ''; let name = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || email.split('@')[0]; let phone = (u.user_metadata && u.user_metadata.phone) || ''; let role = document.getElementById('roleSelect').value || 'buyer'; document.getElementById('email').value = email; document.getElementById('name').value = name; document.getElementById('phone').value = phone; localStorage.setItem('troista_email', email); localStorage.setItem('troista_name', name); document.getElementById('authMsg').innerHTML = '✅ Logged in with Google as '+email+' - Role: '+role; document.getElementById('googleMsg').innerHTML = '✅ Google Connected: '+email; await supabase.from('users').upsert([{name,email,phone,role}],{onConflict:'email'}); } }catch(e){} }
+try{ supabase && supabase.auth && supabase.auth.onAuthStateChange(function(event, session){ if(event === 'SIGNED_IN' && session && session.user){ checkGoogleSessionFn(); } }); }catch(e){}
+function updateGaStatus(){ let s=document.getElementById('gaStatus'); if(s) s.innerHTML = gaEnabled ? '✅ 2FA Enabled - Google Authenticator ON' : 'Not enabled yet'; if(gaSecret && document.getElementById('gaSecretText')){ document.getElementById('gaSecretText').innerText = gaSecret; document.getElementById('gaSetup').style.display='block'; } }
+function generateGaSecret(){ let chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let out=''; for(let i=0;i<16;i++) out+=chars[Math.floor(Math.random()*chars.length)]; return out; }
+function setupGoogleAuthenticatorFn(){ let email=getEmail(); if(!email || !email.includes('@')){ alert('Login first'); return; } if(!gaSecret){ gaSecret=generateGaSecret(); localStorage.setItem('troista_ga_secret', gaSecret); } let issuer='TroistaTravel'; let label=encodeURIComponent(issuer+':'+email); let otpauth='otpauth://totp/'+label+'?secret='+gaSecret+'&issuer='+encodeURIComponent(issuer); document.getElementById('gaSecretText').innerText = gaSecret; document.getElementById('gaQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(otpauth); document.getElementById('gaSetup').style.display='block'; document.getElementById('gaMsg').innerHTML = 'Scan QR with Google Authenticator, then type code below.'; }
+function base32ToBytes(s){ let alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits=0, val=0, out=[]; for(let ch of s.toUpperCase()){ let idx=alphabet.indexOf(ch); if(idx===-1) continue; val=(val<<5)|idx; bits+=5; if(bits>=8){ bits-=8; out.push((val>>bits)&255); } } return new Uint8Array(out); }
+async function totpFor(secret, timeStep){ let key=base32ToBytes(secret); let counter=Math.floor(Date.now()/1000/30)+timeStep; let buf=new ArrayBuffer(8); let view=new DataView(buf); view.setUint32(0, Math.floor(counter/4294967296)); view.setUint32(4, counter>>>0); let cryptoKey=await crypto.subtle.importKey('raw', key, {name:'HMAC', hash:'SHA-1'}, false, ['sign']); let sig=await crypto.subtle.sign('HMAC', cryptoKey, buf); let bytes=new Uint8Array(sig); let offset=bytes[bytes.length-1]&0x0f; let code=((bytes[offset]&0x7f)<<24)|((bytes[offset+1]&0xff)<<16)|((bytes[offset+2]&0xff)<<8)|(bytes[offset+3]&0xff); return String(code%1000000).padStart(6,'0'); }
+async function verifyGoogleAuthenticatorFn(){ let code=(document.getElementById('gaCode').value||'').trim(); if(!gaSecret){ alert('Click Setup first'); return; } if(code.length!==6){ alert('Type 6-digit code'); return; } document.getElementById('gaMsg').innerHTML='⏳ Checking...'; let ok=false; for(let step of [-1,0,1]){ if(await totpFor(gaSecret, step)===code){ ok=true; break; } } if(ok){ gaEnabled=true; localStorage.setItem('troista_ga_enabled','yes'); document.getElementById('gaMsg').innerHTML='✅ Code correct - 2FA ON'; updateGaStatus(); } else { document.getElementById('gaMsg').innerHTML='❌ Wrong code'; } }
+function disableGoogleAuthenticatorFn(){ gaEnabled=false; gaSecret=''; localStorage.removeItem('troista_ga_enabled'); localStorage.removeItem('troista_ga_secret'); document.getElementById('gaSetup').style.display='none'; document.getElementById('gaMsg').innerHTML='2FA Disabled'; updateGaStatus(); }
+async function submitBuyerKycFn(){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } let fullName=document.getElementById('buyerKycName').value.trim(); let nin=document.getElementById('buyerKycNin').value.trim(); let idType=document.getElementById('buyerKycIdType').value; let idNumber=document.getElementById('buyerKycIdNumber').value.trim(); let selfie=document.getElementById('buyerKycSelfie').value.trim(); let address=document.getElementById('buyerKycAddress').value.trim(); if(!fullName||!nin||!idNumber){ alert('Fill Full Name + NIN + ID Number'); return; } if(nin.length!==11){ alert('NIN must be 11 digits'); return; } let {error}=await supabase.from('kyc').upsert([{user_email:email,user_type:'buyer',full_name:fullName,nin,id_type:idType,id_number:idNumber,selfie_url:selfie,address,status:'PENDING'}],{onConflict:'user_email,user_type'}); document.getElementById('buyerKycMsg').innerHTML = error ? '❌ '+error.message : '✅ Buyer KYC Submitted - PENDING'; if(!error) loadKycFn(); }
+async function submitSellerKycFn(){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } let fullName=document.getElementById('sellerKycName').value.trim(); let nin=document.getElementById('sellerKycNin').value.trim(); let idType=document.getElementById('sellerKycIdType').value; let idNumber=document.getElementById('sellerKycIdNumber').value.trim(); let selfie=document.getElementById('sellerKycSelfie').value.trim(); let cac=document.getElementById('sellerKycCac').value.trim(); let org=document.getElementById('sellerKycOrg').value.trim(); let address=document.getElementById('sellerKycAddress').value.trim(); if(!fullName||!nin||!idNumber||!org){ alert('Fill Full Name + NIN + ID Number + Org Name'); return; } if(nin.length!==11){ alert('NIN must be 11 digits'); return; } let {error}=await supabase.from('kyc').upsert([{user_email:email,user_type:'seller',full_name:fullName,nin,id_type:idType,id_number:idNumber,selfie_url:selfie,cac_number:cac,org_name:org,address,status:'PENDING'}],{onConflict:'user_email,user_type'}); document.getElementById('sellerKycMsg').innerHTML = error ? '❌ '+error.message : '✅ Seller KYC Submitted - PENDING'; if(!error) loadKycFn(); }
+async function loadKycFn(){ if(!initSupabase()) return; let email=getEmail(); let {data,error}=await supabase.from('kyc').select('*').eq('user_email',email); if(error){ document.getElementById('kycList').innerHTML='❌ '+error.message; return; } if(!data || !data.length){ document.getElementById('kycStatus').innerHTML='KYC Status: Not Submitted'; document.getElementById('kycList').innerHTML='No KYC yet'; return; } document.getElementById('kycStatus').innerHTML='KYC Status: '+data.map(d=>d.user_type.toUpperCase()+' - '+d.status).join(' | '); document.getElementById('kycList').innerHTML=data.map(d=>`<p><b>${d.user_type.toUpperCase()}</b> - ${d.full_name} - NIN: ${d.nin} - Status: <b>${d.status}</b></p>`).join(''); }
+async function loadKycAdminFn(){ if(!initSupabase()) return; let email=getEmail(); let {data:u}=await supabase.from('users').select('*').eq('email',email).single(); if(!u||u.role!=='admin'){ alert('Admin only'); return; } let {data}=await supabase.from('kyc').select('*').order('created_at',{ascending:false}).limit(50); document.getElementById('kycAdminList').innerHTML=(data||[]).map(d=>`<p><b>${d.user_email}</b> - ${d.user_type} - ${d.full_name} - NIN ${d.nin} - ${d.status} - <button onclick="approveKycFn('${d.user_email}','${d.user_type}','APPROVED')">Approve</button> <button onclick="approveKycFn('${d.user_email}','${d.user_type}','REJECTED')">Reject</button></p>`).join('')||'No KYC'; }
+async function approveKycFn(email,type,status){ await supabase.from('kyc').update({status}).eq('user_email',email).eq('user_type',type); alert(type+' KYC for '+email+' = '+status); loadKycAdminFn(); }
+async function loadBuyerDashboardFn(){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } document.getElementById('buyerDashMsg').innerHTML='⏳ Loading...'; try{ let {data:bk}=await supabase.from('bookings').select('*').eq('buyer_email',email).order('created_at',{ascending:false}); let {data:pay}=await supabase.from('payments').select('*').eq('buyer_email',email).order('created_at',{ascending:false}); let {data:kyc}=await supabase.from('kyc').select('*').eq('user_email',email).eq('user_type','buyer').single(); let {data:vw}=await supabase.from('viewings').select('*').eq('buyer_email',email).order('created_at',{ascending:false}); let totalPaid=(pay||[]).filter(p=>p.status==='SUCCESS').reduce((s,p)=>s+Number(p.amount||0),0); document.getElementById('buyerTotalBookings').innerText=(bk||[]).length; document.getElementById('buyerTotalPaid').innerText='₦'+totalPaid.toLocaleString(); document.getElementById('buyerDashKyc').innerText=kyc?kyc.status:'Not Submitted'; document.getElementById('buyerDash2fa').innerText=gaEnabled?'ON ✅':'OFF'; document.getElementById('buyerDashKycList').innerHTML=kyc?`<p><b>${kyc.full_name}</b> - NIN ${kyc.nin} - Status: <b>${kyc.status}</b></p>`:'No Buyer KYC yet'; document.getElementById('buyerDashBookings').innerHTML=(bk||[]).map(b=>`<p><b>${b.ref}</b> - ${b.title} - ₦${Number(b.price).toLocaleString()} - Payment: ${b.payment_status} - <button onclick="document.getElementById('payRef').value='${b.ref}';document.getElementById('payAmount').value='${b.price}'">Pay Now</button></p>`).join('')||'No bookings yet'; document.getElementById('buyerDashPayments').innerHTML=(pay||[]).map(p=>`<p><b>${p.booking_ref}</b> - ${p.gateway} - ${p.currency} ${Number(p.amount).toLocaleString()} - <b>${p.status}</b></p>`).join('')||'No payments yet'; document.getElementById('buyerDashViewings').innerHTML=(vw||[]).map(v=>`<p><b>${v.viewing_id}</b> - ${v.listing_id} - ${v.status}</p>`).join('')||'No viewings yet'; document.getElementById('buyerDashMsg').innerHTML='✅ Dashboard loaded for '+email; }catch(e){ document.getElementById('buyerDashMsg').innerHTML='❌ '+e.message; } }
+function refreshBuyerDashboardFn(){ loadBuyerDashboardFn(); }
+async function openBuyerChatFn(){ let ref=document.getElementById('buyerDashChatRef').value.trim(); if(!ref){ alert('Enter Booking Ref'); return; } document.getElementById('chatRef').value=ref; await loadChatFn(); document.getElementById('buyerDashChat').innerHTML=document.getElementById('chatWin').innerHTML; }
+function savePaystackKeyFn(){ let k=document.getElementById('paystackKey').value.trim(); if(!k.startsWith('pk_')){ alert('Paste correct Public Key'); return; } localStorage.setItem('troista_paystack_key', k); PAYSTACK_KEY=k; document.getElementById('paystackKeyMsg').innerHTML='✅ Paystack Key Saved'; }
+function getPaystackKey(){ return (document.getElementById('paystackKey') ? document.getElementById('paystackKey').value.trim() : '') || PAYSTACK_KEY || ''; }
+function savePaypalKeyFn(){ let k=document.getElementById('paypalClientId').value.trim(); if(k.length<10){ alert('Paste PayPal Client ID'); return; } localStorage.setItem('troista_paypal_client', k); PAYPAL_CLIENT=k; document.getElementById('paypalKeyMsg').innerHTML='✅ PayPal Saved'; loadPaypalSdkFn(); }
+function loadPaypalSdkFn(){ let client=PAYPAL_CLIENT || document.getElementById('paypalClientId').value.trim(); if(!client) return; let old=document.getElementById('paypalSdkScript'); if(old) old.remove(); let s=document.createElement('script'); s.id='paypalSdkScript'; s.src='https://www.paypal.com/sdk/js?client-id='+client+'&currency=USD&components=buttons'; s.onload=function(){ renderPaypalButtonsFn(); }; document.head.appendChild(s); }
+function renderPaypalButtonsFn(){ if(!window.paypal) return; document.getElementById('paypalButtons').innerHTML=''; window.paypal.Buttons({ createOrder: function(data, actions){ let amt=Number(document.getElementById('payAmount').value||0); let cur=document.getElementById('payCurrency').value||'USD'; let amtInCur=cur==='NGN' ? (amt/1500) : convertToCurrency(amt, cur); if(cur==='NGN') cur='USD'; return actions.order.create({ purchase_units: [{ amount: { value: amtInCur.toFixed(2), currency_code: cur }, description: 'Troista Booking '+document.getElementById('payRef').value }] }); }, onApprove: async function(data, actions){ let details=await actions.order.capture(); let ref=document.getElementById('payRef').value.trim(); let amt=Number(document.getElementById('payAmount').value||0); let cur=document.getElementById('payCurrency').value||'USD'; let email=getEmail(); let {data:bk}=await supabase.from('bookings').select('*').eq('ref',ref).single(); await supabase.from('payments').insert([{booking_ref:ref,gateway:'PAYPAL',paypal_order_id:details.id||data.orderID,buyer_email:email,seller_email:bk?bk.seller_email||'':'',amount:amt,currency:cur,amount_usd:cur==='NGN'?amt/1500:convertToCurrency(amt,'USD'),payment_method:'PAYPAL',status:'SUCCESS',verified:true,verified_at:new Date().toISOString(),paypal_response:details}]); await supabase.from('bookings').update({payment_status:'SUCCESS',gateway:'PAYPAL',payment_method:'PAYPAL'}).eq('ref',ref); document.getElementById('payMsg').innerHTML='✅ PayPal Real Payment SUCCESS - '+(details.id||''); loadBuyerDashboardFn(); }, onError: function(err){ document.getElementById('payMsg').innerHTML='❌ PayPal Error: '+err; } }).render('#paypalButtons'); }
+function saveStripeKeyFn(){ let k=document.getElementById('stripeKey').value.trim(); let link=document.getElementById('stripeLink').value.trim(); localStorage.setItem('troista_stripe_key', k); STRIPE_KEY=k; localStorage.setItem('troista_stripe_link', link); STRIPE_LINK=link; document.getElementById('stripeKeyMsg').innerHTML='✅ Stripe Saved'; }
+function saveFlutterKeyFn(){ let k=document.getElementById('flutterKey').value.trim(); if(!k.startsWith('FLWPUBK')){ alert('Must start with FLWPUBK'); return; } localStorage.setItem('troista_flutter_key', k); FLUTTER_KEY=k; document.getElementById('flutterKeyMsg').innerHTML='✅ Flutterwave Saved'; }
+function getFlutterKey(){ return (document.getElementById('flutterKey') ? document.getElementById('flutterKey').value.trim() : '') || FLUTTER_KEY || ''; }
+async function savePaymentToSupabase(ref, gateway, gatewayRef, amount, currency, method, card, extra){ let email=getEmail(); let {data:bk}=await supabase.from('bookings').select('*').eq('ref',ref).single(); let payload={booking_ref:ref,gateway:gateway,buyer_email:email,seller_email:bk?bk.seller_email||'':'',amount:amount,currency:currency,amount_usd:currency==='NGN'?amount/1500:convertToCurrency(amount,'USD'),payment_method:method,card_type:method==='CARD'?card:null,status:'SUCCESS',verified:true,verified_at:new Date().toISOString()}; if(gateway==='PAYSTACK') payload.paystack_ref=gatewayRef; if(gateway==='PAYPAL'){ payload.paypal_order_id=gatewayRef; if(extra) payload.paypal_response=extra; } if(gateway==='STRIPE') payload.stripe_payment_id=gatewayRef; if(gateway==='FLUTTERWAVE'){ payload.paystack_ref=gatewayRef; if(extra) payload.paystack_response=extra; } let {error}=await supabase.from('payments').insert([payload]); if(!error) await supabase.from('bookings').update({payment_status:'SUCCESS',gateway:gateway,payment_method:method,card_type:method==='CARD'?card:null}).eq('ref',ref); return error; }
+async function signContractFn(type){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } let {error}=await supabase.from('contracts').upsert([{user_email:email,contract_type:type,signed:true,signed_at:new Date().toISOString()}],{onConflict:'user_email,contract_type'}); document.getElementById('contractMsg').innerHTML = error ? '❌ '+error.message : '✅ '+type+' Contract Signed'; }
+async function saveOrgFn(){ if(!initSupabase()) return; let email=getEmail(); let org=document.getElementById('orgName').value.trim(); let acc=document.getElementById('accountName').value.trim(); if(org.toLowerCase()!==acc.toLowerCase()){ document.getElementById('orgMsg').innerHTML='❌ Org Name must = Account Name'; return; } let {error}=await supabase.from('seller_org').upsert([{user_email:email,org_name:org,account_name:acc,account_number:document.getElementById('accountNumber').value, bank_name:document.getElementById('bankName').value, name_match:true}],{onConflict:'user_email'}); document.getElementById('orgMsg').innerHTML = error ? '❌ '+error.message : '✅ Seller Org Saved'; }
+async function createListingFn(){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } let type=document.getElementById('sellType').value; let title=document.getElementById('sellTitle').value.trim(); let place=document.getElementById('sellPlace').value.trim(); let price=Number(document.getElementById('sellPrice').value); let img=document.getElementById('sellImg').value.trim(); if(!title||!price){ alert('Enter Title + Price'); return; } let error=null; if(type==='house'){ let r=await supabase.from('listings').insert([{listing_id:'LST-'+Math.floor(1000+Math.random()*9000),type:'house',title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; } else if(type==='car'){ let r=await supabase.from('cars').insert([{car_id:'CAR-'+Math.floor(1000+Math.random()*9000),title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; } else { let r=await supabase.from('tours').insert([{title,country:place,place,price,currency:'NGN',img_url:img}]); error=r.error; } document.getElementById('sellMsg').innerHTML = error ? '❌ '+error.message : '✅ Published: '+title; if(!error) loadAll(); }
+async function viewingFn(){ if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('viewId').value.trim(); if(!lid){ alert('Enter Listing ID'); return; } let {error}=await supabase.from('viewings').insert([{viewing_id:'VW-'+Math.floor(1000+Math.random()*9000),listing_id:lid,title:lid,buyer_email:email,status:'PENDING'}]); document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Viewing Requested'; }
+async function reportFn(){ if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('repId').value.trim(); let reason=document.getElementById('repReason').value.trim(); if(!lid||!reason){ alert('Enter ID + Reason'); return; } let {error}=await supabase.from('price_reports').insert([{report_id:'RP-'+Math.floor(1000+Math.random()*9000),listing_id:lid,type:'car',reporter_email:email,reason,status:'PENDING - Admin Review'}]); document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Reported'; }
 function selectBook(title,price,type,seller){ pendingBooking={title,price,type,seller}; document.getElementById('bookTitle').value=title; document.getElementById('bookType').value=type; document.getElementById('bookPrice').value=price; document.getElementById('bookSeller').value=seller||''; document.getElementById('bookMsg').innerHTML='Selected: '+title+' - Click Book Now'; document.getElementById('book').scrollIntoView({behavior:'smooth'}); }
-async function uploadFileFn(){
-  if(!initSupabase()) return;
-  let f=document.getElementById('uploadFileInput').files[0]; let b=document.getElementById('uploadBucket').value;
-  if(!f){ alert('Choose file'); return; }
-  let path=Date.now()+'_'+f.name.replace(/\s/g,'_');
-  let {error}=await supabase.storage.from(b).upload(path,f);
-  document.getElementById('uploadMsg').innerHTML = error ? '❌ '+error.message : '✅ Uploaded to '+b+' - '+path;
-}
-async function loginFn(){
-  if(!initSupabase()) return;
-  let email=getEmail(); let name=document.getElementById('name').value.trim()||'User'; let phone=document.getElementById('phone').value.trim(); let role=document.getElementById('roleSelect').value;
-  if(!email.includes('@')){ alert('Enter valid email'); return; }
-  let {data,error}=await supabase.from('users').upsert([{name,email,phone,role}],{onConflict:'email'}).select().single();
-  if(error){ document.getElementById('authMsg').innerHTML='❌ '+error.message; return; }
-  localStorage.setItem('troista_email',email); localStorage.setItem('troista_name',name);
-  document.getElementById('authMsg').innerHTML='✅ Logged in as '+email+' - Role: '+data.role;
-}
-async function signContractFn(type){
-  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
-  let {error}=await supabase.from('contracts').upsert([{user_email:email,contract_type:type,signed:true,signed_at:new Date().toISOString()}],{onConflict:'user_email,contract_type'});
-  document.getElementById('contractMsg').innerHTML = error ? '❌ '+error.message : '✅ '+type+' Contract Signed';
-}
-async function saveOrgFn(){
-  if(!initSupabase()) return; let email=getEmail(); let org=document.getElementById('orgName').value.trim(); let acc=document.getElementById('accountName').value.trim();
-  if(org.toLowerCase()!==acc.toLowerCase()){ document.getElementById('orgMsg').innerHTML='❌ Org Name must = Account Name'; return; }
-  let {error}=await supabase.from('seller_org').upsert([{user_email:email,org_name:org,account_name:acc,account_number:document.getElementById('accountNumber').value, bank_name:document.getElementById('bankName').value, name_match:true}],{onConflict:'user_email'});
-  document.getElementById('orgMsg').innerHTML = error ? '❌ '+error.message : '✅ Seller Org Saved';
-}
-async function createListingFn(){
-  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
-  let type=document.getElementById('sellType').value; let title=document.getElementById('sellTitle').value.trim(); let place=document.getElementById('sellPlace').value.trim(); let price=Number(document.getElementById('sellPrice').value); let img=document.getElementById('sellImg').value.trim();
-  if(!title||!price){ alert('Enter Title + Price'); return; }
-  let error=null;
-  if(type==='house'){ let r=await supabase.from('listings').insert([{listing_id:'LST-'+Math.floor(1000+Math.random()*9000),type:'house',title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; }
-  else if(type==='car'){ let r=await supabase.from('cars').insert([{car_id:'CAR-'+Math.floor(1000+Math.random()*9000),title,place,price,currency:'NGN',img_url:img,seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email}]); error=r.error; }
-  else { let r=await supabase.from('tours').insert([{title,country:place,place,price,currency:'NGN',img_url:img}]); error=r.error; }
-  document.getElementById('sellMsg').innerHTML = error ? '❌ '+error.message : '✅ Published: '+title;
-  if(!error) loadAll();
-}
-async function viewingFn(){
-  if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('viewId').value.trim();
-  if(!lid){ alert('Enter Listing ID'); return; }
-  let {error}=await supabase.from('viewings').insert([{viewing_id:'VW-'+Math.floor(1000+Math.random()*9000),listing_id:lid,title:lid,buyer_email:email,status:'PENDING'}]);
-  document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Viewing Requested';
-}
-async function reportFn(){
-  if(!initSupabase()) return; let email=getEmail(); let lid=document.getElementById('repId').value.trim(); let reason=document.getElementById('repReason').value.trim();
-  if(!lid||!reason){ alert('Enter ID + Reason'); return; }
-  let {error}=await supabase.from('price_reports').insert([{report_id:'RP-'+Math.floor(1000+Math.random()*9000),listing_id:lid,type:'car',reporter_email:email,reason,status:'PENDING - Admin Review'}]);
-  document.getElementById('repMsg').innerHTML = error ? '❌ '+error.message : '✅ Reported - Admin will review';
-}
-async function bookFn(){
-  if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; }
-  let title=document.getElementById('bookTitle').value.trim(); let type=document.getElementById('bookType').value; let price=Number(document.getElementById('bookPrice').value); let seller=document.getElementById('bookSeller').value.trim();
-  if(!title||!price){ alert('Enter Title + Price'); return; }
-  let ref='BK-'+Math.floor(1000+Math.random()*9000);
-  let {error}=await supabase.from('bookings').insert([{ref,title,booking_type:type,price,currency:'NGN',buyer_email:email,buyer_name:localStorage.getItem('troista_name')||'Buyer',seller_email:seller,contract_accepted:true,status:'CONFIRMED - Paid On App - Admin Sends To Seller',payment_status:'PENDING',gateway:'PAYSTACK',payment_method:'CARD'}]);
-  if(error){ document.getElementById('bookMsg').innerHTML='❌ '+error.message; return; }
-  lastRef=ref; document.getElementById('payRef').value=ref; document.getElementById('payAmount').value=price; document.getElementById('bookMsg').innerHTML='✅ Booked! Ref: '+ref+' - Now pay in Part 7';
-}
-async function checkBookingFn(){
-  if(!initSupabase()) return; let ref=document.getElementById('bkRef').value.trim(); if(!ref){ alert('Enter Ref'); return; }
-  let {data,error}=await supabase.from('bookings').select('*').eq('ref',ref).single();
-  if(error||!data){ document.getElementById('bookResult').innerHTML='❌ Not found: '+ref; return; }
-  document.getElementById('bookResult').innerHTML='<p><b>'+data.title+'</b> - '+data.ref+' - '+data.status+' - Payment: '+data.payment_status+'</p>';
-}
+async function bookFn(){ if(!initSupabase()) return; let email=getEmail(); if(!email){ alert('Login first'); return; } let title=document.getElementById('bookTitle').value.trim(); let type=document.getElementById('bookType').value; let price=Number(document.getElementById('bookPrice').value); let seller=document.getElementById('bookSeller').value.trim(); if(!title||!price){ alert('Enter Title + Price'); return; } let ref='BK-'+Math.floor(1000+Math.random()*9000); let {error}=await supabase.from('bookings').insert([{ref,title,booking_type:type,price,currency:'NGN',buyer_email:email,buyer_name:localStorage.getItem('troista_name')||'Buyer',seller_email:seller,contract_accepted:true,status:'CONFIRMED - Paid On App - Admin Sends To Seller',payment_status:'PENDING',gateway:'PAYSTACK',payment_method:'CARD'}]); if(error){ document.getElementById('bookMsg').innerHTML='❌ '+error.message; return; } lastRef=ref; document.getElementById('payRef').value=ref; document.getElementById('payAmount').value=price; document.getElementById('bookMsg').innerHTML='✅ Booked! Ref: '+ref+' - Now pay'; loadBuyerDashboardFn(); }
+async function checkBookingFn(){ if(!initSupabase()) return; let ref=document.getElementById('bkRef').value.trim(); if(!ref){ alert('Enter Ref'); return; } let {data,error}=await supabase.from('bookings').select('*').eq('ref',ref).single(); if(error||!data){ document.getElementById('bookResult').innerHTML='❌ Not found: '+ref; return; } document.getElementById('bookResult').innerHTML='<p><b>'+data.title+'</b> - '+data.ref+' - '+data.status+' - Payment: '+data.payment_status+'</p>'; }
 async function payFn(){
-  if(!initSupabase()) return; let email=getEmail(); let ref=document.getElementById('payRef').value.trim(); let amount=Number(document.getElementById('payAmount').value); let gw=document.getElementById('payGateway').value; let method=document.getElementById('payMethod').value; let card=document.getElementById('payCard').value;
-  if(!ref||!amount){ alert('Enter Ref + Amount'); return; }
+  if(!initSupabase()) return; let email=getEmail(); let ref=document.getElementById('payRef').value.trim(); let amountNGN=Number(document.getElementById('payAmount').value); let gw=document.getElementById('payGateway').value; let method=document.getElementById('payMethod').value; let card=document.getElementById('payCard').value; let currency=document.getElementById('payCurrency').value||'NGN';
+  if(!ref||!amountNGN){ alert('Enter Ref + Amount'); return; }
   let {data:bk}=await supabase.from('bookings').select('*').eq('ref',ref).single();
   if(!bk){ document.getElementById('payMsg').innerHTML='❌ Booking not found'; return; }
-  let gref=gw+'-'+Math.floor(100000+Math.random()*900000);
-  let {error}=await supabase.from('payments').insert([{booking_ref:ref,gateway:gw,paystack_ref:gw==='PAYSTACK'?gref:null,paypal_order_id:gw==='PAYPAL'?gref:null,stripe_payment_id:gw==='STRIPE'?gref:null,buyer_email:email,seller_email:bk.seller_email||'',amount,currency:'NGN',amount_usd:amount/1500,payment_method:method,card_type:method==='CARD'?card:null,status:'SUCCESS',verified:true,verified_at:new Date().toISOString()}]);
-  if(error){ document.getElementById('payMsg').innerHTML='❌ '+error.message; return; }
-  await supabase.from('bookings').update({payment_status:'SUCCESS',gateway:gw,payment_method:method,card_type:method==='CARD'?card:null}).eq('ref',ref);
-  document.getElementById('payMsg').innerHTML='✅ Payment SUCCESS - '+gref+' - Admin will send to seller';
+  let amount = currency==='NGN' ? amountNGN : convertToCurrency(amountNGN, currency);
+  if(gw==='PAYSTACK'){ let key=getPaystackKey(); if(!key){ alert('Paste Paystack Key first'); return; } document.getElementById('payMsg').innerHTML='⏳ Opening Paystack - Real - '+currency+'...'; let handler = PaystackPop.setup({ key: key, email: email, amount: Math.round(amount*100), currency: currency, ref: 'PAY-' + Date.now(), channels: method==='BANK_TRANSFER' ? ['bank_transfer'] : method==='USSD' ? ['ussd'] : ['card','bank_transfer','ussd'], callback: async function(response){ let err=await savePaymentToSupabase(ref,'PAYSTACK',response.reference,amountNGN,currency,method,card,null); document.getElementById('payMsg').innerHTML=err?'❌ '+err.message:'✅ Paystack Real SUCCESS - '+response.reference; loadBuyerDashboardFn(); }, onClose: function(){ document.getElementById('payMsg').innerHTML='Payment closed - You no pay yet'; } }); handler.openIframe(); return; }
+  if(gw==='FLUTTERWAVE'){ let key=getFlutterKey(); if(!key){ alert('Paste Flutterwave Key first'); return; } document.getElementById('payMsg').innerHTML='⏳ Opening Flutterwave - Real - '+currency+'...'; FlutterwaveCheckout({ public_key: key, tx_ref: 'FLW-'+Date.now(), amount: amount, currency: currency, payment_options: 'card,banktransfer,ussd', customer: { email: email, name: localStorage.getItem('troista_name')||email }, customizations: { title: 'Troista Travel', description: 'Booking '+ref }, callback: async function(data){ let err=await savePaymentToSupabase(ref,'FLUTTERWAVE',data.transaction_id||data.tx_ref,amountNGN,currency,method,card,data); document.getElementById('payMsg').innerHTML=err?'❌ '+err.message:'✅ Flutterwave Real SUCCESS - '+(data.transaction_id||''); loadBuyerDashboardFn(); }, onclose: function(){ document.getElementById('payMsg').innerHTML='Flutterwave closed'; } }); return; }
+  if(gw==='PAYPAL'){ if(!PAYPAL_CLIENT){ alert('Paste PayPal Client ID first'); return; } document.getElementById('payMsg').innerHTML='👇 Use PayPal Button above - Real PayPal'; document.getElementById('paypalButtons').scrollIntoView({behavior:'smooth'}); renderPaypalButtonsFn(); return; }
+  if(gw==='STRIPE'){ let link=document.getElementById('stripeLink').value.trim() || STRIPE_LINK; if(!link || !link.startsWith('https://')){ alert('Paste Stripe Payment Link first'); return; } window.open(link,'_blank'); document.getElementById('stripeMsg').innerHTML='Stripe link opened - After pay, click Confirm below'; let b=document.createElement('button'); b.className='btn'; b.style.background='#1a7a2e'; b.innerText='I Don Pay For Stripe - Confirm'; b.onclick=async function(){ let err=await savePaymentToSupabase(ref,'STRIPE','STRIPE-LINK-'+Date.now(),amountNGN,currency,method,card,null); document.getElementById('payMsg').innerHTML=err?'❌ '+err.message:'✅ Stripe Saved - Admin go verify'; loadBuyerDashboardFn(); }; document.getElementById('stripeMsg').appendChild(document.createElement('br')); document.getElementById('stripeMsg').appendChild(b); return; }
 }
-async function loadAdminFn(){
-  if(!initSupabase()) return; let email=getEmail();
-  let {data:u}=await supabase.from('users').select('*').eq('email',email).single();
-  if(!u||u.role!=='admin'){ document.getElementById('adminMsg').innerHTML='❌ Not Admin - Only YOUR-GMAIL@gmail.com'; return; }
-  let {data:b}=await supabase.from('bookings').select('*').order('created_at',{ascending:false}).limit(20);
-  document.getElementById('adminData').innerHTML=(b||[]).map(x=>`<p><b>${x.ref}</b> - ${x.title} - ₦${Number(x.price).toLocaleString()} - ${x.payment_status} - <button onclick="sendToSellerFn('${x.ref}')">Send To Seller</button></p>`).join('')||'No bookings';
-  document.getElementById('adminMsg').innerHTML='✅ Admin OK';
-}
+async function loadAdminFn(){ if(!initSupabase()) return; let email=getEmail(); let {data:u}=await supabase.from('users').select('*').eq('email',email).single(); if(!u||u.role!=='admin'){ document.getElementById('adminMsg').innerHTML='❌ Not Admin'; return; } let {data:b}=await supabase.from('bookings').select('*').order('created_at',{ascending:false}).limit(20); document.getElementById('adminData').innerHTML=(b||[]).map(x=>`<p><b>${x.ref}</b> - ${x.title} - ₦${Number(x.price).toLocaleString()} - ${x.payment_status} - <button onclick="sendToSellerFn('${x.ref}')">Send To Seller</button></p>`).join('')||'No bookings'; document.getElementById('adminMsg').innerHTML='✅ Admin OK'; }
 async function sendToSellerFn(ref){ await supabase.from('bookings').update({admin_sent_to_seller:true,admin_sent_at:new Date().toISOString()}).eq('ref',ref); alert('Sent '+ref+' to seller'); loadAdminFn(); }
-async function blockFn(){
-  if(!initSupabase()) return; let e=document.getElementById('blockEmail').value.trim();
-  if(!e){ alert('Enter email'); return; }
-  await supabase.from('blocked_users').insert([{email:e,reason:'Admin blocked'}]);
-  await supabase.from('users').update({is_blocked:true}).eq('email',e);
-  alert('Blocked: '+e);
+async function blockFn(){ if(!initSupabase()) return; let e=document.getElementById('blockEmail').value.trim(); if(!e){ alert('Enter email'); return; } await supabase.from('blocked_users').insert([{email:e,reason:'Admin blocked'}]); await supabase.from('users').update({is_blocked:true}).eq('email',e); alert('Blocked: '+e); }
+async function loadChatFn(){ if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); if(!ref){ alert('Enter Ref'); return; } let {data}=await supabase.from('chats').select('*').eq('ref',ref).order('created_at',{ascending:true}); document.getElementById('chatWin').innerHTML=(data||[]).map(m=>`<div class="msg ${m.from_email===getEmail()?'me':''}"><b>${m.from_name}:</b> ${m.message}</div>`).join('')||'No messages'; }
+async function sendChatFn(){ if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); let msg=document.getElementById('chatMsg').value.trim(); let email=getEmail(); if(!ref||!msg){ alert('Enter Ref + Message'); return; } await supabase.from('chats').insert([{ref,from_name:localStorage.getItem('troista_name')||email,from_email:email,message:msg}]); document.getElementById('chatMsg').value=''; loadChatFn(); }
+async function askBotFn(){ let q=document.getElementById('botQ').value.trim(); if(!q) return; let reply='Contact Admin.'; try{ if(initSupabase()){ let {data}=await supabase.from('bot_faqs').select('*').eq('is_active',true); let lower=q.toLowerCase(); let found=(data||[]).find(f=>(f.keywords||'').toLowerCase().split(',').some(k=>k&&lower.includes(k.trim()))); if(found) reply=found.answer; await supabase.from('bot_messages').insert([{user_email:getEmail()||'guest',user_message:q,bot_reply:reply,intent:'general'}]); } }catch(e){ reply='Bot Error: '+e.message; } document.getElementById('botAns').innerHTML='🤖 Bot: '+reply; }
+function askBuyerBotFn(){ let q=(document.getElementById('buyerBotQ').value||'').toLowerCase(); if(!q){ alert('Type question'); return; } let reply='Buyer Bot: Ask about Book, Pay, Dashboard, KYC, Flights, Tours.'; if(q.includes('book')) reply='Buyer: Login > Sign Contract > KYC > Book > Pay.'; else if(q.includes('pay')) reply='Buyer: Choose gateway, currency, Mastercard / Transfer / USSD, Pay Now.'; else if(q.includes('flight')) reply='Buyer: Save Travel API first - Name + Link + Key - then Search REAL Flights.'; else if(q.includes('tour')) reply='Buyer: Save Tour API first - Name + Link + Key - then Search REAL Fun Tours for beach, zoo, museum, park, boat.'; else if(q.includes('dashboard')) reply='Buyer: Go to Buyer Dashboard > Load My Dashboard.'; document.getElementById('buyerBotAns').innerHTML='🤖 Buyer Bot: '+reply; }
+function askSellerBotFn(){ let q=(document.getElementById('sellerBotQ').value||'').toLowerCase(); if(!q){ alert('Type question'); return; } let reply='Seller Bot: Ask about List, Contract, Org, KYC, Withdraw.'; if(q.includes('list')) reply='Seller: Login > Sign Contract > KYC > Save Org > Publish Listing.'; else if(q.includes('kyc')) reply='Seller: Go to KYC box > Fill Seller KYC > Submit.'; document.getElementById('sellerBotAns').innerHTML='🏪 Seller Bot: '+reply; }
+function askSupportBotFn(){ let q=(document.getElementById('supportBotQ').value||'').toLowerCase(); if(!q){ alert('Type question'); return; } let reply='Support Bot: Ask about Scam, Emergency, KYC, Refund.'; if(q.includes('scam')||q.includes('fake')) reply='Support: STOP. Do NOT pay. Report Fake Price.'; else if(q.includes('emergency')) reply='Support: 🚨 EMERGENCY - Do NOT pay. Call Admin.'; document.getElementById('supportBotAns').innerHTML='🛡️ Support Bot: '+reply; }
+async function withdrawFn(){ if(!initSupabase()) return; let email=getEmail(); let amt=Number(document.getElementById('wdAmount').value); if(!amt){ alert('Enter Amount'); return; } let {error}=await supabase.from('withdraw_requests').insert([{withdraw_id:'WD-'+Math.floor(1000+Math.random()*9000),seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email,amount:amt,currency:'NGN',status:'PENDING - Admin Review'}]); document.getElementById('wdMsg').innerHTML = error ? '❌ '+error.message : '✅ Withdraw Requested'; }
+function copySQLFn(){ navigator.clipboard.writeText(FULL_SQL); alert('SQL Copied'); }
+async function searchFlightsReal(){
+  let from=document.getElementById('flightFrom').value; let to=document.getElementById('flightTo').value; let date=document.getElementById('flightDate').value; let passengers=Number(document.getElementById('flightPassengers').value||1); let cabin=document.getElementById('flightClass').value||'economy';
+  if(!TRAVEL_LINK && !document.getElementById('travelApiLink').value.trim()){ document.getElementById('flightResults').innerHTML='<p style="color:#c00">❌ No Travel API saved - Go to Travel API box, write Name + Link + Key, click Save, then Search again. No demo.</p>'; return; }
+  document.getElementById('flightResults').innerHTML='<p>⏳ Calling REAL Travel API - '+(TRAVEL_NAME||'Your API')+' - '+from+' → '+to+'...</p>';
+  try{ let offers=await callTravelApiReal(from,to,date,passengers,cabin,false); if(!offers || !offers.length){ document.getElementById('flightResults').innerHTML='<p>No real flights found for '+from+' → '+to+' - Try another date. Real result, not demo.</p>'; return; } document.getElementById('flightApiStatus').innerHTML='✅ Real API - '+(TRAVEL_NAME||'')+' returned '+offers.length+' real offers'; document.getElementById('flightResults').innerHTML=offers.slice(0,20).map((o,i)=>{ let price='', curr='USD', airline='', offerId=''; if(TRAVEL_TYPE==='DUFFEL'){ price=o.total_amount||''; curr=o.total_currency||'USD'; airline=(o.owner&&o.owner.name)||'Airline'; offerId=o.id||''; } else if(TRAVEL_TYPE==='AMADEUS'){ price=(o.price&&o.price.total)||''; curr=(o.price&&o.price.currency)||'USD'; airline=(o.validatingAirlineCodes&&o.validatingAirlineCodes[0])||'Airline'; offerId=o.id||''; } else { price=o.price||o.total_amount||o.amount||''; curr=o.currency||'USD'; airline=o.airline||o.owner||'Airline'; offerId=o.id||''; } let priceNGN = curr==='USD' ? Number(price)*1500 : Number(price); return `<div class="card"><div><b>REAL FLIGHT - ${from} → ${to}</b><p>${airline} - ${date} - ${passengers} pax - ${cabin}</p><p>Offer ID: ${offerId}</p><div class="price">${curr} ${price} - ${convert(priceNGN||0)}</div><button class="btn" onclick="selectBook('Flight ${from} to ${to} - ${airline}',${Math.round(priceNGN||85000)},'flight','')">Book This Real Flight</button></div></div>`; }).join(''); }catch(e){ document.getElementById('flightResults').innerHTML='<p style="color:#c00">❌ Real API Error: '+e.message+'<br>If CORS, tell me, I go add Edge Function.</p>'; }
 }
-async function loadChatFn(){
-  if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); if(!ref){ alert('Enter Ref'); return; }
-  let {data}=await supabase.from('chats').select('*').eq('ref',ref).order('created_at',{ascending:true});
-  document.getElementById('chatWin').innerHTML=(data||[]).map(m=>`<div class="msg ${m.from_email===getEmail()?'me':''}"><b>${m.from_name}:</b> ${m.message}</div>`).join('')||'No messages';
-}
-async function sendChatFn(){
-  if(!initSupabase()) return; let ref=document.getElementById('chatRef').value.trim(); let msg=document.getElementById('chatMsg').value.trim(); let email=getEmail();
-  if(!ref||!msg){ alert('Enter Ref + Message'); return; }
-  await supabase.from('chats').insert([{ref,from_name:localStorage.getItem('troista_name')||email,from_email:email,message:msg}]);
-  document.getElementById('chatMsg').value=''; loadChatFn();
-}
-async function askBotFn(){
-  let q=document.getElementById('botQ').value.trim(); if(!q) return;
-  let reply='Contact Admin. Try: How do I pay? How do I book? Where is my booking?';
-  try{
-    if(initSupabase()){
-      let {data}=await supabase.from('bot_faqs').select('*').eq('is_active',true);
-      let lower=q.toLowerCase();
-      let found=(data||[]).find(f=>(f.keywords||'').toLowerCase().split(',').some(k=>k&&lower.includes(k.trim())));
-      if(found) reply=found.answer;
-      await supabase.from('bot_messages').insert([{user_email:getEmail()||'guest',user_message:q,bot_reply:reply,intent:'general'}]);
-    }
-  }catch(e){ reply='Bot Error: '+e.message; }
-  document.getElementById('botAns').innerHTML='🤖 Bot: '+reply;
-}
-async function withdrawFn(){
-  if(!initSupabase()) return; let email=getEmail(); let amt=Number(document.getElementById('wdAmount').value);
-  if(!amt){ alert('Enter Amount'); return; }
-  let {error}=await supabase.from('withdraw_requests').insert([{withdraw_id:'WD-'+Math.floor(1000+Math.random()*9000),seller_name:localStorage.getItem('troista_name')||'Seller',seller_email:email,amount:amt,currency:'NGN',status:'PENDING - Admin Review'}]);
-  document.getElementById('wdMsg').innerHTML = error ? '❌ '+error.message : '✅ Withdraw Requested - Admin will review';
-}
-function copySQLFn(){ navigator.clipboard.writeText(FULL_SQL); alert('CODE 2 Copied'); }
+function getInsuranceQuote(){ let from=document.getElementById('insFrom').value; let to=document.getElementById('insTo').value; let type=document.getElementById('insType').value; document.getElementById('insuranceResults').innerHTML = '<p><b>'+type+' - '+from+' → '+to+'</b><br>Quote: '+convert(15000)+'<br>Covers: Flight Cancel + Bag Lost + Medical</p>'; }
+function submitTestimonyPro(){ let n=document.getElementById('testiName').value.trim(); let t=document.getElementById('testiText').value.trim(); if(!n||!t){ alert('Enter Name + Testimony'); return; } document.getElementById('testiList').innerHTML = '<div><b>'+n+'</b><br>'+t+'<br>⭐⭐⭐⭐⭐</div>' + document.getElementById('testiList').innerHTML; alert('Testimony Posted. Thank you '+n); document.getElementById('testiName').value=''; document.getElementById('testiText').value=''; }
+function emergencyAlert(){ alert('🚨 EMERGENCY - Do NOT pay. Do NOT give documents.'); }
+
 const FULL_SQL = `CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-DROP TABLE IF EXISTS bot_messages CASCADE; DROP TABLE IF EXISTS bot_faqs CASCADE; DROP TABLE IF EXISTS exchange_rates CASCADE; DROP TABLE IF EXISTS payments CASCADE; DROP TABLE IF EXISTS chats CASCADE; DROP TABLE IF EXISTS notifications CASCADE; DROP TABLE IF EXISTS withdraw_requests CASCADE; DROP TABLE IF EXISTS price_reports CASCADE; DROP TABLE IF EXISTS viewings CASCADE; DROP TABLE IF EXISTS blocked_users CASCADE; DROP TABLE IF EXISTS contracts CASCADE; DROP TABLE IF EXISTS seller_org CASCADE; DROP TABLE IF EXISTS insurance CASCADE; DROP TABLE IF EXISTS flights CASCADE; DROP TABLE IF EXISTS bookings CASCADE; DROP TABLE IF EXISTS cars CASCADE; DROP TABLE IF EXISTS listings CASCADE; DROP TABLE IF EXISTS tours CASCADE; DROP TABLE IF EXISTS testimonies CASCADE; DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS kyc CASCADE; DROP TABLE IF EXISTS bot_messages CASCADE; DROP TABLE IF EXISTS bot_faqs CASCADE; DROP TABLE IF EXISTS exchange_rates CASCADE; DROP TABLE IF EXISTS payments CASCADE; DROP TABLE IF EXISTS chats CASCADE; DROP TABLE IF EXISTS notifications CASCADE; DROP TABLE IF EXISTS withdraw_requests CASCADE; DROP TABLE IF EXISTS price_reports CASCADE; DROP TABLE IF EXISTS viewings CASCADE; DROP TABLE IF EXISTS blocked_users CASCADE; DROP TABLE IF EXISTS contracts CASCADE; DROP TABLE IF EXISTS seller_org CASCADE; DROP TABLE IF EXISTS insurance CASCADE; DROP TABLE IF EXISTS flights CASCADE; DROP TABLE IF EXISTS bookings CASCADE; DROP TABLE IF EXISTS cars CASCADE; DROP TABLE IF EXISTS listings CASCADE; DROP TABLE IF EXISTS tours CASCADE; DROP TABLE IF EXISTS testimonies CASCADE; DROP TABLE IF EXISTS users CASCADE;
 CREATE TABLE users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, phone TEXT, role TEXT NOT NULL DEFAULT 'buyer', is_blocked BOOLEAN NOT NULL DEFAULT false, admin_password_set BOOLEAN NOT NULL DEFAULT false, is_admin_locked BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT users_role_check CHECK (role IN ('buyer','seller','admin')));
+CREATE TABLE kyc (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT NOT NULL, user_type TEXT NOT NULL DEFAULT 'buyer', full_name TEXT NOT NULL, nin TEXT NOT NULL, id_type TEXT NOT NULL DEFAULT 'NIN', id_number TEXT NOT NULL, selfie_url TEXT, address TEXT, cac_number TEXT, org_name TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT kyc_user_type_check CHECK (user_type IN ('buyer','seller')), CONSTRAINT kyc_status_check CHECK (status IN ('PENDING','APPROVED','REJECTED')), CONSTRAINT kyc_email_type_unique UNIQUE (user_email, user_type));
 CREATE TABLE seller_org (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT UNIQUE NOT NULL, org_name TEXT NOT NULL, account_name TEXT NOT NULL, account_number TEXT, bank_name TEXT, name_match BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT seller_name_equals_account CHECK (lower(trim(org_name)) = lower(trim(account_name))));
 CREATE TABLE contracts (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_email TEXT NOT NULL, contract_type TEXT NOT NULL, signed BOOLEAN NOT NULL DEFAULT false, signed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT contracts_type_check CHECK (contract_type IN ('BUYER','SELLER')), CONSTRAINT contracts_user_type_unique UNIQUE (user_email, contract_type));
 CREATE TABLE tours (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT NOT NULL, country TEXT, place TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', img_url TEXT, is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -355,8 +395,8 @@ CREATE TABLE cars (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), car_id TEXT UN
 CREATE TABLE testimonies (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT, text TEXT, is_approved BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE exchange_rates (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), currency TEXT UNIQUE NOT NULL, rate_to_usd NUMERIC NOT NULL, symbol TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 INSERT INTO exchange_rates (currency, rate_to_usd, symbol) VALUES ('NGN', 1500, '₦'), ('USD', 1, '$'), ('EUR', 0.92, '€'), ('GBP', 0.79, '£'), ('GHS', 15.5, '₵'), ('KES', 130, 'KSh'), ('ZAR', 18.5, 'R'), ('CAD', 1.36, 'C$');
-CREATE TABLE bookings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, title TEXT NOT NULL, booking_type TEXT NOT NULL DEFAULT 'house', price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', price_usd NUMERIC, status TEXT NOT NULL DEFAULT 'CONFIRMED - Paid On App - Admin Sends To Seller', buyer_name TEXT, buyer_email TEXT NOT NULL, buyer_phone TEXT, seller_name TEXT, seller_email TEXT, from_city TEXT, to_city TEXT, travel_date DATE, guests INT NOT NULL DEFAULT 1, contract_accepted BOOLEAN NOT NULL DEFAULT true, admin_sent_to_seller BOOLEAN NOT NULL DEFAULT false, admin_sent_at TIMESTAMPTZ, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT bookings_type_check CHECK (booking_type IN ('house','car','flight','tour','insurance')), CONSTRAINT bookings_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT bookings_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE')), CONSTRAINT bookings_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT bookings_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT bookings_pay_status_check CHECK (payment_status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
-CREATE TABLE payments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), booking_ref TEXT NOT NULL, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, buyer_email TEXT NOT NULL, seller_email TEXT, amount NUMERIC NOT NULL, currency TEXT NOT NULL DEFAULT 'NGN', amount_usd NUMERIC, payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, status TEXT NOT NULL DEFAULT 'PENDING', paystack_response JSONB, paypal_response JSONB, stripe_response JSONB, verified BOOLEAN NOT NULL DEFAULT false, verified_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT payments_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE')), CONSTRAINT payments_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT payments_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT payments_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT payments_status_check CHECK (status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
+CREATE TABLE bookings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, title TEXT NOT NULL, booking_type TEXT NOT NULL DEFAULT 'house', price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', price_usd NUMERIC, status TEXT NOT NULL DEFAULT 'CONFIRMED - Paid On App - Admin Sends To Seller', buyer_name TEXT, buyer_email TEXT NOT NULL, buyer_phone TEXT, seller_name TEXT, seller_email TEXT, from_city TEXT, to_city TEXT, travel_date DATE, guests INT NOT NULL DEFAULT 1, contract_accepted BOOLEAN NOT NULL DEFAULT true, admin_sent_to_seller BOOLEAN NOT NULL DEFAULT false, admin_sent_at TIMESTAMPTZ, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT bookings_type_check CHECK (booking_type IN ('house','car','flight','tour','insurance')), CONSTRAINT bookings_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT bookings_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE','FLUTTERWAVE')), CONSTRAINT bookings_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT bookings_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT bookings_pay_status_check CHECK (payment_status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
+CREATE TABLE payments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), booking_ref TEXT NOT NULL, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, paypal_order_id TEXT, stripe_payment_id TEXT, buyer_email TEXT NOT NULL, seller_email TEXT, amount NUMERIC NOT NULL, currency TEXT NOT NULL DEFAULT 'NGN', amount_usd NUMERIC, payment_method TEXT NOT NULL DEFAULT 'CARD', card_type TEXT, status TEXT NOT NULL DEFAULT 'PENDING', paystack_response JSONB, paypal_response JSONB, stripe_response JSONB, verified BOOLEAN NOT NULL DEFAULT false, verified_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), CONSTRAINT payments_gateway_check CHECK (gateway IN ('PAYSTACK','PAYPAL','STRIPE','FLUTTERWAVE')), CONSTRAINT payments_currency_check CHECK (currency IN ('NGN','USD','EUR','GBP','GHS','KES','ZAR','CAD')), CONSTRAINT payments_method_check CHECK (payment_method IN ('CARD','BANK_TRANSFER','USSD','PAYPAL','STRIPE')), CONSTRAINT payments_card_check CHECK (card_type IS NULL OR card_type IN ('MASTERCARD','VERVE','VISA','AMEX')), CONSTRAINT payments_status_check CHECK (status IN ('PENDING','SUCCESS','FAILED','REFUNDED')));
 CREATE TABLE flights (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, from_code TEXT, to_code TEXT, airline TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', travel_date DATE, passengers INT NOT NULL DEFAULT 1, cabin_class TEXT NOT NULL DEFAULT 'economy', status TEXT NOT NULL DEFAULT 'CONFIRMED - Paid On App', buyer_email TEXT, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE insurance (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ref TEXT UNIQUE NOT NULL, insurance_type TEXT, from_city TEXT, to_city TEXT, price NUMERIC NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'NGN', status TEXT NOT NULL DEFAULT 'CONFIRMED - Insurance Active', buyer_email TEXT, gateway TEXT NOT NULL DEFAULT 'PAYSTACK', paystack_ref TEXT, payment_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE viewings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), viewing_id TEXT UNIQUE, listing_id TEXT, title TEXT, buyer_name TEXT, buyer_email TEXT, seller_email TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -372,8 +412,8 @@ INSERT INTO storage.buckets (id, name, public) VALUES ('certificates','certifica
 INSERT INTO storage.buckets (id, name, public) VALUES ('blog-photos','blog-photos', true) ON CONFLICT (id) DO UPDATE SET public = true;
 INSERT INTO storage.buckets (id, name, public) VALUES ('listing-photos','listing-photos', true) ON CONFLICT (id) DO UPDATE SET public = true;
 INSERT INTO storage.buckets (id, name, public) VALUES ('marketplace-media','marketplace-media', true) ON CONFLICT (id) DO UPDATE SET public = true;
-ALTER TABLE users ENABLE ROW LEVEL SECURITY; ALTER TABLE seller_org ENABLE ROW LEVEL SECURITY; ALTER TABLE contracts ENABLE ROW LEVEL SECURITY; ALTER TABLE tours ENABLE ROW LEVEL SECURITY; ALTER TABLE listings ENABLE ROW LEVEL SECURITY; ALTER TABLE cars ENABLE ROW LEVEL SECURITY; ALTER TABLE testimonies ENABLE ROW LEVEL SECURITY; ALTER TABLE exchange_rates ENABLE ROW LEVEL SECURITY; ALTER TABLE bookings ENABLE ROW LEVEL SECURITY; ALTER TABLE payments ENABLE ROW LEVEL SECURITY; ALTER TABLE flights ENABLE ROW LEVEL SECURITY; ALTER TABLE insurance ENABLE ROW LEVEL SECURITY; ALTER TABLE viewings ENABLE ROW LEVEL SECURITY; ALTER TABLE price_reports ENABLE ROW LEVEL SECURITY; ALTER TABLE withdraw_requests ENABLE ROW LEVEL SECURITY; ALTER TABLE chats ENABLE ROW LEVEL SECURITY; ALTER TABLE notifications ENABLE ROW LEVEL SECURITY; ALTER TABLE blocked_users ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_faqs ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_messages ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "tours_select" ON tours FOR SELECT USING (true); CREATE POLICY "tours_insert" ON tours FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "listings_select" ON listings FOR SELECT USING (true); CREATE POLICY "listings_insert" ON listings FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "cars_select" ON cars FOR SELECT USING (true); CREATE POLICY "cars_insert" ON cars FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "testimonies_select" ON testimonies FOR SELECT USING (true); CREATE POLICY "testimonies_insert" ON testimonies FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "rates_select" ON exchange_rates FOR SELECT USING (true); CREATE POLICY "users_all" ON users FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "seller_org_all" ON seller_org FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "contracts_all" ON contracts FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bookings_all" ON bookings FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "payments_all" ON payments FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "flights_all" ON flights FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "insurance_all" ON insurance FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "viewings_all" ON viewings FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "price_reports_all" ON price_reports FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "withdraw_all" ON withdraw_requests FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "chats_all" ON chats FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "notifications_all" ON notifications FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "blocked_all" ON blocked_users FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bot_faqs_all" ON bot_faqs FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "bot_messages_all" ON bot_messages FOR ALL USING ((select auth.role()) = 'authenticated') WITH CHECK ((select auth.role()) = 'authenticated');
+ALTER TABLE users ENABLE ROW LEVEL SECURITY; ALTER TABLE kyc ENABLE ROW LEVEL SECURITY; ALTER TABLE seller_org ENABLE ROW LEVEL SECURITY; ALTER TABLE contracts ENABLE ROW LEVEL SECURITY; ALTER TABLE tours ENABLE ROW LEVEL SECURITY; ALTER TABLE listings ENABLE ROW LEVEL SECURITY; ALTER TABLE cars ENABLE ROW LEVEL SECURITY; ALTER TABLE testimonies ENABLE ROW LEVEL SECURITY; ALTER TABLE exchange_rates ENABLE ROW LEVEL SECURITY; ALTER TABLE bookings ENABLE ROW LEVEL SECURITY; ALTER TABLE payments ENABLE ROW LEVEL SECURITY; ALTER TABLE flights ENABLE ROW LEVEL SECURITY; ALTER TABLE insurance ENABLE ROW LEVEL SECURITY; ALTER TABLE viewings ENABLE ROW LEVEL SECURITY; ALTER TABLE price_reports ENABLE ROW LEVEL SECURITY; ALTER TABLE withdraw_requests ENABLE ROW LEVEL SECURITY; ALTER TABLE chats ENABLE ROW LEVEL SECURITY; ALTER TABLE notifications ENABLE ROW LEVEL SECURITY; ALTER TABLE blocked_users ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_faqs ENABLE ROW LEVEL SECURITY; ALTER TABLE bot_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "tours_select" ON tours FOR SELECT USING (true); CREATE POLICY "tours_insert" ON tours FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "listings_select" ON listings FOR SELECT USING (true); CREATE POLICY "listings_insert" ON listings FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "cars_select" ON cars FOR SELECT USING (true); CREATE POLICY "cars_insert" ON cars FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "testimonies_select" ON testimonies FOR SELECT USING (true); CREATE POLICY "testimonies_insert" ON testimonies FOR INSERT WITH CHECK ((select auth.role()) = 'authenticated'); CREATE POLICY "rates_select" ON exchange_rates FOR SELECT USING (true); CREATE POLICY "users_all" ON users FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "kyc_all" ON kyc FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "seller_org_all" ON seller_org FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "contracts_all" ON contracts FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "bookings_all" ON bookings FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "payments_all" ON payments FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "flights_all" ON flights FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "insurance_all" ON insurance FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "viewings_all" ON viewings FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "price_reports_all" ON price_reports FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "withdraw_all" ON withdraw_requests FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "chats_all" ON chats FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "notifications_all" ON notifications FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "blocked_all" ON blocked_users FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "bot_faqs_all" ON bot_faqs FOR ALL USING (true) WITH CHECK (true); CREATE POLICY "bot_messages_all" ON bot_messages FOR ALL USING (true) WITH CHECK (true);
 DROP POLICY IF EXISTS "storage_kyc_documents" ON storage.objects; DROP POLICY IF EXISTS "storage_certificates" ON storage.objects; DROP POLICY IF EXISTS "storage_blog_select" ON storage.objects; DROP POLICY IF EXISTS "storage_blog_insert" ON storage.objects; DROP POLICY IF EXISTS "storage_listings_select" ON storage.objects; DROP POLICY IF EXISTS "storage_listings_insert" ON storage.objects; DROP POLICY IF EXISTS "storage_marketplace_select" ON storage.objects; DROP POLICY IF EXISTS "storage_marketplace_insert" ON storage.objects;
 CREATE POLICY "storage_kyc_documents" ON storage.objects FOR ALL USING (bucket_id = 'kyc-documents' AND (select auth.role()) = 'authenticated') WITH CHECK (bucket_id = 'kyc-documents' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_certificates" ON storage.objects FOR ALL USING (bucket_id = 'certificates' AND (select auth.role()) = 'authenticated') WITH CHECK (bucket_id = 'certificates' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_blog_select" ON storage.objects FOR SELECT USING (bucket_id = 'blog-photos'); CREATE POLICY "storage_blog_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'blog-photos' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_listings_select" ON storage.objects FOR SELECT USING (bucket_id = 'listing-photos'); CREATE POLICY "storage_listings_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'listing-photos' AND (select auth.role()) = 'authenticated'); CREATE POLICY "storage_marketplace_select" ON storage.objects FOR SELECT USING (bucket_id = 'marketplace-media'); CREATE POLICY "storage_marketplace_insert" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'marketplace-media' AND (select auth.role()) = 'authenticated');
 DO $$ DECLARE f record; BEGIN FOR f IN SELECT oid::regprocedure AS func FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND prokind = 'f' LOOP BEGIN EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', f.func); EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; END $$;
@@ -381,7 +421,7 @@ INSERT INTO tours (title, country, place, price, currency, img_url) VALUES ('Dub
 INSERT INTO testimonies (name, text) VALUES ('Amara O.', 'Booked a house in Lagos. Admin sent my booking to seller in 1 hour. Very smooth.'), ('Chidi K.', 'My car booking was paid with Mastercard via Paystack. No fake price.');
 INSERT INTO listings (listing_id, type, title, place, price, currency, img_url, seller_name, seller_email) VALUES ('LST-1001', 'house', '2 Bedroom Flat Lekki', 'Lekki, Lagos', 500000, 'NGN', 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800', 'Lekki Homes', 'seller@travel.com'), ('LST-1002', 'house', '3 Bedroom Duplex Abuja', 'Wuse 2, Abuja', 900000, 'NGN', 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800', 'Abuja Homes', 'seller@travel.com');
 INSERT INTO cars (car_id, title, place, price, currency, img_url, seller_name, seller_email) VALUES ('CAR-1001', 'Toyota Camry 2022', 'Abuja', 25000000, 'NGN', 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800', 'Abuja Cars', 'car@travel.com'), ('CAR-1002', 'Lexus RX 350', 'Lagos', 45000000, 'NGN', 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800', 'Lagos Cars', 'car@travel.com');
-INSERT INTO bot_faqs (question, answer, keywords) VALUES ('How do I pay?', 'You can pay with Mastercard, Verve, Visa via Paystack, or Bank Transfer via Paystack, or PayPal / Stripe for international. You can pay in NGN, USD, EUR, GBP, GHS, KES.', 'pay,payment,mastercard,verve,visa,transfer,paystack,paypal,stripe,currency'), ('How do I book a house?', 'Login as Buyer > Sign Buyer Contract > Click Book > Choose Card / Transfer > Pay > You get Ref e.g BK-1234 > Admin sends to seller.', 'book,house,booking'), ('Where is my booking?', 'Go to My Bookings > Enter your Ref e.g BK-1234 > You will see status.', 'booking,ref,where,status'), ('What currencies do you accept?', 'We accept NGN, USD, EUR, GBP, GHS, KES, ZAR, CAD. Price converts automatically.', 'currency,ngn,usd,eur,gbp,dollar,naira');
+INSERT INTO bot_faqs (question, answer, keywords) VALUES ('How do I pay?', 'You can pay with Mastercard, Verve, Visa via Paystack, Flutterwave, PayPal, Stripe. Card, Bank Transfer, USSD. Currencies NGN, USD, EUR, GBP, GHS, KES, ZAR, CAD.', 'pay,payment,mastercard,verve,visa,transfer,paystack,paypal,stripe,flutterwave,currency'), ('How do I book a house?', 'Login as Buyer > Sign Buyer Contract > Do Buyer KYC > Click Book > Choose Card / Transfer > Pay > You get Ref e.g BK-1234 > Admin sends to seller.', 'book,house,booking'), ('Where is my booking?', 'Go to Buyer Dashboard > Load My Dashboard, or Book box > Enter your Ref e.g BK-1234 > You will see status.', 'booking,ref,where,status'), ('What currencies do you accept?', 'We accept NGN, USD, EUR, GBP, GHS, KES, ZAR, CAD. Price converts automatically.', 'currency,ngn,usd,eur,gbp,dollar,naira');
 INSERT INTO payments (booking_ref, gateway, paystack_ref, buyer_email, seller_email, amount, currency, amount_usd, payment_method, card_type, status, verified) VALUES ('BK-1001', 'PAYSTACK', 'PAY-TEST-1001', 'buyer@test.com', 'seller@travel.com', 500000, 'NGN', 333.33, 'CARD', 'MASTERCARD', 'SUCCESS', true);
 INSERT INTO users (name, email, phone, role, admin_password_set, is_admin_locked) VALUES ('YOUR-NAME', 'YOUR-GMAIL@gmail.com', '+2348000000000', 'admin', true, true) ON CONFLICT (email) DO UPDATE SET role = 'admin', name = EXCLUDED.name, admin_password_set = true, is_admin_locked = true;
 UPDATE users SET role = 'admin', admin_password_set = true WHERE email = 'YOUR-GMAIL@gmail.com';
@@ -389,10 +429,28 @@ INSERT INTO contracts (user_email, contract_type, signed, signed_at) VALUES ('YO
 INSERT INTO contracts (user_email, contract_type, signed, signed_at) VALUES ('YOUR-GMAIL@gmail.com', 'SELLER', true, now()) ON CONFLICT (user_email, contract_type) DO UPDATE SET signed = true, signed_at = now();
 SELECT id, name, email, role, admin_password_set, is_admin_locked, created_at FROM users WHERE email = 'YOUR-GMAIL@gmail.com';
 `;
-document.getElementById('sqlCode').innerText = FULL_SQL;
+
+document.getElementById('sqlCode').textContent = FULL_SQL;
 document.getElementById('sbUrl').value = SUPABASE_URL;
 document.getElementById('sbKey').value = SUPABASE_KEY;
-if(SUPABASE_URL) { initSupabase(); loadAll(); } else { document.getElementById('connMsg').innerHTML = '❌ Paste Supabase URL + Key in Part 1'; }
+document.getElementById('email').value = localStorage.getItem('troista_email') || '';
+document.getElementById('name').value = localStorage.getItem('troista_name') || '';
+if(document.getElementById('paystackKey')) document.getElementById('paystackKey').value = localStorage.getItem('troista_paystack_key') || '';
+if(document.getElementById('paypalClientId')) document.getElementById('paypalClientId').value = localStorage.getItem('troista_paypal_client') || '';
+if(document.getElementById('stripeKey')) document.getElementById('stripeKey').value = localStorage.getItem('troista_stripe_key') || '';
+if(document.getElementById('stripeLink')) document.getElementById('stripeLink').value = localStorage.getItem('troista_stripe_link') || '';
+if(document.getElementById('flutterKey')) document.getElementById('flutterKey').value = localStorage.getItem('troista_flutter_key') || '';
+if(document.getElementById('travelApiName')) document.getElementById('travelApiName').value = TRAVEL_NAME || '';
+if(document.getElementById('travelApiLink')) document.getElementById('travelApiLink').value = TRAVEL_LINK || '';
+if(document.getElementById('travelApiKey')) document.getElementById('travelApiKey').value = TRAVEL_KEY || '';
+if(document.getElementById('travelApiType')) document.getElementById('travelApiType').value = TRAVEL_TYPE || 'DUFFEL';
+if(document.getElementById('tourApiName')) document.getElementById('tourApiName').value = TOUR_NAME || '';
+if(document.getElementById('tourApiLink')) document.getElementById('tourApiLink').value = TOUR_LINK || '';
+if(document.getElementById('tourApiKey')) document.getElementById('tourApiKey').value = TOUR_KEY || '';
+if(document.getElementById('tourApiType')) document.getElementById('tourApiType').value = TOUR_TYPE || 'VIATOR';
+if(PAYPAL_CLIENT) loadPaypalSdkFn();
+updateGaStatus();
+window.addEventListener('load', function(){ initSupabase(); checkGoogleSessionFn(); updateGaStatus(); loadAll(); });
 </script>
 </body>
 </html>
