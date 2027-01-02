@@ -827,8 +827,8 @@
   const DEFAULT_CARD_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 800 450'><rect width='800' height='450' fill='%2307142b'/><rect x='60' y='130' width='680' height='210' rx='16' fill='%230d254c' stroke='%23febb02' stroke-width='4'/><text x='400' y='235' font-size='30' font-weight='bold' text-anchor='middle' fill='%23febb02' font-family='Arial'>TROISTA TRAVEL</text></svg>";
 
   function hasValidSupabase() {
-    return typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://') &&
-      typeof SUPABASE_ANON_KEY === 'string' && !SUPABASE_ANON_KEY.includes('YOUR_') &&
+    return typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://ydroqzlcrfzfykdzvdvb.supabase.co') &&
+      typeof SUPABASE_ANON_KEY === 'string' && !SUPABASE_ANON_KEY.includes('sb_publishable_Yzh47z7qXdbNiC2LAUcZ6Q_sBxBbshh') &&
       window.supabase && typeof window.supabase.createClient === 'function';
   }
   const supabase = hasValidSupabase() ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
