@@ -1766,7 +1766,8 @@
     loadAll();
     initMap();
   });
-    // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & DEMO PHOTO UPGRADE
+    <script>
+  // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & DEMO PHOTO UPGRADE
   (function applyVercelImageFix() {
     if (!document.querySelector('meta[name="referrer"]')) {
       const m = document.createElement('meta');
@@ -1783,13 +1784,58 @@
     fixImgs();
     new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
 
-    if (Array.isArray(DEMO_STAYS)) {
+    if (typeof DEMO_STAYS !== 'undefined' && Array.isArray(DEMO_STAYS)) {
       if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = 'https://unsplash.com';
       if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = 'https://unsplash.com';
     }
-    if (Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
+    if (typeof DEMO_CARS !== 'undefined' && Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
       DEMO_CARS[0].img_url = 'https://unsplash.com';
     }
+  })();
+
+  // PART 4F: SUPABASE AVATAR UPLOAD & STORAGE SYNC
+  (function initSupabaseAvatarSync() {
+    // Uses your existing supabase client if already defined, otherwise initializes one
+    const sb = window.supabaseClient || (
+      typeof supabase !== 'undefined' && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
+        ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null
+    );
+
+    if (!sb) return;
+
+    window.uploadAvatarToSupabase = async function (file, userId, targetImgSelector = '.avatar, #avatarPreview') {
+      if (!file) throw new Error('No avatar file selected');
+
+      const cleanName = file.name.replace(/\s+/g, '_');
+      const filePath = `${userId || 'guest'}_${Date.now()}_${cleanName}`;
+
+      const { error: uploadError } = await sb.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = sb.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const publicUrl = urlData.publicUrl;
+
+      if (userId) {
+        const { error: dbError } = await sb
+          .from('profiles')
+          .upsert({ id: userId, avatar_url: publicUrl });
+        if (dbError) throw dbError;
+      }
+
+      document.querySelectorAll(targetImgSelector).forEach(img => {
+        img.src = publicUrl;
+        img.referrerPolicy = 'no-referrer';
+      });
+
+      return publicUrl;
+    };
   })();
 </script>
 </body>
