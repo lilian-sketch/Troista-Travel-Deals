@@ -7,17 +7,14 @@
   <title>Troista Travel | Travel, Stays, Property & Experiences</title>
   <meta name="description" content="Troista Travel (Kuje, Abuja, Nigeria) — Book hotels, houses, car rentals, flights, tours, and travel experiences on-app." />
   <meta name="robots" content="index, follow" />
-  <link rel="icon" id="siteFavicon" href="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2307142b' stroke='%23d4af37' stroke-width='4'/><text x='32' y='41' font-size='28' font-weight='bold' text-anchor='middle' fill='%23f5c542' font-family='Arial'>T</text></svg>" />
-
-  <link rel="stylesheet" href="https://unpkg.com"
+    <link rel="stylesheet" href="https://unpkg.com"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://jsdelivr.net"></script>
   <script src="https://paystack.co"></script>
   <script src="https://flutterwave.com"></script>
   <script src="https://unpkg.com"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-  <style>
+<style>
     :root {
       --navy:#07172e; --navy-mid:#102b4d; --gold:#d7b66a;
       --gold-bright:#e8c878; --ash:#f3f5f7; --ash-border:#e1e6ec;
@@ -815,7 +812,7 @@
   // =========================================================================
   const SUPABASE_URL = 'https://ydroqzlcrfzfykdzvdvb.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Yzh47z7qXdbNiC2LAUcZ6Q_sBxBbshh';
-  const EDGE_URL = 'https://ydroqzlcrfzfykdzvdvb.supabase.co/functions/v1/super-api';
+  const EDGE_URL = 'https://ydroqzlcrfzfykdzvdvb.supabase.co';
   const BLOGGER_BASE = 'https://blogspot.com';
   const LOGO_URL = '';
 
@@ -1766,168 +1763,54 @@
     loadAll();
     initMap();
   });
-   <script>
-  // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & REAL SELF-CONTAINED IMAGES
-  (function applyVercelImageFix() {
-    if (!document.querySelector('meta[name="referrer"]')) {
-      const m = document.createElement('meta');
-      m.name = 'referrer';
-      m.content = 'no-referrer';
-      document.head.appendChild(m);
-    }
+     // PART 4E: SITE URL, VISUAL ARTWORK & LISTING RENDER FIX
+  const SITE_URL = 'https://troista-travel-deals.vercel.app/';
 
-    const svgData = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
+  (function applyTroistaVisuals() {
+    const svgImg = (body) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://w3.org" viewBox="0 0 800 480">${body}</svg>`
+    );
 
-    const REAL_PHOTOS = {
-      resort: svgData(`
-        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
-          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
-          <rect width="800" height="320" fill="url(#sky)"/>
-          <circle cx="650" cy="90" r="45" fill="#fde047"/>
-          <rect y="320" width="800" height="80" fill="#0ea5e9"/>
-          <rect y="400" width="800" height="100" fill="#fcd34d"/>
-          <rect x="140" y="180" width="320" height="160" rx="8" fill="#ffffff"/>
-          <polygon points="120,180 300,100 480,180" fill="#0f172a"/>
-          <rect x="260" y="250" width="80" height="90" fill="#0284c7"/>
-          <text x="400" y="458" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">Lekki Beachfront Resort &amp; Pool</text>
-        </svg>`),
-      house: svgData(`
-        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
-          <rect width="800" height="360" fill="#1e293b"/>
-          <rect y="360" width="800" height="140" fill="#15803d"/>
-          <rect x="180" y="190" width="440" height="190" rx="6" fill="#f8fafc"/>
-          <polygon points="150,190 400,85 650,190" fill="#febb02"/>
-          <rect x="230" y="230" width="90" height="80" fill="#38bdf8"/>
-          <rect x="480" y="230" width="90" height="80" fill="#38bdf8"/>
-          <rect x="365" y="260" width="70" height="120" fill="#0f172a"/>
-          <text x="400" y="445" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Luxury Duplex &amp; Smart Home</text>
-        </svg>`),
-      car: svgData(`
-        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
-          <rect width="800" height="350" fill="#0f172a"/>
-          <rect y="350" width="800" height="150" fill="#334155"/>
-          <path d="M160 310 L210 220 L520 220 L620 280 L660 310 L660 350 L140 350 Z" fill="#e11d48"/>
-          <polygon points="230,235 360,235 360,280 205,280" fill="#bae6fd"/>
-          <polygon points="380,235 505,235 575,280 380,280" fill="#bae6fd"/>
-          <circle cx="240" cy="350" r="46" fill="#090d16"/><circle cx="240" cy="350" r="22" fill="#94a3b8"/>
-          <circle cx="560" cy="350" r="46" fill="#090d16"/><circle cx="560" cy="350" r="22" fill="#94a3b8"/>
-          <text x="400" y="450" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#f8fafc" text-anchor="middle">Executive VIP Chauffeur Fleet</text>
-        </svg>`),
-      paris: svgData(`
-        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
-          <rect width="800" height="400" fill="#312e81"/>
-          <rect y="400" width="800" height="100" fill="#1e1b4b"/>
-          <polygon points="400,60 310,400 355,400 400,190 445,400 490,400" fill="#febb02"/>
-          <rect x="345" y="260" width="110" height="16" fill="#f59e0b"/>
-          <rect x="325" y="330" width="150" height="18" fill="#f59e0b"/>
-          <text x="400" y="458" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Paris Eiffel Tower &amp; Flight Tour</text>
-        </svg>`),
-      avatar: svgData(`
-        <svg xmlns="http://w3.org" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="100" fill="#0ea5e9"/>
-          <circle cx="100" cy="76" r="36" fill="#fde68a"/>
-          <path d="M40 182 C40 136 160 136 160 182 Z" fill="#0f172a"/>
-          <circle cx="88" cy="72" r="4" fill="#0f172a"/>
-          <circle cx="112" cy="72" r="4" fill="#0f172a"/>
-          <path d="M88 88 Q100 98 112 88" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
-        </svg>`)
+    const ART = {
+      lekki: svgImg('<rect width="800" height="310" fill="#0284c7"/><circle cx="660" cy="80" r="42" fill="#fde047"/><rect y="310" width="800" height="80" fill="#0ea5e9"/><rect y="390" width="800" height="90" fill="#fcd34d"/><rect x="160" y="170" width="320" height="150" rx="10" fill="#fff"/><polygon points="140,170 320,95 500,170" fill="#07172e"/><text x="400" y="445" font-size="24" font-weight="bold" fill="#07172e" text-anchor="middle" font-family="Arial">Lekki Beachfront Resort</text>'),
+      porsche: svgImg('<rect width="800" height="340" fill="#07172e"/><rect y="340" width="800" height="140" fill="#1e293b"/><path d="M160 300 L220 215 L530 215 L630 275 L660 300 L660 340 L140 340 Z" fill="#d7b66a"/><circle cx="240" cy="340" r="42" fill="#0f172a"/><circle cx="560" cy="340" r="42" fill="#0f172a"/><text x="400" y="435" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">Executive Porsche Chauffeur</text>'),
+      paris: svgImg('<rect width="800" height="380" fill="#1e1b4b"/><rect y="380" width="800" height="100" fill="#0f172a"/><polygon points="400,55 315,380 355,380 400,185 445,380 485,380" fill="#e8c878"/><text x="400" y="440" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">Paris Eiffel Tower Tour</text>'),
+      hotel: svgImg('<rect width="800" height="480" fill="#102b4d"/><rect x="170" y="110" width="460" height="270" rx="12" fill="#fff"/><rect x="210" y="150" width="75" height="65" fill="#38bdf8"/><rect x="360" y="150" width="75" height="65" fill="#38bdf8"/><rect x="510" y="150" width="75" height="65" fill="#38bdf8"/><text x="400" y="435" font-size="24" font-weight="bold" fill="#e8c878" text-anchor="middle" font-family="Arial">Abuja Luxury Suites</text>'),
+      house: svgImg('<rect width="800" height="350" fill="#1e293b"/><rect y="350" width="800" height="130" fill="#167447"/><rect x="190" y="185" width="420" height="175" fill="#f8fafc"/><polygon points="160,185 400,85 640,185" fill="#d7b66a"/><text x="400" y="430" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">Guzape 4-Bed Smart Duplex</text>')
     };
 
-    const isBrokenRootUrl = (src) => {
-      if (!src) return true;
-      const clean = src.replace(/\/+$/, '');
-      return (
-        clean === 'https://unsplash.com' ||
-        clean === 'https://unsplash.com' ||
-        clean === 'https://dicebear.com' ||
-        clean === 'https://dicebear.com'
-      );
-    };
-
-    const fixImgs = () => {
-      document.querySelectorAll('img').forEach(img => {
-        img.referrerPolicy = 'no-referrer';
-        const src = img.getAttribute('src') || '';
-        if (isBrokenRootUrl(src)) {
-          const alt = (img.alt || '').toLowerCase();
-          if (alt.includes('car') || alt.includes('porsche')) img.src = REAL_PHOTOS.car;
-          else if (alt.includes('paris') || alt.includes('tour')) img.src = REAL_PHOTOS.paris;
-          else if (alt.includes('house') || alt.includes('duplex')) img.src = REAL_PHOTOS.house;
-          else if (alt.includes('avatar') || alt.includes('profile')) img.src = REAL_PHOTOS.avatar;
-          else if (!alt.includes('qr') && !alt.includes('logo')) img.src = REAL_PHOTOS.resort;
-        }
-      });
-    };
-
-    fixImgs();
-    new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
-
-    if (typeof DEMO_STAYS !== 'undefined' && Array.isArray(DEMO_STAYS)) {
-      if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = REAL_PHOTOS.resort;
-      if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = REAL_PHOTOS.house;
-    }
-    if (typeof DEMO_CARS !== 'undefined' && Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
-      DEMO_CARS[0].img_url = REAL_PHOTOS.car;
+    const hero = document.querySelector('.hero');
+    if (hero) {
+      hero.style.backgroundImage = `linear-gradient(90deg, rgba(4,17,36,0.92) 0%, rgba(4,17,36,0.72) 55%, rgba(4,17,36,0.35) 100%), url("${ART.lekki}")`;
     }
 
-    if (typeof renderListings === 'function') renderListings();
-    if (typeof loadAllListings === 'function') loadAllListings();
+    const galleryImgs = document.querySelectorAll('#galleryGrid .card > img');
+    if (galleryImgs[0]) galleryImgs[0].src = ART.lekki;
+    if (galleryImgs[1]) galleryImgs[1].src = ART.porsche;
+    if (galleryImgs[2]) galleryImgs[2].src = ART.paris;
+
+    if (Array.isArray(DEMO_STAYS)) {
+      if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = ART.hotel;
+      if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = ART.house;
+    }
+    if (Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
+      DEMO_CARS[0].img_url = ART.porsche;
+    }
   })();
 
-  // PART 4F: SUPABASE CLIENT LOADER & AVATAR STORAGE SYNC
-  (function initSupabaseAvatarSync() {
-    function setupAvatarHelper() {
-      const sb = window.supabaseClient || (
-        window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
-          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-          : null
-      );
-      if (!sb) return;
-      window.supabaseClient = sb;
-
-      window.uploadAvatarToSupabase = async function (file, userId, targetImgSelector = '.avatar, #avatarPreview') {
-        if (!file) throw new Error('No avatar file selected');
-        const cleanName = file.name.replace(/\s+/g, '_');
-        const filePath = `${userId || 'guest'}_${Date.now()}_${cleanName}`;
-
-        const { error: uploadError } = await sb.storage
-          .from('avatars')
-          .upload(filePath, file, { upsert: true });
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = sb.storage
-          .from('avatars')
-          .getPublicUrl(filePath);
-
-        const publicUrl = urlData.publicUrl;
-
-        if (userId) {
-          const { error: dbError } = await sb
-            .from('profiles')
-            .upsert({ id: userId, avatar_url: publicUrl });
-          if (dbError) throw dbError;
-        }
-
-        document.querySelectorAll(targetImgSelector).forEach(img => {
-          img.src = publicUrl;
-          img.referrerPolicy = 'no-referrer';
-        });
-
-        return publicUrl;
-      };
-    }
-
-    if (window.supabase) {
-      setupAvatarHelper();
-    } else {
-      const s = document.createElement('script');
-      s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-      s.onload = setupAvatarHelper;
-      document.head.appendChild(s);
-    }
-  })();
+  window.addEventListener('load', function () {
+    document.getElementById('email').value = localStorage.getItem('troista_email') || '';
+    document.getElementById('name').value = localStorage.getItem('troista_name') || '';
+    const savedLang = localStorage.getItem('troista_lang');
+    if (savedLang) { document.getElementById('langSelect').value = savedLang; changeLanguage(); }
+    updateVisibility();
+    checkGoogleSessionFn();
+    loadAll();
+    initMap();
+  });
 </script>
 </body>
 </html>
+
 
 
