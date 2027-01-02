@@ -346,3 +346,270 @@
       <div id="map"></div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:0">Click any pin to view price and book directly.</p>
     </div>
+    <!-- ========================================================= -->
+    <!-- 1. BUYER DASHBOARD (HIDDEN UNTIL SIGNED IN)               -->
+    <!-- ========================================================= -->
+    <div class="auth-gated role-buyer" id="buyerDashboardWrap">
+      <div class="box" id="buyerDashboard" style="border-top:5px solid var(--gold-bright)">
+        <h2>Buyer Dashboard — Bookings, Flights, Payments &amp; History</h2>
+        <p id="buyerDashMsg" style="font-size:13px;color:var(--muted)">Complete your agreement and pay securely on-app.</p>
+        <div class="grid" style="margin-bottom:14px">
+          <div class="stat-card"><b>Total Bookings</b><p id="buyerTotalBookings">0</p></div>
+          <div class="stat-card"><b>Total Paid (NGN)</b><p id="buyerTotalPaid">0</p></div>
+          <div class="stat-card"><b>Bid-Down Strikes</b><p id="buyerBidCount">0 / 3</p></div>
+          <div class="stat-card"><b>Agreement Status</b><p id="buyerDashKyc">Pending</p></div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="btn-gold" onclick="loadBuyerDashboardFn()">Refresh My Dashboard</button>
+          <button type="button" class="btn" onclick="signContractFn('BUYER')">Sign Binding Buyer Contract</button>
+        </div>
+        <p id="contractMsg"></p>
+
+        <!-- DIRECT BOOKING FORM -->
+        <div class="box" style="background:var(--ash)">
+          <h3>Book Flight, Tour, Stay, House or Car Directly</h3>
+          <div class="flex">
+            <input id="bookTitle" placeholder="Item / Flight Route (e.g., ABV -> LHR or 3-Bed Duplex)" />
+            <select id="bookType">
+              <option value="hotel">Hotel / Shortlet</option>
+              <option value="house">House — Rent / Buy</option>
+              <option value="car">Car — Rent / Buy</option>
+              <option value="flight">Flight Ticket</option>
+              <option value="tour">Fun Tour / Relaxation</option>
+              <option value="insurance">Travel Insurance</option>
+            </select>
+            <input id="bookPrice" type="number" placeholder="Exact Listing Price (NGN)" />
+            <input id="bookSeller" placeholder="Seller Email (if Property/Car)" />
+            <input id="bookListingId" type="hidden" />
+            <input id="bookListingTable" type="hidden" />
+          </div>
+          <div id="bookCommissionBreakdown" style="display:none;background:#fff8e1;padding:10px;border-radius:8px;font-size:13px;margin:6px 0"></div>
+          <button type="button" class="btn-gold" style="width:100%" onclick="bookFn()">Create Booking Reference</button>
+          <p id="bookMsg"></p>
+        </div>
+
+        <!-- PAYMENT CHECKOUT -->
+        <div class="box" id="payBox" style="border:2px solid var(--navy)">
+          <h3>Checkout — Paystack, Flutterwave, PayPal, Stripe or Bank Transfer</h3>
+          <div class="flex">
+            <input id="payRef" placeholder="Booking Ref (e.g., TT-1234)" />
+            <input id="payAmount" type="number" placeholder="Exact Amount (NGN)" />
+            <select id="payCurrency"><option value="NGN">NGN</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+          </div>
+          <div class="flex">
+            <select id="payGateway" onchange="toggleBankTransferInfo()">
+              <option value="PAYSTACK">Paystack (Card / Bank / USSD)</option>
+              <option value="FLUTTERWAVE">Flutterwave (Card / Transfer)</option>
+              <option value="PAYPAL">PayPal (International)</option>
+              <option value="STRIPE">Stripe (Global Cards)</option>
+              <option value="BANK_TRANSFER">Direct Bank Transfer (Official Admin Account)</option>
+            </select>
+            <select id="payMethod">
+              <option value="CARD">Card</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="USSD">USSD</option>
+            </select>
+            <select id="payCard">
+              <option value="MASTERCARD">Mastercard</option>
+              <option value="VISA">Visa</option>
+              <option value="VERVE">Verve</option>
+            </select>
+          </div>
+          <div id="bankTransferBox" style="display:none;background:var(--ash);padding:12px;border-radius:10px;margin:8px 0;font-size:13px">
+            <b>Transfer Exact Amount to Official Admin Account:</b><br>
+            <span id="adminBankDisplay">Configured in Admin Panel</span><br>
+            <input id="transferSessionId" placeholder="Enter Bank Transfer Session / Receipt Reference" />
+          </div>
+          <button type="button" class="btn btn-ok" onclick="payFn()">Pay Now</button>
+          <p id="payMsg"></p>
+          <p id="stripeMsg"></p>
+          <div id="paypalButtons"></div>
+        </div>
+
+        <!-- NEGOTIATION & DISPUTE REPORT -->
+        <div class="flex">
+          <div class="box" style="background:var(--ash)">
+            <h3>Negotiate / Bid Down (Max 3 Attempts)</h3>
+            <input id="bidListingId" placeholder="Listing ID (e.g., LST-1024)" />
+            <input id="bidListingPrice" type="number" placeholder="Original Listing Price (NGN)" />
+            <input id="bidPrice" type="number" placeholder="Your Offer Price (Lower)" />
+            <button type="button" class="btn" onclick="placeBidFn()">Submit Bid</button>
+            <p id="bidMsg"></p>
+          </div>
+          <div class="box" style="background:#fff5f5;border-color:#feb2b2">
+            <h3>Report Price Increase / Account Mismatch</h3>
+            <input id="overListingId" placeholder="Listing ID" />
+            <input id="overSellerEmail" placeholder="Seller Email" />
+            <input id="overListingPrice" type="number" placeholder="Listed Price (NGN)" />
+            <input id="overSellerPrice" type="number" placeholder="Demanded Price or Mismatch Amount" />
+            <select id="scamReasonType">
+              <option value="OVERPRICE">Seller Increased Price Above Listing</option>
+              <option value="BANK_MISMATCH">Bank Account Does Not Match Seller Name</option>
+              <option value="OFF_APP_PAYMENT">Seller Requested Payment Outside App</option>
+            </select>
+            <button type="button" class="btn btn-danger" onclick="reportOverpriceFn()">Submit Report</button>
+            <p id="overMsg"></p>
+          </div>
+        </div>
+
+        <!-- DELIVERY CONFIRMATION & TICKETS -->
+        <div class="flex">
+          <div class="box">
+            <h3>Confirm Service Delivery</h3>
+            <input id="confirmRef" placeholder="Booking Ref (e.g., TT-1234)" />
+            <button type="button" class="btn btn-ok" onclick="confirmDeliveryFn()">Confirm Service Delivered</button>
+          </div>
+          <div class="box">
+            <h3>Manage Flight / Tour Booking</h3>
+            <input id="ticketRef" placeholder="Paid Booking Ref" />
+            <input id="ticketOfferId" placeholder="Flight Offer ID / Tour Code" />
+            <select id="ticketType"><option value="FLIGHT">FLIGHT</option><option value="TOUR">TOUR</option></select>
+            <input id="ticketPassenger" placeholder="Passenger Full Name" />
+            <input id="ticketDob" type="date" />
+            <input id="ticketPassport" placeholder="Passport Number" />
+            <button type="button" class="btn-gold" style="width:100%" onclick="issueRealTicketFn()">Issue Ticket</button>
+            <p id="ticketMsg"></p>
+            <div id="ticketResult"></div>
+          </div>
+        </div>
+
+        <h3>My Payment &amp; Transaction History</h3>
+        <div id="buyerDashBookings"></div>
+        <div id="buyerDashPayments"></div>
+        <div id="buyerDashTickets"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. SELLER DASHBOARD + NO-CODE PHOTO UPLOAD CONTAINER      -->
+    <!-- ========================================================= -->
+    <div class="auth-gated role-seller" id="sellerDashboardWrap">
+      <div class="box" id="sellerDashboard" style="border-top:5px solid var(--navy)">
+        <h2>Seller Dashboard — Onboarding, Listing Studio &amp; 75% Payouts</h2>
+        <div class="grid" style="margin-bottom:14px">
+          <div class="stat-card"><b>Active Listings</b><p id="sellerTotalListings">0</p></div>
+          <div class="stat-card"><b>Gross Sales (NGN)</b><p id="sellerTotalSales">0</p></div>
+          <div class="stat-card"><b>25% Commission</b><p id="sellerTotalCommission">0</p></div>
+          <div class="stat-card"><b>Your 75% Net Payout</b><p id="sellerTotalPayout">0</p></div>
+        </div>
+        <div class="tabs">
+          <button type="button" class="btn-gold" onclick="loadSellerDashboardFn()">Refresh Seller Dashboard</button>
+          <button type="button" class="btn" onclick="signContractFn('SELLER')">Sign Binding Seller Contract</button>
+        </div>
+
+        <!-- STEP 1: SELLER ONBOARDING & PAYOUT BANK MATCH -->
+        <div class="box" style="background:var(--ash)">
+          <h3>Step 1: Seller Onboarding &amp; Payout Bank Details</h3>
+          <p style="font-size:13px;color:var(--muted)">Complete your seller profile, upload ownership/authorization proof, and ensure your payout bank account name matches your legal name.</p>
+          <div class="flex">
+            <input id="sellerKycName" placeholder="Full Legal Name (Must Match Bank Account)" />
+            <input id="sellerKycNin" placeholder="Government ID / Tax Ref" maxlength="20" />
+            <select id="sellerKycIdType"><option value="NIN">National ID</option><option value="PASSPORT">International Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
+            <input id="sellerKycIdNumber" placeholder="Document Number" />
+          </div>
+          <div class="flex">
+            <input id="sellerKycCac" placeholder="Business Registration Number (Optional)" />
+            <input id="sellerKycOrg" placeholder="Business / Owner Legal Name" />
+            <input id="sellerKycAddress" placeholder="Business / Property Address" />
+          </div>
+          <div class="flex">
+            <div>
+              <label style="font-size:12px;font-weight:700">Live Verification Capture:</label>
+              <video id="kycCamera" autoplay playsinline style="width:100%;max-height:180px;background:#000;border-radius:10px;display:none"></video>
+              <canvas id="kycCanvas" style="display:none"></canvas>
+              <div class="flex">
+                <button type="button" class="btn" onclick="startFaceScanFn()">Open Camera</button>
+                <button type="button" class="btn-gold" onclick="captureFaceScanFn()">Capture Photo</button>
+              </div>
+              <input id="sellerKycSelfie" placeholder="Captured Photo Reference" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700">Upload Authorization / Ownership Proof (No Code Required):</label>
+              <input id="sellerAuthDocFile" type="file" accept="image/*,.pdf" />
+              <button type="button" class="btn" onclick="uploadSellerAuthDocFn()">Upload Document</button>
+              <input id="sellerAuthDocUrl" placeholder="Uploaded Document Reference" />
+            </div>
+          </div>
+          <h4>Payout Bank Account (Must Match Legal Name)</h4>
+          <div class="flex">
+            <input id="orgName" placeholder="Legal / Business Name" />
+            <input id="accountName" placeholder="Bank Account Name (Exact Match)" />
+            <input id="accountNumber" placeholder="Account Number" />
+            <input id="bankName" placeholder="Bank Name" />
+          </div>
+          <div class="flex">
+            <button type="button" class="btn" onclick="saveOrgFn()">Save Bank Account</button>
+            <button type="button" class="btn-gold" onclick="submitSellerKycFn()">Submit Onboarding Details</button>
+          </div>
+          <p id="orgMsg"></p>
+          <p id="sellerKycMsg"></p>
+        </div>
+
+        <!-- STEP 2: NO-CODE DRAG & DROP LISTING MEDIA CONTAINER -->
+        <div class="box" id="sellBox" style="border:2px solid var(--gold-bright)">
+          <h3>Step 2: Publish Property (Hotel/House) or Car — Rent or Sell</h3>
+          <p style="font-size:13px;color:var(--danger);font-weight:700">Paste a YouTube walkthrough link first to unlock the drag-and-drop photo uploader below.</p>
+          <div class="flex">
+            <select id="sellType">
+              <option value="hotel">Hotel / Shortlet (25% Commission)</option>
+              <option value="house">House — Rent or Sell (25% Commission)</option>
+              <option value="car">Car — Rent or Sell (25% Commission)</option>
+              <option value="tour">Tour / Fun Package (0% Commission)</option>
+            </select>
+            <select id="sellMode">
+              <option value="RENT">For Rent / Booking</option>
+              <option value="SALE">For Outright Sale</option>
+            </select>
+            <input id="sellTitle" placeholder="Property or Car Title" />
+            <input id="sellPlace" placeholder="City / Location (e.g., Lekki, Abuja)" />
+          </div>
+          <div class="flex">
+            <input id="sellPrice" type="number" placeholder="Exact Price (NGN)" />
+            <input id="sellYoutubeUrl" placeholder="Paste YouTube Walkthrough URL (https://youtube.com...)" oninput="verifyYoutubeGateFn()" />
+          </div>
+          <div id="youtubePreviewBox" style="display:none;margin:8px 0"></div>
+
+          <!-- NO-CODE DRAG & DROP PHOTO UPLOAD CONTAINER -->
+          <div class="seller-media-studio" id="sellerImageContainer" style="opacity:.5;pointer-events:none">
+            <div class="media-studio-head">
+              <div>
+                <h4>Listing Photo Uploader (No Code Needed)</h4>
+                <p>Select multiple photos from your phone or computer, or drag and drop them into the box below.</p>
+              </div>
+              <span class="media-lock" id="mediaLockState">Locked until video link is added</span>
+            </div>
+            <label class="upload-dropzone" for="uploadFileInput">
+              <span class="upload-icon">＋</span>
+              <b>Click to choose photos or drag &amp; drop here</b>
+              <small>JPG, PNG or WEBP · Multiple photos supported</small>
+              <input id="uploadFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+            </label>
+            <div id="listingPhotoPreview" class="upload-preview-grid" aria-live="polite"></div>
+            <div class="media-actions">
+              <button type="button" class="btn-gold" onclick="uploadListingPhotoFn()">Upload Selected Photos</button>
+              <span id="uploadMsg" role="status"></span>
+            </div>
+          </div>
+          <input id="sellImg" type="hidden" />
+          <input id="sellImages" type="hidden" />
+
+          <p id="sellCommissionPreview" style="font-size:13px;color:var(--navy);font-weight:700"></p>
+          <button type="button" class="btn-gold" style="width:100%" onclick="createListingFn()">Publish Listing for Review</button>
+          <p id="sellMsg"></p>
+        </div>
+
+        <!-- SELLER WITHDRAWAL & SALES LEDGER -->
+        <div class="box">
+          <h3>Withdraw Released 75% Balance &amp; Sales History</h3>
+          <div class="flex">
+            <input id="wdAmount" type="number" placeholder="Withdraw Amount (NGN)" />
+            <button type="button" class="btn btn-ok" onclick="withdrawFn()">Request Payout to Verified Bank</button>
+          </div>
+          <p id="wdMsg"></p>
+          <div id="sellerDashListings"></div>
+          <div id="sellerDashSales"></div>
+          <div id="sellerDashEscrow"></div>
+        </div>
+      </div>
+    </div>
