@@ -827,8 +827,8 @@
   const DEFAULT_CARD_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 800 450'><rect width='800' height='450' fill='%2307142b'/><rect x='60' y='130' width='680' height='210' rx='16' fill='%230d254c' stroke='%23febb02' stroke-width='4'/><text x='400' y='235' font-size='30' font-weight='bold' text-anchor='middle' fill='%23febb02' font-family='Arial'>TROISTA TRAVEL</text></svg>";
 
   function hasValidSupabase() {
-    return typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://ydroqzlcrfzfykdzvdvb.supabase.co') &&
-      typeof SUPABASE_ANON_KEY === 'string' && !SUPABASE_ANON_KEY.includes('sb_publishable_Yzh47z7qXdbNiC2LAUcZ6Q_sBxBbshh') &&
+    return typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://') &&
+      typeof SUPABASE_ANON_KEY === 'string' && !SUPABASE_ANON_KEY.includes('YOUR_') &&
       window.supabase && typeof window.supabase.createClient === 'function';
   }
   const supabase = hasValidSupabase() ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -1766,6 +1766,31 @@
     loadAll();
     initMap();
   });
+    // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & DEMO PHOTO UPGRADE
+  (function applyVercelImageFix() {
+    if (!document.querySelector('meta[name="referrer"]')) {
+      const m = document.createElement('meta');
+      m.name = 'referrer';
+      m.content = 'no-referrer';
+      document.head.appendChild(m);
+    }
+
+    const fixImgs = () => {
+      document.querySelectorAll('img').forEach(img => {
+        img.referrerPolicy = 'no-referrer';
+      });
+    };
+    fixImgs();
+    new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
+
+    if (Array.isArray(DEMO_STAYS)) {
+      if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = 'https://unsplash.com';
+      if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = 'https://unsplash.com';
+    }
+    if (Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
+      DEMO_CARS[0].img_url = 'https://unsplash.com';
+    }
+  })();
 </script>
 </body>
 </html>
