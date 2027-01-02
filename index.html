@@ -259,7 +259,6 @@
           <button type="button" onclick="runUnifiedSearch()">Search</button>
         </div>
 
-        <!-- FLIGHT OPTIONS ROW (SHOWN WHEN 'FLIGHTS' IS SELECTED) -->
         <div id="heroFlightFields" class="flex" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--ash-border)">
           <select id="flightFrom"><option value="ABV">From: Abuja (ABV)</option><option value="LOS">From: Lagos (LOS)</option><option value="LHR">From: London (LHR)</option><option value="JFK">From: New York (JFK)</option><option value="DXB">From: Dubai (DXB)</option><option value="CDG">From: Paris (CDG)</option></select>
           <select id="flightTo"><option value="LOS">To: Lagos (LOS)</option><option value="ABV">To: Abuja (ABV)</option><option value="LHR">To: London (LHR)</option><option value="JFK">To: New York (JFK)</option><option value="DXB">To: Dubai (DXB)</option><option value="CDG">To: Paris (CDG)</option></select>
@@ -267,7 +266,6 @@
           <select id="flightClass"><option value="economy">Economy</option><option value="business">Business</option></select>
         </div>
 
-        <!-- EXPANDABLE ADVANCED FILTERS (HOST, TITLE, CITY, PRICE & SORT) -->
         <div id="heroAdvancedFilters" style="margin-top:8px">
           <button type="button" onclick="toggleExtraFilters()" style="background:none;border:0;color:var(--navy);font-weight:700;font-size:12px;cursor:pointer;padding:4px 0">
             ⚙️ More Filters (Host/Seller, Title, City, Price Range &amp; Sort) ▾
@@ -627,19 +625,19 @@
           </div>
           <div id="youtubePreviewBox" style="display:none;margin:8px 0"></div>
 
-          <!-- NO-CODE DRAG & DROP PHOTO UPLOAD CONTAINER -->
+          <!-- NO-CODE DRAG & DROP PHOTO UPLOAD CONTAINER (MAX 8/LISTING, 20/DAY) -->
           <div class="seller-media-studio" id="sellerImageContainer" style="opacity:.5;pointer-events:none">
             <div class="media-studio-head">
               <div>
                 <h4>Listing Photo Uploader (No Code Needed)</h4>
-                <p>Choose multiple photos from your phone or computer, or drag and drop them below.</p>
+                <p>Up to 8 photos per listing (max 20 photos per day, 12 MB each).</p>
               </div>
               <span class="media-lock" id="mediaLockState">Locked until video link is added</span>
             </div>
             <label class="upload-dropzone" for="uploadFileInput">
               <span style="font-size:24px;font-weight:800;color:var(--navy)">＋</span>
               <b>Click to choose photos or drag &amp; drop here</b>
-              <small>JPG, PNG or WEBP · Multiple photos supported</small>
+              <small>JPG, PNG or WEBP · Max 8 photos per listing (20/day limit)</small>
               <input id="uploadFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple />
             </label>
             <div id="listingPhotoPreview" class="upload-preview-grid" aria-live="polite"></div>
@@ -728,7 +726,7 @@
         <div id="adminCommissionTotal" style="background:#fff8e1;padding:12px;border-radius:10px;font-weight:800;margin:10px 0"></div>
         <h3>All Bookings</h3>
         <div id="adminData"></div>
-        <h3>Seller Onboarding Approvals</h3>
+        <h3>Seller Onboarding Approvals (Face &amp; ID Comparison)</h3>
         <button type="button" class="btn" onclick="loadKycAdminFn()">Load Pending Seller Reviews</button>
         <div id="kycAdminList"></div>
         <h3>Dispute &amp; Price Reports</h3>
@@ -1082,7 +1080,7 @@
     if (getRole() === 'admin') loadAdminFn(); else if (getRole() === 'seller') loadSellerDashboardFn();
   }
 
-  // SELLER NO-CODE UPLOADS & ONBOARDING
+  // SELLER NO-CODE UPLOADS (MAX 8 PER LISTING, 20 PER DAY)
   async function startFaceScanFn() {
     const video = document.getElementById('kycCamera');
     try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); video.srcObject = cameraStream; video.style.display = 'block'; }
@@ -1148,6 +1146,14 @@
     if (!youtubeVerified) return alert('Paste a valid YouTube walkthrough link first.');
     const files = Array.from(document.getElementById('uploadFileInput').files || []);
     if (!files.length) return alert('Choose one or more photos first.');
+    if (files.length > 8) return alert('Maximum 8 photos allowed per listing.');
+
+    const todayKey = 'troista_uploads_' + new Date().toISOString().slice(0, 10);
+    const usedToday = Number(localStorage.getItem(todayKey) || 0);
+    if (usedToday + files.length > 20) {
+      return alert(`Daily upload limit reached (20 photos per day). You have ${20 - usedToday} upload(s) left today.`);
+    }
+
     if (!supabase) return alert('Connect Supabase first.');
     const msg = document.getElementById('uploadMsg');
     const preview = document.getElementById('listingPhotoPreview');
@@ -1167,9 +1173,10 @@
       preview.appendChild(card);
     }
     if (uploaded.length) {
+      localStorage.setItem(todayKey, String(usedToday + uploaded.length));
       document.getElementById('sellImg').value = uploaded[0];
       document.getElementById('sellImages').value = uploaded.join('\n');
-      msg.innerHTML = `<span class="ok">${uploaded.length} photo(s) uploaded!</span>`;
+      msg.innerHTML = `<span class="ok">${uploaded.length} photo(s) uploaded! (${usedToday + uploaded.length}/20 used today)</span>`;
     }
   }
   async function saveOrgFn() {
@@ -1223,7 +1230,7 @@
     }
   }
 
-  // DEMO SHOWCASE DATA & MAP
+  // DEMO SHOWCASE DATA (DISPLAYS UNTIL REAL SELLER LISTINGS ARE APPROVED)
   const DEMO_STAYS = [
     { listing_id: 'LST-1001', type: 'hotel', title: 'Transcorp Royal Suites & Spa', place: 'Maitama, Abuja • Free breakfast & pool', price: 165000, img_url: 'https://unsplash.com', seller_name: 'Abuja Luxury Stays Ltd', seller_email: 'stays@troistatravel.com' },
     { listing_id: 'LST-1002', type: 'house', title: '[SALE] 4-Bedroom Smart Duplex with BQ', place: 'Guzape Hills, Abuja', price: 185000000, img_url: 'https://unsplash.com', seller_name: 'Capital Prime Homes', seller_email: 'homes@troistatravel.com' }
@@ -1577,7 +1584,7 @@
     }
   }
 
-  // ADMIN BRANDING, MODERATION & POLICY LINKS
+  // ADMIN BRANDING, FACE & ID COMPARISON & POLICY LINKS
   async function saveBloggerBaseFn() {
     if (getRole() !== 'admin') return alert('Admin only.');
     const value = (document.getElementById('adminBloggerBase').value || '').trim().replace(/\/$/, '');
@@ -1632,7 +1639,31 @@
   async function loadKycAdminFn() {
     if (getRole() !== 'admin' || !supabase) return;
     const { data } = await supabase.from('kyc').select('*').order('created_at', { ascending: false }).limit(40);
-    document.getElementById('kycAdminList').innerHTML = (data || []).map(d => `<p><b>${esc(d.user_email)}</b> • ${esc(d.full_name)} • Status: <b>${esc(d.status)}</b> <button type="button" onclick="approveKycFn('${esc(d.id)}','approved')">Approve</button> <button type="button" onclick="approveKycFn('${esc(d.id)}','rejected')">Reject</button></p>`).join('') || '<p>No pending reviews.</p>';
+    const rows = await Promise.all((data || []).map(async d => {
+      let selfieHtml = '';
+      let docLink = '';
+      if (d.selfie_path) {
+        const { data: sUrl } = await supabase.storage.from('kyc-documents').createSignedUrl(d.selfie_path, 300);
+        if (sUrl?.signedUrl) {
+          selfieHtml = `<img src="${sUrl.signedUrl}" alt="Seller Selfie" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--navy);vertical-align:middle;margin-right:10px" />`;
+        }
+      }
+      if (d.authorization_doc_path) {
+        const { data: dUrl } = await supabase.storage.from('kyc-documents').createSignedUrl(d.authorization_doc_path, 300);
+        if (dUrl?.signedUrl) {
+          docLink = ` • <a href="${dUrl.signedUrl}" target="_blank" rel="noopener">Compare ID &amp; Document ↗</a>`;
+        }
+      }
+      return `<div style="padding:10px;border:1px solid var(--ash-border);border-radius:10px;margin:8px 0;background:#fff">
+        ${selfieHtml}
+        <b>${esc(d.user_email)}</b> • Legal Name: <b>${esc(d.full_name)}</b> (${esc(d.id_type)}: ${esc(d.id_number)}) • Status: <b>${esc(d.status)}</b>${docLink}
+        <div style="margin-top:6px">
+          <button type="button" class="btn-ok" style="padding:6px 12px" onclick="approveKycFn('${esc(d.id)}','approved')">Match Confirmed — Approve</button>
+          <button type="button" class="btn-danger" style="padding:6px 12px" onclick="approveKycFn('${esc(d.id)}','rejected')">Mismatch / Fake — Reject</button>
+        </div>
+      </div>`;
+    }));
+    document.getElementById('kycAdminList').innerHTML = rows.join('') || '<p>No pending reviews.</p>';
   }
   async function approveKycFn(id, st) {
     try { await callEdge('admin-kyc-review', { kyc_id: id, status: st }); loadKycAdminFn(); } catch (e) { alert(e.message); }
