@@ -41,9 +41,10 @@
     .hero-inner { width: 100%; }
     .hero h1 { max-width: 760px; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; letter-spacing: -0.05em; margin: 0 0 18px; font-weight: 800; }
     .hero p { max-width: 660px; font-size: 16px; line-height: 1.7; color: #e2e9f2; margin-bottom: 22px; }
-    .search-bar-booking { max-width: 1080px; display: grid; grid-template-columns: minmax(200px, 1.6fr) minmax(140px, 1fr) minmax(150px, 1fr) auto; gap: 5px; padding: 6px; background: #fff; border-radius: 13px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25); }
-    .search-bar-booking input, .search-bar-booking select { height: 54px; border: 0; border-radius: 8px; padding: 0 14px; background: #f7f8fa; font-weight: 600; color: #1c2a3d; margin: 0; }
-    .search-bar-booking button { height: 54px; padding: 0 27px; background: var(--gold); color: #10213a; border-radius: 9px; font-weight: 800; border: 0; cursor: pointer; }
+    .unified-search-card { max-width: 1080px; background: rgba(255, 255, 255, 0.98); padding: 12px; border-radius: 14px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28); color: var(--text); }
+    .search-bar-booking { display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(200px, 1.6fr) minmax(140px, 0.9fr) auto; gap: 6px; }
+    .search-bar-booking input, .search-bar-booking select { height: 52px; border: 1px solid #dce3eb; border-radius: 8px; padding: 0 14px; background: #f7f8fa; font-weight: 600; color: #1c2a3d; margin: 0; }
+    .search-bar-booking button { height: 52px; padding: 0 28px; background: var(--gold); color: #10213a; border-radius: 9px; font-weight: 800; border: 0; cursor: pointer; }
     .search-bar-booking button:hover { background: #f0d58f; }
     .wrap { padding: 24px clamp(14px, 3vw, 38px) 56px; }
     .section, .box { border: 1px solid #e7ebf0; border-radius: 17px; padding: clamp(18px, 2.5vw, 30px); margin: 20px 0; background: #fff; box-shadow: 0 8px 28px rgba(13, 32, 58, 0.045); }
@@ -157,7 +158,7 @@
     <nav class="nav-pills" aria-label="Main navigation">
       <a href="#hotels" class="active">🛏️ Stays &amp; Hotels</a>
       <a href="#houses">🏠 Houses (Rent/Buy)</a>
-      <a href="#flightsSection">✈️ Flights</a>
+      <a href="#top" onclick="document.getElementById('searchType').value='flight';toggleHeroSearchMode();">✈️ Flights</a>
       <a href="#cars">🚗 Car Rentals</a>
       <a href="#gallerySection">🌴 Fun Tours</a>
       <a href="#mapBox">📍 Map</a>
@@ -181,7 +182,6 @@
         <option value="flight">Flight &amp; Tours — book flights and experiences</option>
       </select>
 
-      <!-- DYNAMIC SELLER ONBOARDING QUESTIONNAIRE & 25% COMMISSION ACCEPTANCE -->
       <div id="sellerOnboardingChecklist" class="seller-checklist-box">
         <b style="color:var(--navy);display:block;margin-bottom:4px">Seller Onboarding Questionnaire &amp; Commission Terms:</b>
         <label><input type="checkbox" id="chkSellerComm" /> <span><b>25% Platform Commission:</b> I understand and agree that a 25% platform commission is deducted on completed hotel, house, and car transactions (75% net seller payout).</span></label>
@@ -213,7 +213,6 @@
       </div>
       <p id="googleMsg" style="font-size:13px"></p>
 
-      <!-- SELLER / ADMIN TWO-FACTOR SECURITY STEP -->
       <div id="gaBox" style="display:none;margin-top:14px;padding:14px;background:var(--ash);border-radius:12px;border:1px solid var(--gold)">
         <h3 style="margin-top:0">Two-Factor Authentication (Seller / Admin)</h3>
         <p id="gaStatus" style="font-size:13px;font-weight:700">Two-factor authentication is required for seller and administrator accounts.</p>
@@ -240,28 +239,61 @@
     </div>
   </div>
 
-  <!-- HERO & GOLD SEARCH BAR -->
+  <!-- UNIFIED HERO SEARCH HUB (STAYS, HOUSES, CARS, FILTERS & FLIGHTS IN ONE PLACE) -->
   <div class="hero" id="top">
     <div class="hero-inner">
       <h1 id="heroTitle">Go further. Stay beautifully. Experience more.</h1>
       <p>Discover handpicked stays, homes, flights, car hire and unforgettable experiences — all in one place.</p>
-      <div class="search-bar-booking">
-        <input id="q" placeholder="Where are you going? (Abuja, Lekki, Lagos, Dubai, London, Paris...)" />
-        <input id="heroCheckIn" type="date" value="2027-02-15" />
-        <select id="searchType">
-          <option value="all">All (Stays, Houses, Cars)</option>
-          <option value="hotel">Hotels &amp; Shortlets</option>
-          <option value="house">Houses (Rent / Buy)</option>
-          <option value="car">Car Rentals &amp; Sales</option>
-        </select>
-        <button type="button" onclick="advancedSearchFn()">Search</button>
+
+      <div class="unified-search-card">
+        <div class="search-bar-booking">
+          <select id="searchType" onchange="toggleHeroSearchMode()" aria-label="Category">
+            <option value="all">All (Stays, Houses, Cars)</option>
+            <option value="hotel">🛏️ Hotels &amp; Shortlets</option>
+            <option value="house">🏠 Houses (Rent / Buy)</option>
+            <option value="car">🚗 Car Rentals &amp; Sales</option>
+            <option value="flight">✈️ Flights</option>
+          </select>
+          <input id="q" placeholder="Where are you going? (Abuja, Lekki, Lagos, Dubai, London, Paris...)" />
+          <input id="heroCheckIn" type="date" value="2027-02-15" />
+          <button type="button" onclick="runUnifiedSearch()">Search</button>
+        </div>
+
+        <!-- FLIGHT OPTIONS ROW (SHOWN WHEN 'FLIGHTS' IS SELECTED) -->
+        <div id="heroFlightFields" class="flex" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--ash-border)">
+          <select id="flightFrom"><option value="ABV">From: Abuja (ABV)</option><option value="LOS">From: Lagos (LOS)</option><option value="LHR">From: London (LHR)</option><option value="JFK">From: New York (JFK)</option><option value="DXB">From: Dubai (DXB)</option><option value="CDG">From: Paris (CDG)</option></select>
+          <select id="flightTo"><option value="LOS">To: Lagos (LOS)</option><option value="ABV">To: Abuja (ABV)</option><option value="LHR">To: London (LHR)</option><option value="JFK">To: New York (JFK)</option><option value="DXB">To: Dubai (DXB)</option><option value="CDG">To: Paris (CDG)</option></select>
+          <select id="flightPassengers"><option value="1">1 Adult</option><option value="2">2 Adults</option><option value="3">3 Adults</option></select>
+          <select id="flightClass"><option value="economy">Economy</option><option value="business">Business</option></select>
+        </div>
+
+        <!-- EXPANDABLE ADVANCED FILTERS (HOST, TITLE, CITY, PRICE & SORT) -->
+        <div id="heroAdvancedFilters" style="margin-top:8px">
+          <button type="button" onclick="toggleExtraFilters()" style="background:none;border:0;color:var(--navy);font-weight:700;font-size:12px;cursor:pointer;padding:4px 0">
+            ⚙️ More Filters (Host/Seller, Title, City, Price Range &amp; Sort) ▾
+          </button>
+          <div id="extraFiltersPanel" class="flex" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--ash-border)">
+            <input id="searchSeller" placeholder="Host / Seller Name" />
+            <input id="searchProperty" placeholder="Property / Car Title" />
+            <input id="searchLocation" placeholder="City (Abuja, Lekki, Lagos...)" />
+            <select id="sortPrice">
+              <option value="">Sort: Recommended</option>
+              <option value="low_high">Price: Low to High</option>
+              <option value="high_low">Price: High to Low</option>
+            </select>
+            <input id="minPrice" type="number" placeholder="Min Price (NGN)" />
+            <input id="maxPrice" type="number" placeholder="Max Price (NGN)" />
+            <button type="button" class="btn" style="width:auto;margin:6px 0" onclick="clearAdvancedSearchFn()">Reset</button>
+          </div>
+        </div>
       </div>
-      <p id="connMsg" style="font-size:13px;margin:12px 0 0;color:#febb02;font-weight:700">Ready — Browse stays, houses, cars, tours &amp; flight search below.</p>
+
+      <div id="flightResults" class="grid" style="margin-top:16px"></div>
+      <p id="connMsg" style="font-size:13px;margin:12px 0 0;color:#febb02;font-weight:700">Ready — Search stays, houses, cars, tours &amp; flights above.</p>
     </div>
   </div>
-
   <div class="wrap">
-    <!-- SAFE & TRANSPARENT VALUE BAR (NO SENSITIVE SECURITY CLAIMS) -->
+    <!-- SAFE & TRANSPARENT VALUE BAR -->
     <div class="section">
       <h2>Why Troista Travel?</h2>
       <div class="grid">
@@ -300,42 +332,7 @@
       </div>
     </div>
 
-    <!-- PUBLIC FLIGHT SEARCH -->
-    <div class="section" id="flightsSection">
-      <h2>✈️ Flight Finder &amp; E-Ticket Booking</h2>
-      <div class="flex">
-        <select id="flightFrom"><option value="ABV">Abuja (ABV)</option><option value="LOS">Lagos (LOS)</option><option value="LHR">London (LHR)</option><option value="JFK">New York (JFK)</option><option value="DXB">Dubai (DXB)</option><option value="CDG">Paris (CDG)</option></select>
-        <select id="flightTo"><option value="LOS">Lagos (LOS)</option><option value="ABV">Abuja (ABV)</option><option value="LHR">London (LHR)</option><option value="JFK">New York (JFK)</option><option value="DXB">Dubai (DXB)</option><option value="CDG">Paris (CDG)</option></select>
-        <input id="flightDate" type="date" value="2027-02-15" />
-        <select id="flightPassengers"><option value="1">1 Adult</option><option value="2">2 Adults</option><option value="3">3 Adults</option></select>
-        <select id="flightClass"><option value="economy">Economy</option><option value="business">Business</option></select>
-        <button type="button" class="btn-gold" style="width:auto" onclick="searchFlightsReal()">Search Flights</button>
-      </div>
-      <div id="flightResults" class="grid" style="margin-top:12px"></div>
-    </div>
-
-    <!-- MARKETPLACE LISTING FILTERS & PUBLIC GRIDS -->
-    <div class="box">
-      <h2>Filter Stays, Houses &amp; Cars</h2>
-      <div class="flex">
-        <input id="searchSeller" placeholder="Host / Seller Name" />
-        <input id="searchProperty" placeholder="Property / Car Title" />
-        <input id="searchLocation" placeholder="City (Abuja, Lekki, Lagos...)" />
-        <select id="sortPrice">
-          <option value="">Sort: Recommended</option>
-          <option value="low_high">Price: Low to High</option>
-          <option value="high_low">Price: High to Low</option>
-        </select>
-        <input id="minPrice" type="number" placeholder="Min Price (NGN)" />
-        <input id="maxPrice" type="number" placeholder="Max Price (NGN)" />
-      </div>
-      <div class="flex">
-        <button type="button" class="btn-gold" onclick="advancedSearchFn()">Apply Filter</button>
-        <button type="button" class="btn" onclick="clearAdvancedSearchFn()">Reset Filters</button>
-      </div>
-      <p id="loadMsg"></p>
-    </div>
-
+    <!-- MARKETPLACE LISTING GRIDS -->
     <div class="section" id="hotels"><h2>🛏️ Stays, Hotels &amp; Shortlets</h2><div class="grid" id="hotelsGrid"></div></div>
     <div class="section" id="houses"><h2>🏠 Houses (For Rent &amp; Outright Sale)</h2><div class="grid" id="housesGrid"></div></div>
     <div class="section" id="cars"><h2>🚗 Car Rentals &amp; Sales</h2><div class="grid" id="carsGridAlt"></div></div>
@@ -346,31 +343,98 @@
       <div id="map"></div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:0">Click any pin to view price and book directly.</p>
     </div>
+
+    <!-- FREE TRAVEL DEALS NEWSLETTER -->
+    <div class="box" id="newsletterSection" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--white);border:2px solid var(--gold-bright)">
+      <h2 style="color:var(--gold-bright);border-bottom-color:rgba(255,255,255,0.15)">Save Time, Save Money! Get Free Travel Deals &amp; Flight Alerts</h2>
+      <div class="flex">
+        <input id="subName" placeholder="Your Full Name" />
+        <input id="subEmail" type="email" placeholder="Your Email Address" />
+        <select id="subInterest">
+          <option value="ALL">All Deals (Flights, Tours, Stays &amp; Cars)</option>
+          <option value="FLIGHTS">Cheap Flight Alerts Only</option>
+          <option value="TOURS">Fun Places &amp; Holiday Tours</option>
+          <option value="PROPERTIES">Houses &amp; Cars Deals</option>
+        </select>
+        <button type="button" class="btn-gold" style="width:auto" onclick="subscribeFreeMailFn()">Subscribe Free</button>
+      </div>
+      <p id="subMsg" style="font-size:13px;margin-bottom:0"></p>
+    </div>
+
+    <!-- VERIFIED TESTIMONIES -->
+    <div class="section" id="testimoniesSection">
+      <h2>⭐ Verified Traveler &amp; Buyer Testimonies</h2>
+      <div class="grid" id="testimoniesGrid" style="margin-bottom:14px">
+        <div class="card"><div class="card-body"><div><span class="badge">Flight &amp; Tour Traveler</span><b>Amina Yusuf — Abuja</b><p style="font-size:13px">"Booked my Abuja to London flight and airport pickup on Troista Travel. Smooth checkout and prompt support!"</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">House Renter</span><b>Chukwuma Okafor — Lagos</b><p style="font-size:13px">"Watching the property walkthrough video before booking gave me great peace of mind until check-in."</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">Car Hire Guest</span><b>Ibrahim Musa — Kano</b><p style="font-size:13px">"Clear pricing with zero surprise fees. Everything matched the listing description."</p></div></div></div>
+      </div>
+      <div class="flex">
+        <input id="testiName" placeholder="Your Name & City (e.g., Grace — Abuja)" />
+        <input id="testiRole" placeholder="What did you book? (e.g., Flight, Hotel, House, Car)" />
+        <input id="testiText" placeholder="Write your honest experience..." />
+        <button type="button" class="btn-gold" style="width:auto" onclick="submitTestimonyPro()">Submit Testimony</button>
+      </div>
+      <p id="testiMsg"></p>
+      <button type="button" class="btn" style="width:auto" onclick="openBloggerPage('testimonies')">View Full Testimonies on Blogspot</button>
+    </div>
+
+    <!-- PROFESSIONAL FAQ SECTION -->
+    <div class="section" id="faqSection">
+      <h2>❓ Frequently Asked Questions (FAQ)</h2>
+      <details class="faq-item" open>
+        <summary>1. What services can I book through Troista Travel?</summary>
+        <p>Troista Travel brings together hotel stays, serviced shortlets, residential rentals and sales, chauffeur-driven and self-drive car rentals, domestic and international flights, and curated holiday tour packages on a single platform.</p>
+      </details>
+      <details class="faq-item">
+        <summary>2. Which currencies and payment methods are supported?</summary>
+        <p>You can browse pricing in NGN, USD, EUR, GBP, GHS, KES, ZAR, or CAD and complete checkout seamlessly using Paystack, Flutterwave, PayPal, Stripe, or Official Bank Transfer.</p>
+      </details>
+      <details class="faq-item">
+        <summary>3. How do I modify, cancel, or get support for an active reservation?</summary>
+        <p>Sign in to your Troista Travel account to view your reservation history, message your host or service provider directly, or contact our dedicated 24/7 customer care team for assistance.</p>
+      </details>
+      <details class="faq-item">
+        <summary>4. How do I receive my flight itinerary or tour confirmation?</summary>
+        <p>Once your payment is confirmed, your booking reference and e-ticket or voucher details become immediately available inside your member dashboard for viewing or printing.</p>
+      </details>
+      <details class="faq-item">
+        <summary>5. How can property owners, fleet operators, or tour curators partner with Troista Travel?</summary>
+        <p>Select "Sign In / List Property" in the top navigation bar to create a partner account, complete our onboarding review, and publish your properties, vehicles, or travel experiences.</p>
+      </details>
+    </div>
+
+    <!-- ABOUT US -->
+    <div class="section" id="aboutSection">
+      <h2>About Troista Travel</h2>
+      <p><b>Troista Travel</b> (CAC RC 1234567) is a travel, real estate, and mobility marketplace headquartered in <b>Kuje, Abuja, Nigeria</b>, connecting property hosts, car fleet partners, airlines, and tour curators directly with travelers.</p>
+      <p><b>Head Office:</b> Kuje, Abuja, FCT, Nigeria • <b>Email:</b> support@travelbooking.com • <b>Phone:</b> +234 800 000 0000</p>
+      <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('about')">Read Full About Us on Blogspot</button>
+    </div>
     <!-- ========================================================= -->
     <!-- 1. BUYER DASHBOARD (HIDDEN UNTIL SIGNED IN)               -->
     <!-- ========================================================= -->
     <div class="auth-gated role-buyer" id="buyerDashboardWrap">
       <div class="box" id="buyerDashboard" style="border-top:5px solid var(--gold-bright)">
         <h2>Buyer Dashboard — Bookings, Flights, Payments &amp; History</h2>
-        <p id="buyerDashMsg" style="font-size:13px;color:var(--muted)">Complete your agreement and pay securely on-app.</p>
         <div class="grid" style="margin-bottom:14px">
           <div class="stat-card"><b>Total Bookings</b><p id="buyerTotalBookings">0</p></div>
           <div class="stat-card"><b>Total Paid (NGN)</b><p id="buyerTotalPaid">0</p></div>
-          <div class="stat-card"><b>Bid-Down Strikes</b><p id="buyerBidCount">0 / 3</p></div>
-          <div class="stat-card"><b>Agreement Status</b><p id="buyerDashKyc">Pending</p></div>
+          <div class="stat-card"><b>Offer Limit</b><p id="buyerBidCount">0 / 3</p></div>
+          <div class="stat-card"><b>Agreement</b><p id="buyerDashKyc">Pending</p></div>
         </div>
 
         <div class="tabs">
           <button type="button" class="btn-gold" onclick="loadBuyerDashboardFn()">Refresh My Dashboard</button>
-          <button type="button" class="btn" onclick="signContractFn('BUYER')">Sign Binding Buyer Contract</button>
+          <button type="button" class="btn" onclick="signContractFn('BUYER')">Sign Buyer Agreement</button>
         </div>
         <p id="contractMsg"></p>
 
         <!-- DIRECT BOOKING FORM -->
         <div class="box" style="background:var(--ash)">
-          <h3>Book Flight, Tour, Stay, House or Car Directly</h3>
+          <h3>Create Reservation Reference</h3>
           <div class="flex">
-            <input id="bookTitle" placeholder="Item / Flight Route (e.g., ABV -> LHR or 3-Bed Duplex)" />
+            <input id="bookTitle" placeholder="Item / Flight Route" />
             <select id="bookType">
               <option value="hotel">Hotel / Shortlet</option>
               <option value="house">House — Rent / Buy</option>
@@ -379,13 +443,12 @@
               <option value="tour">Fun Tour / Relaxation</option>
               <option value="insurance">Travel Insurance</option>
             </select>
-            <input id="bookPrice" type="number" placeholder="Exact Listing Price (NGN)" />
-            <input id="bookSeller" placeholder="Seller Email (if Property/Car)" />
+            <input id="bookPrice" type="number" placeholder="Listed Price (NGN)" />
+            <input id="bookSeller" placeholder="Host / Seller Email" />
             <input id="bookListingId" type="hidden" />
             <input id="bookListingTable" type="hidden" />
           </div>
-          <div id="bookCommissionBreakdown" style="display:none;background:#fff8e1;padding:10px;border-radius:8px;font-size:13px;margin:6px 0"></div>
-          <button type="button" class="btn-gold" style="width:100%" onclick="bookFn()">Create Booking Reference</button>
+          <button type="button" class="btn-gold" style="width:100%" onclick="bookFn()">Generate Booking Reference</button>
           <p id="bookMsg"></p>
         </div>
 
@@ -423,30 +486,28 @@
           </div>
           <button type="button" class="btn btn-ok" onclick="payFn()">Pay Now</button>
           <p id="payMsg"></p>
-          <p id="stripeMsg"></p>
-          <div id="paypalButtons"></div>
         </div>
 
-        <!-- NEGOTIATION & DISPUTE REPORT -->
+        <!-- NEGOTIATION & ISSUE REPORT -->
         <div class="flex">
           <div class="box" style="background:var(--ash)">
-            <h3>Negotiate / Bid Down (Max 3 Attempts)</h3>
+            <h3>Submit Price Offer (Max 3 Attempts)</h3>
             <input id="bidListingId" placeholder="Listing ID (e.g., LST-1024)" />
             <input id="bidListingPrice" type="number" placeholder="Original Listing Price (NGN)" />
             <input id="bidPrice" type="number" placeholder="Your Offer Price (Lower)" />
-            <button type="button" class="btn" onclick="placeBidFn()">Submit Bid</button>
+            <button type="button" class="btn" onclick="placeBidFn()">Submit Offer</button>
             <p id="bidMsg"></p>
           </div>
           <div class="box" style="background:#fff5f5;border-color:#feb2b2">
-            <h3>Report Price Increase / Account Mismatch</h3>
+            <h3>Report Listing or Pricing Issue</h3>
             <input id="overListingId" placeholder="Listing ID" />
-            <input id="overSellerEmail" placeholder="Seller Email" />
+            <input id="overSellerEmail" placeholder="Host / Seller Email" />
             <input id="overListingPrice" type="number" placeholder="Listed Price (NGN)" />
-            <input id="overSellerPrice" type="number" placeholder="Demanded Price or Mismatch Amount" />
+            <input id="overSellerPrice" type="number" placeholder="Requested Price" />
             <select id="scamReasonType">
-              <option value="OVERPRICE">Seller Increased Price Above Listing</option>
-              <option value="BANK_MISMATCH">Bank Account Does Not Match Seller Name</option>
-              <option value="OFF_APP_PAYMENT">Seller Requested Payment Outside App</option>
+              <option value="OVERPRICE">Price Requested Above Listed Amount</option>
+              <option value="BANK_MISMATCH">Payout Account Name Mismatch</option>
+              <option value="OFF_APP_PAYMENT">Off-App Payment Requested</option>
             </select>
             <button type="button" class="btn btn-danger" onclick="reportOverpriceFn()">Submit Report</button>
             <p id="overMsg"></p>
@@ -461,20 +522,17 @@
             <button type="button" class="btn btn-ok" onclick="confirmDeliveryFn()">Confirm Service Delivered</button>
           </div>
           <div class="box">
-            <h3>Manage Flight / Tour Booking</h3>
+            <h3>Manage Flight / Tour Voucher</h3>
             <input id="ticketRef" placeholder="Paid Booking Ref" />
-            <input id="ticketOfferId" placeholder="Flight Offer ID / Tour Code" />
             <select id="ticketType"><option value="FLIGHT">FLIGHT</option><option value="TOUR">TOUR</option></select>
             <input id="ticketPassenger" placeholder="Passenger Full Name" />
-            <input id="ticketDob" type="date" />
-            <input id="ticketPassport" placeholder="Passport Number" />
-            <button type="button" class="btn-gold" style="width:100%" onclick="issueRealTicketFn()">Issue Ticket</button>
+            <button type="button" class="btn-gold" style="width:100%" onclick="issueRealTicketFn()">Generate Ticket</button>
             <p id="ticketMsg"></p>
             <div id="ticketResult"></div>
           </div>
         </div>
 
-        <h3>My Payment &amp; Transaction History</h3>
+        <h3>My Booking &amp; Payment History</h3>
         <div id="buyerDashBookings"></div>
         <div id="buyerDashPayments"></div>
         <div id="buyerDashTickets"></div>
@@ -486,7 +544,7 @@
     <!-- ========================================================= -->
     <div class="auth-gated role-seller" id="sellerDashboardWrap">
       <div class="box" id="sellerDashboard" style="border-top:5px solid var(--navy)">
-        <h2>Seller Dashboard — Onboarding, Listing Studio &amp; 75% Payouts</h2>
+        <h2>Seller Dashboard — Onboarding, Listing Studio &amp; Payouts</h2>
         <div class="grid" style="margin-bottom:14px">
           <div class="stat-card"><b>Active Listings</b><p id="sellerTotalListings">0</p></div>
           <div class="stat-card"><b>Gross Sales (NGN)</b><p id="sellerTotalSales">0</p></div>
@@ -495,18 +553,17 @@
         </div>
         <div class="tabs">
           <button type="button" class="btn-gold" onclick="loadSellerDashboardFn()">Refresh Seller Dashboard</button>
-          <button type="button" class="btn" onclick="signContractFn('SELLER')">Sign Binding Seller Contract</button>
+          <button type="button" class="btn" onclick="signContractFn('SELLER')">Sign Seller Agreement</button>
         </div>
 
         <!-- STEP 1: SELLER ONBOARDING & PAYOUT BANK MATCH -->
         <div class="box" style="background:var(--ash)">
-          <h3>Step 1: Seller Onboarding &amp; Payout Bank Details</h3>
-          <p style="font-size:13px;color:var(--muted)">Complete your seller profile, upload ownership/authorization proof, and ensure your payout bank account name matches your legal name.</p>
+          <h3>Step 1: Partner Onboarding &amp; Payout Bank Details</h3>
           <div class="flex">
             <input id="sellerKycName" placeholder="Full Legal Name (Must Match Bank Account)" />
-            <input id="sellerKycNin" placeholder="Government ID / Tax Ref" maxlength="20" />
-            <select id="sellerKycIdType"><option value="NIN">National ID</option><option value="PASSPORT">International Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
-            <input id="sellerKycIdNumber" placeholder="Document Number" />
+            <input id="sellerKycNin" placeholder="Registration / Tax Reference" maxlength="20" />
+            <select id="sellerKycIdType"><option value="NIN">Government ID</option><option value="PASSPORT">International Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
+            <input id="sellerKycIdNumber" placeholder="Document Reference Number" />
           </div>
           <div class="flex">
             <input id="sellerKycCac" placeholder="Business Registration Number (Optional)" />
@@ -525,7 +582,7 @@
               <input id="sellerKycSelfie" placeholder="Captured Photo Reference" />
             </div>
             <div>
-              <label style="font-size:12px;font-weight:700">Upload Authorization / Ownership Proof (No Code Required):</label>
+              <label style="font-size:12px;font-weight:700">Upload Ownership / Authorization Document (No Code Needed):</label>
               <input id="sellerAuthDocFile" type="file" accept="image/*,.pdf" />
               <button type="button" class="btn" onclick="uploadSellerAuthDocFn()">Upload Document</button>
               <input id="sellerAuthDocUrl" placeholder="Uploaded Document Reference" />
@@ -575,18 +632,18 @@
             <div class="media-studio-head">
               <div>
                 <h4>Listing Photo Uploader (No Code Needed)</h4>
-                <p>Select multiple photos from your phone or computer, or drag and drop them into the box below.</p>
+                <p>Choose multiple photos from your phone or computer, or drag and drop them below.</p>
               </div>
               <span class="media-lock" id="mediaLockState">Locked until video link is added</span>
             </div>
             <label class="upload-dropzone" for="uploadFileInput">
-              <span class="upload-icon">＋</span>
+              <span style="font-size:24px;font-weight:800;color:var(--navy)">＋</span>
               <b>Click to choose photos or drag &amp; drop here</b>
               <small>JPG, PNG or WEBP · Multiple photos supported</small>
               <input id="uploadFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple />
             </label>
             <div id="listingPhotoPreview" class="upload-preview-grid" aria-live="polite"></div>
-            <div class="media-actions">
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <button type="button" class="btn-gold" onclick="uploadListingPhotoFn()">Upload Selected Photos</button>
               <span id="uploadMsg" role="status"></span>
             </div>
@@ -594,25 +651,23 @@
           <input id="sellImg" type="hidden" />
           <input id="sellImages" type="hidden" />
 
-          <p id="sellCommissionPreview" style="font-size:13px;color:var(--navy);font-weight:700"></p>
           <button type="button" class="btn-gold" style="width:100%" onclick="createListingFn()">Publish Listing for Review</button>
           <p id="sellMsg"></p>
         </div>
 
         <!-- SELLER WITHDRAWAL & SALES LEDGER -->
         <div class="box">
-          <h3>Withdraw Released 75% Balance &amp; Sales History</h3>
+          <h3>Request Payout &amp; Sales History</h3>
           <div class="flex">
             <input id="wdAmount" type="number" placeholder="Withdraw Amount (NGN)" />
             <button type="button" class="btn btn-ok" onclick="withdrawFn()">Request Payout to Verified Bank</button>
           </div>
           <p id="wdMsg"></p>
-          <div id="sellerDashListings"></div>
           <div id="sellerDashSales"></div>
-          <div id="sellerDashEscrow"></div>
         </div>
       </div>
     </div>
+
     <!-- ========================================================= -->
     <!-- 3. ADMIN CONTROL CENTER (HIDDEN FROM ALL NON-ADMINS)      -->
     <!-- ========================================================= -->
@@ -736,73 +791,6 @@
         </div>
       </div>
     </div>
-
-    <!-- ========================================================= -->
-    <!-- PUBLIC NEWSLETTER, TESTIMONIES, SAFE FAQ & ABOUT US       -->
-    <!-- ========================================================= -->
-    <div class="box" id="newsletterSection" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--white);border:2px solid var(--gold-bright)">
-      <h2 style="color:var(--gold-bright);border-bottom-color:rgba(255,255,255,0.15)">Save Time, Save Money! Get Free Travel Deals &amp; Flight Alerts</h2>
-      <div class="flex">
-        <input id="subName" placeholder="Your Full Name" />
-        <input id="subEmail" type="email" placeholder="Your Email Address" />
-        <select id="subInterest">
-          <option value="ALL">All Deals (Flights, Tours, Stays &amp; Cars)</option>
-          <option value="FLIGHTS">Cheap Flight Alerts Only</option>
-          <option value="TOURS">Fun Places &amp; Holiday Tours</option>
-          <option value="PROPERTIES">Houses &amp; Cars Deals</option>
-        </select>
-        <button type="button" class="btn-gold" style="width:auto" onclick="subscribeFreeMailFn()">Subscribe Free</button>
-      </div>
-      <p id="subMsg" style="font-size:13px;margin-bottom:0"></p>
-    </div>
-
-    <div class="section" id="testimoniesSection">
-      <h2>⭐ Verified Traveler &amp; Buyer Testimonies</h2>
-      <div class="grid" id="testimoniesGrid" style="margin-bottom:14px">
-        <div class="card"><div class="card-body"><div><span class="badge">Flight &amp; Tour Traveler</span><b>Amina Yusuf — Abuja</b><p style="font-size:13px">"Booked my Abuja to London flight and airport pickup on Troista Travel. Smooth checkout and prompt support!"</p></div></div></div>
-        <div class="card"><div class="card-body"><div><span class="badge">House Renter</span><b>Chukwuma Okafor — Lagos</b><p style="font-size:13px">"Watching the property walkthrough video before booking gave me great peace of mind until check-in."</p></div></div></div>
-        <div class="card"><div class="card-body"><div><span class="badge">Car Hire Guest</span><b>Ibrahim Musa — Kano</b><p style="font-size:13px">"Clear pricing with zero surprise fees. Everything matched the listing description."</p></div></div></div>
-      </div>
-      <div class="flex">
-        <input id="testiName" placeholder="Your Name & City (e.g., Grace — Abuja)" />
-        <input id="testiRole" placeholder="What did you book? (e.g., Flight, Hotel, House, Car)" />
-        <input id="testiText" placeholder="Write your honest experience..." />
-        <button type="button" class="btn-gold" style="width:auto" onclick="submitTestimonyPro()">Submit Testimony</button>
-      </div>
-      <p id="testiMsg"></p>
-      <button type="button" class="btn" style="width:auto" onclick="openBloggerPage('testimonies')">View Full Testimonies on Blogspot</button>
-    </div>
-
-    <div class="section" id="faqSection">
-      <h2>❓ Frequently Asked Questions (FAQ)</h2>
-      <details class="faq-item" open>
-        <summary>1. How do payments work on Troista Travel?</summary>
-        <p>Buyers pay the listed price directly on-app via Paystack, Flutterwave, PayPal, Stripe, or Official Bank Transfer. Always keep all bookings and payments inside the Troista Travel platform.</p>
-      </details>
-      <details class="faq-item">
-        <summary>2. How can I list my hotel, house, car, or tour package?</summary>
-        <p>Click "Sign In / List Property" in the top header, choose a Seller account, accept the seller onboarding terms, and follow the listing steps inside your Seller Dashboard.</p>
-      </details>
-      <details class="faq-item">
-        <summary>3. What if a host or seller asks for extra money outside the app?</summary>
-        <p>Never pay outside the official Troista Travel checkout. You can report any price discrepancy or off-app payment request directly from your Buyer Dashboard.</p>
-      </details>
-      <details class="faq-item">
-        <summary>4. How many downward price offers can a buyer submit?</summary>
-        <p>Buyers may submit up to 3 downward offers on a listing. Repeated downward bidding beyond the limit pauses bidding privileges.</p>
-      </details>
-      <details class="faq-item">
-        <summary>5. Can I book flights or tours without listing property?</summary>
-        <p>Yes. Choose either a Buyer account or a Flight &amp; Tours account when creating your profile to search flights, book tours, and manage your trips.</p>
-      </details>
-    </div>
-
-    <div class="section" id="aboutSection">
-      <h2>About Troista Travel</h2>
-      <p><b>Troista Travel</b> (CAC RC 1234567) is a travel, real estate, and mobility marketplace headquartered in <b>Kuje, Abuja, Nigeria</b>, connecting property hosts, car fleet partners, airlines, and tour curators directly with travelers.</p>
-      <p><b>Head Office:</b> Kuje, Abuja, FCT, Nigeria • <b>Email:</b> support@travelbooking.com • <b>Phone:</b> +234 800 000 0000</p>
-      <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('about')">Read Full About Us on Blogspot</button>
-    </div>
   </div>
 
   <!-- FOOTER WITH ALL CLICKABLE POLICY LINKS -->
@@ -823,907 +811,3 @@
       <a href="#" onclick="return openPolicy('disclaimer')">Disclaimer</a>
     </div>
   </footer>
-<script>
-  // =========================================================================
-  // CONFIGURATION — PASTE YOUR OWN SUPABASE, BLOGSPOT, PAYMENT & API URLS HERE
-  // =========================================================================
-  const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
-  const EDGE_URL = 'YOUR_SUPABASE_EDGE_FUNCTION_URL';
-  const BLOGGER_BASE = 'https://blogspot.com';
-  const LOGO_URL = '';
-
-  const PAYSTACK_KEY = 'YOUR_PAYSTACK_PUBLIC_KEY';
-  const FLUTTER_KEY = 'YOUR_FLUTTERWAVE_PUBLIC_KEY';
-  const PAYPAL_CLIENT = 'YOUR_PAYPAL_CLIENT_ID';
-  const STRIPE_LINK = 'YOUR_STRIPE_PAYMENT_LINK';
-
-  const DEFAULT_CARD_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 800 450'><rect width='800' height='450' fill='%2307142b'/><rect x='60' y='130' width='680' height='210' rx='16' fill='%230d254c' stroke='%23febb02' stroke-width='4'/><text x='400' y='235' font-size='30' font-weight='bold' text-anchor='middle' fill='%23febb02' font-family='Arial'>TROISTA TRAVEL</text></svg>";
-
-  function hasValidSupabase() {
-    return typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://') &&
-      typeof SUPABASE_ANON_KEY === 'string' && !SUPABASE_ANON_KEY.includes('YOUR_') &&
-      window.supabase && typeof window.supabase.createClient === 'function';
-  }
-  const supabase = hasValidSupabase() ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-  function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; toggleSellerChecklist(); }
-  function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
-  function toggleSellerChecklist() {
-    const val = document.getElementById('accountType')?.value;
-    const box = document.getElementById('sellerOnboardingChecklist');
-    if (box) box.style.display = val === 'seller' ? 'block' : 'none';
-  }
-
-  let gaEnabled = localStorage.getItem('troista_ga_enabled') === 'yes';
-  let youtubeVerified = false;
-  let cameraStream = null;
-  let mapObj = null;
-  let mapMarkers = [];
-  let ALL_L = [];
-  let ALL_C = [];
-  let ADMIN_PAYOUT = JSON.parse(localStorage.getItem('troista_admin_payout') || '{}');
-
-  function esc(str) {
-    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function safeImgSrc(url) {
-    if (!url || typeof url !== 'string') return DEFAULT_CARD_IMG;
-    const u = url.trim();
-    return (u.startsWith('data:image/') || (u.startsWith('https://') && u.length > 22)) ? u : DEFAULT_CARD_IMG;
-  }
-
-  const TRANSLATIONS = {
-    en: 'Go further. Stay beautifully. Experience more.',
-    ha: 'Yi Booking na Otal, Gidaje, Motoci, Yawon Shakatawa da Jirgin Sama cikin Tsaro',
-    yo: 'Ṣe Ìforúkọsílẹ̀ Hotẹ́ẹ̀lì, Ilé, Ọkọ̀, Irìn-àjò àti Ọkọ̀ Òfurufú lórí App',
-    ig: 'Debe Ụlọ Nkwari Akụ, Ụlọ, Ụgbọala, Njem na Ụgbọelu n’App',
-    fr: 'Réservez Hôtels, Maisons, Voitures, Circuits et Vols en Toute Sécurité',
-    es: 'Reserve Hoteles, Casas, Autos, Tours y Vuelos de Forma Segura',
-    ar: 'احجز الفنادق والمنازل والسيارات والرحلات والطيران بأمان عبر التطبيق',
-    pt: 'Reserve Hotéis, Casas, Carros, Passeios e Voos com Segurança',
-    de: 'Buchen Sie Hotels, Häuser, Autos, Touren & Flüge sicher in der App',
-    zh: '在应用内安全预订酒店、房屋、汽车、旅游和航班',
-    sw: 'Weka Nafasi ya Hoteli, Nyumba, Magari, Ziara na Ndege kwa Usalama',
-    af: 'Bespreek Hotelle, Huise, Motors, Toere & Vlugte Veilig op die App',
-    hi: 'ऐप पर सुरक्षित रूप से होटल, घर, कार, टूर और फ्लाइट बुक करें',
-    tr: 'Otelleri, Evleri, Arabaları, Turları ve Uçuşları Güvenle Rezerve Edin',
-    it: 'Prenota Hotel, Case, Auto, Tour e Voli in Sicurezza sull’App'
-  };
-
-  function changeLanguage() {
-    const l = document.getElementById('langSelect').value;
-    localStorage.setItem('troista_lang', l);
-    document.body.style.direction = l === 'ar' ? 'rtl' : 'ltr';
-    const ht = document.getElementById('heroTitle');
-    if (ht && TRANSLATIONS[l]) ht.innerText = TRANSLATIONS[l];
-  }
-
-  function isCommissionable(t) { return ['hotel', 'house', 'car'].includes((t || '').toLowerCase()); }
-  function calcC(p, t) { return isCommissionable(t) ? Math.round(Number(p || 0) * 0.25) : 0; }
-  function calcS(p, t) { return isCommissionable(t) ? Math.round(Number(p || 0) * 0.75) : Number(p || 0); }
-  function commHTML(p, t) {
-    const c = calcC(p, t);
-    if (!c) return '<div style="font-size:12px;color:var(--success);font-weight:700">0% Platform Fee</div>';
-    return `<div class="commission">Listed Price: ₦${Number(p).toLocaleString()}</div>`;
-  }
-
-  function getEmail() { return (document.getElementById('email').value.trim() || localStorage.getItem('troista_email') || '').toLowerCase(); }
-  function getRole() { return localStorage.getItem('troista_role') || 'buyer'; }
-  function cur() { return document.getElementById('cur').value; }
-  function convert(p) {
-    const r = { NGN: 1500, USD: 1, EUR: 0.92, GBP: 0.79, GHS: 15.5, KES: 130, ZAR: 18.5, CAD: 1.36 };
-    const c = cur();
-    return c + ' ' + ((Number(p) / 1500) * (r[c] || 1500)).toLocaleString(undefined, { maximumFractionDigits: 0 });
-  }
-  function convTo(a, t) {
-    const r = { NGN: 1500, USD: 1, EUR: 0.92, GBP: 0.79, GHS: 15.5, KES: 130, ZAR: 18.5, CAD: 1.36 };
-    return t === 'NGN' ? a : (a / 1500) * (r[t] || 1);
-  }
-
-  function updateVisibility(overrideRole) {
-    const em = getEmail();
-    const loggedIn = !!em && em.includes('@');
-    const isAdmin = loggedIn && (overrideRole || getRole()) === 'admin';
-    const role = overrideRole || (isAdmin ? 'admin' : getRole());
-    const needs2FA = role === 'seller' || isAdmin;
-    const unlocked = loggedIn && (!needs2FA || gaEnabled);
-
-    document.querySelectorAll('.auth-gated').forEach(el => {
-      if (!unlocked) { el.style.display = 'none'; return; }
-      if (el.classList.contains('role-admin')) el.style.display = isAdmin ? 'block' : 'none';
-      else if (el.classList.contains('role-buyer')) el.style.display = (role === 'buyer' || role === 'flight' || isAdmin) ? 'block' : 'none';
-      else if (el.classList.contains('role-member')) el.style.display = (role === 'buyer' || role === 'seller' || isAdmin) ? 'block' : 'none';
-      else if (el.classList.contains('role-seller')) el.style.display = (role === 'seller' || isAdmin) ? 'block' : 'none';
-    });
-
-    const am = document.getElementById('authMsg');
-    const hBtn = document.getElementById('headerAuthBtn');
-    if (am) {
-      if (!loggedIn) { am.innerHTML = 'Not signed in — Visitor View'; if (hBtn) hBtn.textContent = 'Sign In / List Property'; }
-      else if (needs2FA && !gaEnabled) { am.innerHTML = `<span class="err">Signed in as ${esc(em)} — verify 2FA below to unlock your dashboard.</span>`; if (hBtn) hBtn.textContent = 'Verify 2FA'; }
-      else { am.innerHTML = `<span class="ok">Signed in: ${esc(em)} (${esc(role.toUpperCase())})</span>`; if (hBtn) hBtn.textContent = 'My Account (' + role.toUpperCase() + ')'; }
-    }
-  }
-
-  function adminPreviewRole(targetRole) {
-    if (getRole() !== 'admin') return alert('Admin only');
-    const target = targetRole === 'buyer' ? document.getElementById('buyerDashboardWrap') : document.getElementById('sellerDashboardWrap');
-    target.style.display = 'block';
-    target.scrollIntoView({ behavior: 'smooth' });
-    if (targetRole === 'buyer') loadBuyerDashboardFn(); else loadSellerDashboardFn();
-  }
-
-  async function loginFn() {
-    if (!supabase) return alert('Paste your SUPABASE_URL and SUPABASE_ANON_KEY in the configuration first.');
-    const em = document.getElementById('email').value.trim().toLowerCase();
-    const pw = document.getElementById('password').value;
-    if (!em.includes('@') || pw.length < 8) return alert('Enter a valid email and password (at least 8 characters).');
-    if (!document.getElementById('agreeContractSign').checked) return alert('Please agree to the Platform Contract and Terms to continue.');
-    const { error } = await supabase.auth.signInWithPassword({ email: em, password: pw });
-    if (error) return alert(error.message);
-    await checkGoogleSessionFn();
-    document.getElementById('googleMsg').textContent = 'Signed in successfully.';
-    if (gaEnabled) closeAuthModal();
-  }
-
-  async function registerFn() {
-    if (!supabase) return alert('Paste your SUPABASE_URL and SUPABASE_ANON_KEY in the configuration first.');
-    const em = document.getElementById('email').value.trim().toLowerCase();
-    const pw = document.getElementById('password').value;
-    const nm = document.getElementById('name').value.trim();
-    const ph = document.getElementById('phone').value.trim();
-    const chosen = document.getElementById('accountType')?.value || 'buyer';
-    if (!em.includes('@') || pw.length < 8 || !nm) return alert('Enter your full name, valid email, and password (at least 8 characters).');
-    if (!document.getElementById('agreeContractSign').checked) return alert('Please agree to the Platform Contract and Terms to continue.');
-
-    if (chosen === 'seller') {
-      const c1 = document.getElementById('chkSellerComm').checked;
-      const c2 = document.getElementById('chkSellerReview').checked;
-      const c3 = document.getElementById('chkSellerFixedPrice').checked;
-      if (!c1 || !c2 || !c3) return alert('Please check all 3 Seller Onboarding & 25% Commission checkboxes before creating a Seller account.');
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: em, password: pw,
-      options: { data: { full_name: nm, phone: ph, role: chosen }, emailRedirectTo: window.location.origin }
-    });
-    if (error) return alert(error.message);
-    if (!data.session) {
-      document.getElementById('googleMsg').innerHTML = '<span class="ok">Account created! Check your email to confirm your address, then sign in.</span>';
-      return;
-    }
-    await checkGoogleSessionFn();
-    document.getElementById('googleMsg').innerHTML = '<span class="ok">Account created successfully!</span>';
-    if (gaEnabled) closeAuthModal();
-  }
-
-  async function loginWithGoogleFn() {
-    if (!supabase) return alert('Paste your SUPABASE_URL and SUPABASE_ANON_KEY first.');
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
-    if (error) document.getElementById('googleMsg').innerHTML = `<span class="err">${esc(error.message)}</span>`;
-  }
-
-  async function logoutGoogleFn() {
-    if (supabase) await supabase.auth.signOut();
-    localStorage.removeItem('troista_email'); localStorage.removeItem('troista_role'); localStorage.removeItem('troista_ga_enabled');
-    gaEnabled = false; updateVisibility(); updateGaStatus(); closeAuthModal();
-    alert('Signed out safely.');
-  }
-
-  async function checkGoogleSessionFn() {
-    if (!supabase) return;
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) { gaEnabled = false; updateVisibility(); return; }
-      const u = session.user;
-      const em = (u.email || '').toLowerCase();
-      const nm = u.user_metadata?.full_name || u.user_metadata?.name || em.split('@')[0];
-      const { data: profile } = await supabase.from('profiles').select('role,status').eq('id', u.id).maybeSingle();
-      const role = profile?.role || (u.user_metadata?.role || 'buyer');
-      if (profile?.status === 'suspended') { await supabase.auth.signOut(); return alert('This account is suspended.'); }
-      document.getElementById('email').value = em; document.getElementById('name').value = nm;
-      localStorage.setItem('troista_email', em); localStorage.setItem('troista_name', nm); localStorage.setItem('troista_role', role);
-      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      gaEnabled = !['seller', 'admin'].includes(role) || assurance?.currentLevel === 'aal2';
-      localStorage.setItem('troista_ga_enabled', gaEnabled ? 'yes' : 'no');
-      document.getElementById('gaBox').style.display = ['seller', 'admin'].includes(role) && !gaEnabled ? 'block' : 'none';
-      updateVisibility(); updateGaStatus();
-      if (role === 'buyer' || role === 'flight') loadBuyerDashboardFn();
-      if (role === 'seller' && gaEnabled) loadSellerDashboardFn();
-      if (role === 'admin' && gaEnabled) loadAdminFn();
-    } catch (e) { console.error(e); }
-  }
-
-  let mfaFactorId = '';
-  function updateGaStatus() {
-    const st = document.getElementById('gaStatus');
-    if (st) st.innerHTML = gaEnabled ? '<span class="ok">Two-factor verification active.</span>' : '<span class="err">Dashboard locked until Authenticator MFA is verified.</span>';
-    updateVisibility();
-  }
-  async function setupGoogleAuthenticatorFn() {
-    if (!supabase) return alert('Connect Supabase Auth first.');
-    const { data: factors, error: listError } = await supabase.auth.mfa.listFactors();
-    if (listError) return alert(listError.message);
-    const existing = (factors?.totp || []).find(f => f.status === 'verified');
-    if (existing) { mfaFactorId = existing.id; return alert('Authenticator already registered. Enter its 6-digit code.'); }
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Troista Travel Authenticator' });
-    if (error) return alert(error.message);
-    mfaFactorId = data.id;
-    document.getElementById('gaSecretText').textContent = data.totp?.secret || 'Scan QR code';
-    document.getElementById('gaQrImg').src = data.totp?.qr_code || '';
-    document.getElementById('gaSetup').style.display = 'block';
-  }
-  async function verifyGoogleAuthenticatorFn() {
-    if (!supabase) return alert('Connect Supabase Auth first.');
-    const code = document.getElementById('gaCode').value.trim();
-    if (!/^\d{6}$/.test(code)) return alert('Enter the 6-digit code.');
-    if (!mfaFactorId) {
-      const { data } = await supabase.auth.mfa.listFactors();
-      mfaFactorId = (data?.totp || []).find(f => f.status === 'verified' || f.status === 'unverified')?.id || '';
-    }
-    if (!mfaFactorId) return alert('Generate your 2FA QR code first.');
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfaFactorId, code });
-    if (error) { document.getElementById('gaMsg').innerHTML = `<span class="err">${esc(error.message)}</span>`; return; }
-    gaEnabled = true; localStorage.setItem('troista_ga_enabled', 'yes');
-    updateGaStatus(); updateVisibility(); closeAuthModal();
-    if (getRole() === 'admin') loadAdminFn(); else if (getRole() === 'seller') loadSellerDashboardFn();
-  }
-  // DEMO SHOWCASE DATA
-  const DEMO_STAYS = [
-    { listing_id: 'LST-1001', type: 'hotel', title: 'Transcorp Royal Suites & Spa', place: 'Maitama, Abuja • Free breakfast & pool', price: 165000, img_url: 'https://unsplash.com', seller_name: 'Abuja Luxury Stays Ltd', seller_email: 'stays@troistatravel.com' },
-    { listing_id: 'LST-1002', type: 'house', title: '[SALE] 4-Bedroom Smart Duplex with BQ', place: 'Guzape Hills, Abuja', price: 185000000, img_url: 'https://unsplash.com', seller_name: 'Capital Prime Homes', seller_email: 'homes@troistatravel.com' }
-  ];
-  const DEMO_CARS = [
-    { car_id: 'CAR-2001', title: '[RENT] Mercedes-Benz GLE 450 VIP SUV', place: 'Abuja & Lagos • Chauffeur or Self-Drive', price: 190000, img_url: 'https://unsplash.com', seller_name: 'Troista Fleet Motors', seller_email: 'fleet@troistatravel.com' }
-  ];
-
-  // SELLER NO-CODE UPLOADS & ONBOARDING
-  async function startFaceScanFn() {
-    const video = document.getElementById('kycCamera');
-    try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); video.srcObject = cameraStream; video.style.display = 'block'; }
-    catch { alert('Camera unavailable. You can upload your document directly.'); }
-  }
-  async function captureFaceScanFn() {
-    const video = document.getElementById('kycCamera');
-    const canvas = document.getElementById('kycCanvas');
-    if (!video.srcObject) return alert('Click Open Camera first.');
-    canvas.width = video.videoWidth || 320; canvas.height = video.videoHeight || 240;
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    if (!supabase) return alert('Connect Supabase first.');
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return alert('Sign in first.');
-    canvas.toBlob(async blob => {
-      if (!blob) return;
-      const path = `${user.id}/selfie-${Date.now()}.jpg`;
-      const { error } = await supabase.storage.from('kyc-documents').upload(path, blob, { contentType: 'image/jpeg' });
-      if (error) return alert(error.message);
-      document.getElementById('sellerKycSelfie').value = path;
-      alert('Photo captured and stored privately.');
-    }, 'image/jpeg', 0.82);
-    cameraStream.getTracks().forEach(t => t.stop());
-    video.style.display = 'none';
-  }
-  async function uploadSellerAuthDocFn() {
-    const file = document.getElementById('sellerAuthDocFile').files[0];
-    if (!file) return alert('Select a document first.');
-    if (!supabase) return alert('Connect Supabase first.');
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return alert('Sign in first.');
-    const path = `${user.id}/auth-${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const { error } = await supabase.storage.from('kyc-documents').upload(path, file);
-    if (error) return alert(error.message);
-    document.getElementById('sellerAuthDocUrl').value = path;
-    alert('Document uploaded successfully.');
-  }
-
-  function extractYoutubeId(url) {
-    const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
-  function verifyYoutubeGateFn() {
-    const url = document.getElementById('sellYoutubeUrl').value.trim();
-    const vid = extractYoutubeId(url);
-    const imgContainer = document.getElementById('sellerImageContainer');
-    const preview = document.getElementById('youtubePreviewBox');
-    if (vid) {
-      youtubeVerified = true;
-      document.getElementById('mediaLockState').textContent = 'Ready for photo uploads';
-      imgContainer.style.opacity = '1'; imgContainer.style.pointerEvents = 'auto';
-      preview.style.display = 'block';
-      preview.innerHTML = `<span class="ok">Video link accepted! Photo uploader unlocked.</span><br><iframe width="100%" height="200" src="https://youtube.com{vid}" frameborder="0" allowfullscreen style="border-radius:10px;margin-top:6px"></iframe>`;
-    } else {
-      youtubeVerified = false;
-      document.getElementById('mediaLockState').textContent = 'Locked until video link is added';
-      imgContainer.style.opacity = '0.5'; imgContainer.style.pointerEvents = 'none';
-      preview.style.display = 'none';
-    }
-  }
-
-  async function uploadListingPhotoFn() {
-    if (!youtubeVerified) return alert('Paste a valid YouTube walkthrough link first.');
-    const files = Array.from(document.getElementById('uploadFileInput').files || []);
-    if (!files.length) return alert('Choose one or more photos first.');
-    if (!supabase) return alert('Connect Supabase first.');
-    const msg = document.getElementById('uploadMsg');
-    const preview = document.getElementById('listingPhotoPreview');
-    msg.textContent = 'Uploading photos...';
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { msg.textContent = 'Sign in first.'; return; }
-    const uploaded = [];
-    for (const file of files) {
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) continue;
-      const path = `${user.id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const { error } = await supabase.storage.from('listing-media').upload(path, file);
-      if (error) { msg.textContent = error.message; return; }
-      const { data } = supabase.storage.from('listing-media').getPublicUrl(path);
-      uploaded.push(data.publicUrl);
-      const card = document.createElement('div'); card.className = 'upload-preview-card';
-      card.innerHTML = `<img src="${data.publicUrl}" alt="Listing photo" />`;
-      preview.appendChild(card);
-    }
-    if (uploaded.length) {
-      document.getElementById('sellImg').value = uploaded[0];
-      document.getElementById('sellImages').value = uploaded.join('\n');
-      msg.innerHTML = `<span class="ok">${uploaded.length} photo(s) uploaded!</span>`;
-    }
-  }
-
-  async function saveOrgFn() {
-    const em = getEmail(); if (!em || !supabase) return alert('Sign in and connect Supabase first.');
-    const org = document.getElementById('orgName').value.trim();
-    const acc = document.getElementById('accountName').value.trim();
-    const num = document.getElementById('accountNumber').value.trim();
-    const bank = document.getElementById('bankName').value.trim();
-    if (!org || !acc || !num || !bank) return alert('Fill all bank fields.');
-    if (org.toLowerCase() !== acc.toLowerCase()) return document.getElementById('orgMsg').innerHTML = '<span class="err">Account Name must match your Legal Name.</span>';
-    const { error } = await supabase.from('seller_org').upsert([{ user_email: em, org_name: org, account_name: acc, account_number: num, bank_name: bank, name_match: true }], { onConflict: 'user_email' });
-    document.getElementById('orgMsg').innerHTML = error ? `<span class="err">${esc(error.message)}</span>` : '<span class="ok">Bank details saved!</span>';
-  }
-
-  async function submitSellerKycFn() {
-    const em = getEmail(); if (!em || !supabase) return alert('Sign in and connect Supabase first.');
-    const n = document.getElementById('sellerKycName').value.trim();
-    const nin = document.getElementById('sellerKycNin').value.trim();
-    const idn = document.getElementById('sellerKycIdNumber').value.trim();
-    const selfie = document.getElementById('sellerKycSelfie').value.trim();
-    const authDoc = document.getElementById('sellerAuthDocUrl').value.trim();
-    if (!n || !idn || !authDoc) return alert('Enter Legal Name, Document Number, and upload Authorization Proof.');
-    const { error } = await supabase.from('kyc').upsert([{
-      user_email: em, user_type: 'seller', full_name: n, nin, id_type: document.getElementById('sellerKycIdType').value,
-      id_number: idn, selfie_path: selfie, authorization_doc_path: authDoc,
-      cac_number: document.getElementById('sellerKycCac').value.trim(),
-      org_name: document.getElementById('sellerKycOrg').value.trim() || n,
-      address: document.getElementById('sellerKycAddress').value.trim(), status: 'pending'
-    }], { onConflict: 'user_email,user_type' });
-    document.getElementById('sellerKycMsg').innerHTML = error ? `<span class="err">${esc(error.message)}</span>` : '<span class="ok">Onboarding details submitted for review!</span>';
-  }
-
-  async function createListingFn() {
-    const em = getEmail(); if (!em || !supabase) return alert('Sign in and connect Supabase first.');
-    if (!youtubeVerified) return alert('Add a valid YouTube walkthrough URL first.');
-    const ty = document.getElementById('sellType').value;
-    const mode = document.getElementById('sellMode').value;
-    const ti = document.getElementById('sellTitle').value.trim();
-    const pl = document.getElementById('sellPlace').value.trim();
-    const pr = Number(document.getElementById('sellPrice').value);
-    const yt = document.getElementById('sellYoutubeUrl').value.trim();
-    const im = document.getElementById('sellImg').value.trim() || DEFAULT_CARD_IMG;
-    const imgs = (document.getElementById('sellImages').value || '').split('\n').filter(Boolean);
-    if (!ti || !pr) return alert('Enter Title and Price.');
-    try {
-      await callEdge('create-listing', { type: ty, title: `[${mode}] ${ti}`, place: pl, price: pr, youtube_url: yt, img_url: im, image_urls: imgs, seller_name: localStorage.getItem('troista_name') || 'Host' });
-      document.getElementById('sellMsg').innerHTML = '<span class="ok">Listing submitted for review!</span>';
-      loadSellerDashboardFn();
-    } catch (e) {
-      document.getElementById('sellMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`;
-    }
-  }
-
-  // MAP & PUBLIC LISTINGS
-  function getLL(p) {
-    p = (p || '').toLowerCase();
-    if (p.includes('lekki')) return [6.45, 3.55];
-    if (p.includes('lagos')) return [6.52, 3.37];
-    if (p.includes('kano')) return [11.99, 8.52];
-    if (p.includes('dubai')) return [25.20, 55.27];
-    if (p.includes('london')) return [51.50, -0.12];
-    if (p.includes('paris')) return [48.85, 2.29];
-    return [9.07, 7.48];
-  }
-  function initMap() {
-    try {
-      if (!mapObj && window.L) {
-        mapObj = L.map('map').setView([9.07, 7.48], 6);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapObj);
-      }
-    } catch {}
-  }
-  function renderMap(Ls, Cs) {
-    initMap(); if (!mapObj) return;
-    mapMarkers.forEach(m => { try { mapObj.removeLayer(m); } catch {} });
-    mapMarkers = [];
-    [...Ls.map(x => ({ ...x, kind: x.type || 'hotel' })), ...Cs.map(x => ({ ...x, kind: 'car' }))].forEach((x, i) => {
-      let ll = getLL(x.place || '');
-      ll = [ll[0] + (i % 5) * 0.015, ll[1] + (i % 5) * 0.015];
-      const mk = L.marker(ll).addTo(mapObj);
-      mk.bindPopup(`<b>${esc(x.title)}</b><br>${esc(x.place || '')}<br>Price: ₦${Number(x.price).toLocaleString()}<br><button type="button" onclick="selectBook('${esc(x.title)}',${Number(x.price)},'${esc(x.kind)}','${esc(x.seller_email || '')}','${esc(x.id || x.listing_id || x.car_id || '')}','${x.kind === 'car' ? 'cars' : 'listings'}')">Book Now</button>`);
-      mapMarkers.push(mk);
-    });
-  }
-
-  async function loadAll() {
-    if (!supabase) {
-      ALL_L = DEMO_STAYS; ALL_C = DEMO_CARS;
-      renderFiltered(() => true, () => 0);
-      return;
-    }
-    document.getElementById('connMsg').innerHTML = '<span style="color:#7CFC00">● Connected to Troista Travel</span>';
-    try {
-      const { data: l } = await supabase.from('listings').select('*').eq('is_active', true);
-      const { data: c } = await supabase.from('cars').select('*').eq('is_active', true);
-      ALL_L = (l && l.length) ? l : DEMO_STAYS;
-      ALL_C = (c && c.length) ? c : DEMO_CARS;
-      renderFiltered(() => true, () => 0);
-    } catch {
-      ALL_L = DEMO_STAYS; ALL_C = DEMO_CARS;
-      renderFiltered(() => true, () => 0);
-    }
-  }
-
-  function advancedSearchFn() {
-    const s = (document.getElementById('searchSeller').value || '').toLowerCase();
-    const pr = (document.getElementById('searchProperty').value || '').toLowerCase();
-    const lo = (document.getElementById('searchLocation').value || '').toLowerCase();
-    const q = (document.getElementById('q').value || '').toLowerCase();
-    const ty = document.getElementById('searchType').value;
-    const so = document.getElementById('sortPrice').value;
-    const min = Number(document.getElementById('minPrice').value || 0);
-    const max = Number(document.getElementById('maxPrice').value || 0);
-    const f = (x, k) => {
-      if (ty !== 'all' && k !== ty) return false;
-      if (s && !(x.seller_name || '').toLowerCase().includes(s)) return false;
-      if (pr && !(x.title || '').toLowerCase().includes(pr)) return false;
-      if (lo && !(x.place || '').toLowerCase().includes(lo)) return false;
-      if (q && !((x.title + ' ' + x.place).toLowerCase().includes(q))) return false;
-      if (min && Number(x.price) < min) return false;
-      if (max && Number(x.price) > max) return false;
-      return true;
-    };
-    const sf = (a, b) => so === 'low_high' ? Number(a.price) - Number(b.price) : so === 'high_low' ? Number(b.price) - Number(a.price) : 0;
-    renderFiltered(f, sf);
-  }
-  function clearAdvancedSearchFn() {
-    ['searchSeller', 'searchProperty', 'searchLocation', 'q', 'minPrice', 'maxPrice'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('searchType').value = 'all'; document.getElementById('sortPrice').value = '';
-    loadAll();
-  }
-  function renderFiltered(f, sf) {
-    const fl = ALL_L.filter(x => f(x, x.type || 'hotel')).sort(sf);
-    const fc = ALL_C.filter(x => f(x, 'car')).sort(sf);
-    const cardTpl = (x, kind) => `
-      <div class="card">
-        <img src="${safeImgSrc(x.img_url)}" alt="${esc(x.title)}" onerror="this.onerror=null;this.src=DEFAULT_CARD_IMG;" />
-        <div class="card-body">
-          <div>
-            <span class="badge">${esc(kind)}</span>
-            <b>${esc(x.title)}</b>
-            <p style="font-size:13px;color:var(--muted)">${esc(x.place || '')}</p>
-            <p style="font-size:12px">Host: ${esc(x.seller_name || 'Troista Partner')}</p>
-            <div class="price">${convert(x.price)}</div>
-            ${commHTML(x.price, kind)}
-          </div>
-          <button type="button" class="btn-gold" style="width:100%" onclick="selectBook('${esc(x.title)}',${Number(x.price)},'${esc(kind)}','${esc(x.seller_email || '')}','${esc(x.id || x.listing_id || x.car_id || '')}','${kind === 'car' ? 'cars' : 'listings'}')">See Availability &amp; Book</button>
-        </div>
-      </div>`;
-    document.getElementById('hotelsGrid').innerHTML = fl.filter(x => (x.type || 'hotel') === 'hotel').map(x => cardTpl(x, 'hotel')).join('') || '<p>No hotels match this filter.</p>';
-    document.getElementById('housesGrid').innerHTML = fl.filter(x => (x.type || '') === 'house').map(x => cardTpl(x, 'house')).join('') || '<p>No houses match this filter.</p>';
-    document.getElementById('carsGridAlt').innerHTML = fc.map(x => cardTpl(x, 'car')).join('') || '<p>No cars match this filter.</p>';
-    renderMap(fl, fc);
-  }
-
-  function openTourAndFlight(title, price) {
-    selectBook(title, price, 'tour', '');
-    document.getElementById('flightsSection').scrollIntoView({ behavior: 'smooth' });
-  }
-  function selectBook(ti, pr, ty, se, listingId = '', listingTable = '') {
-    if (!getEmail() || !gaEnabled) { openAuthModal(); return; }
-    document.getElementById('bookTitle').value = ti;
-    document.getElementById('bookType').value = ty;
-    document.getElementById('bookPrice').value = pr;
-    document.getElementById('bookSeller').value = se || '';
-    document.getElementById('bookListingId').value = listingId || '';
-    document.getElementById('bookListingTable').value = listingTable || '';
-    document.getElementById('buyerDashboardWrap').style.display = 'block';
-    document.getElementById('bookTitle').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  // EDGE API, BOOKING & PAYMENTS
-  async function callEdge(action, payload) {
-    if (!supabase) throw new Error('Connect Supabase first.');
-    if (!EDGE_URL || EDGE_URL.includes('YOUR_')) throw new Error('Set EDGE_URL to your deployed marketplace-api URL.');
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) throw new Error('Please sign in again.');
-    const r = await fetch(EDGE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_ANON_KEY },
-      body: JSON.stringify({ action, ...payload })
-    });
-    const j = await r.json();
-    if (!r.ok || j.error) throw new Error(j.error || 'Edge Function error');
-    return j;
-  }
-
-  async function bookFn() {
-    const listingId = document.getElementById('bookListingId').value.trim();
-    const listingTable = document.getElementById('bookListingTable').value.trim();
-    if (!listingId || !listingTable) return alert('Select a listing from the marketplace first.');
-    try {
-      const result = await callEdge('create-booking', { listing_id: listingId, listing_type: listingTable, contract_accepted: true });
-      document.getElementById('payRef').value = result.booking.ref;
-      document.getElementById('payAmount').value = result.booking.total_price;
-      document.getElementById('ticketRef').value = result.booking.ref;
-      document.getElementById('bookMsg').innerHTML = `<span class="ok">Booking created: ${esc(result.booking.ref)}. Continue to payment below.</span>`;
-      loadBuyerDashboardFn();
-    } catch (e) { document.getElementById('bookMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
-  }
-
-  function toggleBankTransferInfo() {
-    const gw = document.getElementById('payGateway').value;
-    document.getElementById('bankTransferBox').style.display = gw === 'BANK_TRANSFER' ? 'block' : 'none';
-    if (ADMIN_PAYOUT.name) document.getElementById('adminBankDisplay').innerText = `${ADMIN_PAYOUT.bank} — ${ADMIN_PAYOUT.num} (${ADMIN_PAYOUT.name})`;
-  }
-
-  async function payFn() {
-    const em = getEmail(); if (!em || !gaEnabled) return openAuthModal();
-    const ref = document.getElementById('payRef').value.trim();
-    const amtNGN = Number(document.getElementById('payAmount').value);
-    const gw = document.getElementById('payGateway').value;
-    const cu = document.getElementById('payCurrency').value || 'NGN';
-    if (!ref || !amtNGN) return alert('Enter Booking Ref and Amount.');
-    const amt = cu === 'NGN' ? amtNGN : convTo(amtNGN, cu);
-
-    if (gw === 'PAYSTACK') {
-      if (!PAYSTACK_KEY || PAYSTACK_KEY.includes('YOUR_')) return alert('Paste your PAYSTACK_KEY at top of script.');
-      PaystackPop.setup({
-        key: PAYSTACK_KEY, email: em, amount: Math.round(amt * 100), currency: cu, ref: 'PSK-' + Date.now(),
-        metadata: { booking_ref: ref },
-        callback: async r => { await finalizePaymentRecord(ref, 'PAYSTACK', r.reference); }
-      }).openIframe();
-    } else if (gw === 'FLUTTERWAVE') {
-      if (!FLUTTER_KEY || FLUTTER_KEY.includes('YOUR_')) return alert('Paste your FLUTTER_KEY at top of script.');
-      FlutterwaveCheckout({
-        public_key: FLUTTER_KEY, tx_ref: 'FLW-' + Date.now(), amount: amt, currency: cu,
-        customer: { email: em, name: localStorage.getItem('troista_name') || em },
-        meta: [{ metaname: 'booking_ref', metavalue: ref }],
-        callback: async d => { await finalizePaymentRecord(ref, 'FLUTTERWAVE', d.transaction_id || d.tx_ref); }
-      });
-    } else if (gw === 'BANK_TRANSFER') {
-      const sess = document.getElementById('transferSessionId').value.trim();
-      if (!sess) return alert('Enter Bank Transfer Reference.');
-      document.getElementById('payMsg').innerHTML = '<span class="ok">Transfer reference submitted for verification.</span>';
-    } else if (gw === 'STRIPE') {
-      if (!STRIPE_LINK || STRIPE_LINK.includes('YOUR_')) return alert('Paste your STRIPE_LINK at top of script.');
-      window.open(STRIPE_LINK, '_blank', 'noopener');
-    }
-  }
-
-  async function finalizePaymentRecord(ref, gw, gwRef) {
-    try {
-      await callEdge('verify-payment', { booking_ref: ref, gateway: gw, provider_reference: String(gwRef) });
-      document.getElementById('payMsg').innerHTML = `<span class="ok">Payment verified for ${esc(ref)}!</span>`;
-      loadBuyerDashboardFn();
-    } catch (e) { document.getElementById('payMsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
-  }
-
-  async function placeBidFn() {
-    const em = getEmail(); if (!em || !supabase) return alert('Sign in first.');
-    const lid = document.getElementById('bidListingId').value.trim();
-    const bp = Number(document.getElementById('bidPrice').value);
-    const lp = Number(document.getElementById('bidListingPrice').value);
-    if (!lid || !bp || !lp || bp >= lp) return alert('Enter a valid offer lower than the listing price.');
-    const { data: prev } = await supabase.from('bids').select('*').eq('buyer_email', em).eq('listing_id', lid);
-    const n = (prev || []).length + 1;
-    await supabase.from('bids').insert([{ buyer_email: em, listing_id: lid, amount: bp, strike_count: n }]);
-    document.getElementById('bidMsg').innerHTML = n >= 3
-      ? '<span class="err">3/3 offers reached. Further downward offers paused.</span>'
-      : `<span class="ok">Offer ${n}/3 submitted.</span>`;
-  }
-
-  async function reportOverpriceFn() {
-    const em = getEmail(); if (!em || !supabase) return alert('Sign in first.');
-    const lid = document.getElementById('overListingId').value.trim();
-    const se = document.getElementById('overSellerEmail').value.trim().toLowerCase();
-    if (!lid || !se) return alert('Enter Listing ID and Seller Email.');
-    await supabase.from('overprice_reports').insert([{
-      report_id: 'SCN-' + Date.now(), listing_id: lid, listing_price: Number(document.getElementById('overListingPrice').value || 0),
-      seller_price: Number(document.getElementById('overSellerPrice').value || 0), seller_email: se, reporter_email: em,
-      reason: document.getElementById('scamReasonType').value, status: 'OPEN'
-    }]);
-    document.getElementById('overMsg').innerHTML = '<span class="ok">Report submitted for administrator review.</span>';
-  }
-
-  // DASHBOARD LOADERS & TICKETS
-  async function loadBuyerDashboardFn() {
-    const em = getEmail(); if (!em || !supabase) return;
-    const { data: bk } = await supabase.from('bookings').select('*').eq('buyer_email', em).order('created_at', { ascending: false });
-    const { data: pay } = await supabase.from('payments').select('*').eq('buyer_email', em).order('created_at', { ascending: false });
-    const { data: bids } = await supabase.from('bids').select('*').eq('buyer_email', em);
-    const { data: tk } = await supabase.from('tickets').select('*').eq('buyer_email', em);
-    const totalPaid = (pay || []).filter(p => p.status === 'SUCCESS').reduce((s, p) => s + Number(p.amount || 0), 0);
-    document.getElementById('buyerTotalBookings').innerText = (bk || []).length;
-    document.getElementById('buyerTotalPaid').innerText = '₦' + totalPaid.toLocaleString();
-    document.getElementById('buyerBidCount').innerText = `${(bids || []).length} / 3`;
-    document.getElementById('buyerDashBookings').innerHTML = (bk || []).map(b => `<p><b>${esc(b.ref)}</b> — ${esc(b.title)} • ₦${Number(b.total_price).toLocaleString()} • Status: <b>${esc(b.status)}</b></p>`).join('') || '<p>No bookings yet.</p>';
-    document.getElementById('buyerDashPayments').innerHTML = (pay || []).map(p => `<p>Receipt: <b>${esc(p.provider_reference || p.booking_ref)}</b> • ₦${Number(p.amount).toLocaleString()} • ${esc(p.status)}</p>`).join('') || '<p>No payment history yet.</p>';
-    document.getElementById('buyerDashTickets').innerHTML = (tk || []).map(t => `<p>E-Ticket: <b>${esc(t.ticket_type)}</b> • ${esc(t.passenger_name)} • PNR: <b>${esc(t.pnr)}</b></p>`).join('');
-  }
-
-  async function loadSellerDashboardFn() {
-    const em = getEmail(); if (!em || !supabase) return;
-    const { data: li } = await supabase.from('listings').select('*').eq('seller_email', em);
-    const { data: ca } = await supabase.from('cars').select('*').eq('seller_email', em);
-    const { data: sa } = await supabase.from('bookings').select('*').eq('seller_email', em).eq('payment_status', 'SUCCESS');
-    const gross = (sa || []).reduce((s, b) => s + Number(b.total_price || 0), 0);
-    const comm = (sa || []).reduce((s, b) => s + Number(b.commission_amount || 0), 0);
-    const net = (sa || []).reduce((s, b) => s + Number(b.seller_payout || 0), 0);
-    document.getElementById('sellerTotalListings').innerText = (li || []).length + (ca || []).length;
-    document.getElementById('sellerTotalSales').innerText = '₦' + gross.toLocaleString();
-    document.getElementById('sellerTotalCommission').innerText = '₦' + comm.toLocaleString();
-    document.getElementById('sellerTotalPayout').innerText = '₦' + net.toLocaleString();
-    document.getElementById('sellerDashSales').innerHTML = (sa || []).map(b => `<p><b>${esc(b.ref)}</b> — ${esc(b.title)} • Gross: ₦${Number(b.total_price).toLocaleString()} • Your 75%: <b>₦${Number(b.seller_payout).toLocaleString()}</b></p>`).join('') || '<p>No completed sales yet.</p>';
-  }
-
-  async function confirmDeliveryFn() {
-    const ref = document.getElementById('confirmRef').value.trim(); if (!ref) return alert('Enter Booking Ref.');
-    try { const r = await callEdge('confirm-delivery', { booking_ref: ref }); alert(r.message || 'Confirmed.'); loadBuyerDashboardFn(); }
-    catch (e) { alert(e.message); }
-  }
-  async function withdrawFn() {
-    const em = getEmail(); const amt = Number(document.getElementById('wdAmount').value);
-    if (!em || !amt || !supabase) return alert('Enter amount.');
-    await supabase.from('withdraw_requests').insert([{ withdraw_id: 'WD-' + Date.now(), seller_name: localStorage.getItem('troista_name') || em, seller_email: em, amount: amt, currency: 'NGN', status: 'PENDING' }]);
-    document.getElementById('wdMsg').innerHTML = `<span class="ok">Withdrawal request of ₦${amt.toLocaleString()} submitted.</span>`;
-  }
-  async function signContractFn(ty) {
-    const em = getEmail(); if (!em) return openAuthModal();
-    if (supabase) await supabase.from('contracts').upsert([{ user_email: em, contract_type: ty, signed: true, signed_at: new Date().toISOString() }], { onConflict: 'user_email,contract_type' });
-    document.getElementById('contractMsg').innerHTML = `<span class="ok">${esc(ty)} Contract Signed!</span>`;
-  }
-
-  async function searchFlightsReal() {
-    const f = document.getElementById('flightFrom').value;
-    const t = document.getElementById('flightTo').value;
-    const d = document.getElementById('flightDate').value;
-    const pa = Number(document.getElementById('flightPassengers').value || 1);
-    const c = document.getElementById('flightClass').value;
-    const box = document.getElementById('flightResults');
-    box.innerHTML = '<p>Searching live flights...</p>';
-    try {
-      const r = await callEdge('flight_search', { from: f, to: t, date: d, passengers: pa, cabin: c });
-      const offers = r.offers || [];
-      box.innerHTML = offers.slice(0, 12).map(x => {
-        const pr = Number(x.total_amount || 120);
-        const cu = x.total_currency || 'USD';
-        const ngn = cu === 'USD' ? Math.round(pr * 1500) : Math.round(pr);
-        return `<div class="card"><div class="card-body"><div><span class="badge">Flight • ${esc(c)}</span><b>${esc(f)} → ${esc(t)}</b><p style="font-size:13px">${esc(x.owner?.name || 'Airline')} • ${esc(d)}</p><div class="price">${esc(cu)} ${pr} (₦${ngn.toLocaleString()})</div></div><button type="button" class="btn-gold" onclick="selectBook('Flight ${esc(f)} to ${esc(t)}',${ngn},'flight','')">Book Flight</button></div></div>`;
-      }).join('') || '<p>No flights found for this route.</p>';
-    } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-  }
-
-  async function issueRealTicketFn() {
-    const ref = document.getElementById('ticketRef').value.trim();
-    const pa = document.getElementById('ticketPassenger').value.trim();
-    const ty = document.getElementById('ticketType').value;
-    if (!ref || !pa || !supabase) return alert('Enter Paid Booking Ref and Passenger Name.');
-    const { data: bk } = await supabase.from('bookings').select('*').eq('ref', ref).maybeSingle();
-    if (!bk || bk.payment_status !== 'SUCCESS') return document.getElementById('ticketMsg').innerHTML = '<span class="err">Booking must be PAID first.</span>';
-    const pnr = 'TRS' + Math.random().toString(36).substring(2, 8).toUpperCase();
-    await supabase.from('tickets').insert([{ booking_ref: ref, ticket_type: ty, passenger_name: pa, buyer_email: getEmail(), pnr }]);
-    document.getElementById('ticketMsg').innerHTML = `<span class="ok">E-Ticket Issued! PNR: ${pnr}</span>`;
-    document.getElementById('ticketResult').innerHTML = `<div style="border:2px dashed var(--navy);padding:12px;border-radius:10px;margin-top:8px"><b>TROISTA E-TICKET (${esc(ty)})</b><br>Passenger: ${esc(pa)}<br>Ref: ${esc(ref)} • PNR: <b>${pnr}</b><br><button type="button" class="btn" onclick="window.print()">Print Ticket</button></div>`;
-  }
-
-  // CHATROOM & 4 AI SPECIALISTS
-  async function loadChatFn() {
-    const ref = document.getElementById('chatRef').value.trim(); if (!ref || !supabase) return alert('Enter Booking Ref.');
-    const { data } = await supabase.from('chats').select('*').eq('ref', ref).order('created_at', { ascending: true });
-    document.getElementById('chatWin').innerHTML = (data || []).map(m => `<div class="msg ${m.from_email === getEmail() ? 'me' : ''}"><b>${esc(m.from_name)}:</b> ${esc(m.message)}</div>`).join('') || '<p style="color:var(--muted)">No messages yet.</p>';
-  }
-  async function sendChatFn() {
-    const ref = document.getElementById('chatRef').value.trim();
-    const msg = document.getElementById('chatMsg').value.trim();
-    const em = getEmail(); if (!em || !ref || !msg || !supabase) return alert('Enter Booking Ref and message.');
-    await supabase.from('chats').insert([{ ref, from_name: localStorage.getItem('troista_name') || em, from_email: em, message: msg }]);
-    document.getElementById('chatMsg').value = '';
-    loadChatFn();
-  }
-
-  async function askAiSpecialist(agent, inputId, outId) {
-    const q = (document.getElementById(inputId).value || '').trim();
-    const out = document.getElementById(outId);
-    if (!q) return;
-    out.textContent = 'Thinking...';
-    const names = { tunde: 'Tunde (IT & Security AI)', zainab: 'Zainab (Customer Care AI)', chidi: 'Chidi (Dispute AI)', amaka: 'Amaka (Booking & Concierge AI)' };
-    try {
-      const res = await callEdge('ai-support', { agent, message: q });
-      if (res.reply) { out.innerHTML = `<b>${names[agent]}:</b> ${esc(res.reply)}`; return; }
-    } catch {}
-    const ql = q.toLowerCase();
-    if (agent === 'tunde') {
-      if (ql.includes('legal') || ql.includes('fraud') || ql.includes('hack')) {
-        out.innerHTML = `<b>${names[agent]}:</b> Security/legal concern logged and escalated to the Admin Control Center.`;
-        if (supabase) await supabase.from('overprice_reports').insert([{ report_id: 'IT-' + Date.now(), listing_id: 'SYSTEM', seller_email: getEmail() || 'member', reporter_email: getEmail() || 'member', reason: 'TUNDE AI ESCALATION: ' + q, status: 'ESCALATED' }]);
-      } else {
-        out.innerHTML = `<b>${names[agent]}:</b> Use the 2FA QR generator under your account menu to unlock Seller/Admin tools, or paste a valid YouTube link to unlock photo uploads.`;
-      }
-    } else if (agent === 'zainab') {
-      out.innerHTML = `<b>${names[agent]}:</b> All payments are processed on-app via Paystack, Flutterwave, PayPal, Stripe, or Official Bank Transfer. Share your Booking Ref in chat if you need payment or refund review.`;
-    } else if (agent === 'chidi') {
-      out.innerHTML = `<b>${names[agent]}:</b> Sellers must honor their exact listed price and payout account name. Buyers may submit up to 3 downward offers per listing.`;
-    } else {
-      out.innerHTML = `<b>${names[agent]}:</b> Use the search bar or interactive map to filter Abuja, Lagos, Dubai, London, or Paris stays, cars, and tours—or search live flights above!`;
-    }
-  }
-
-  // ADMIN BRANDING, MODERATION & POLICY LINKS
-  async function saveBloggerBaseFn() {
-    if (getRole() !== 'admin') return alert('Admin only.');
-    const value = (document.getElementById('adminBloggerBase').value || '').trim().replace(/\/$/, '');
-    if (!/^https:\/\/[a-z0-9.-]+\.blogspot\.com$/i.test(value)) return document.getElementById('bloggerBaseMsg').textContent = 'Enter a valid HTTPS Blogspot URL.';
-    localStorage.setItem('troista_blogger_base', value);
-    if (supabase) await supabase.from('site_settings').upsert({ key: 'blogger_base_url', value, is_public: true, updated_at: new Date().toISOString() });
-    document.getElementById('bloggerBaseMsg').textContent = 'Blogspot URL saved!';
-  }
-
-  async function saveSiteLogoFn() {
-    if (getRole() !== 'admin') return alert('Admin only.');
-    const file = document.getElementById('adminLogoFile').files[0];
-    let logoUrl = document.getElementById('adminLogoUrl').value.trim();
-    if (file && supabase) {
-      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-      const path = `branding/logo-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('site-assets').upload(path, file, { upsert: true, contentType: file.type });
-      if (error) return document.getElementById('adminLogoMsg').textContent = error.message;
-      logoUrl = supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl;
-    }
-    if (!logoUrl) return alert('Choose a logo file or paste an HTTPS URL.');
-    localStorage.setItem('troista_custom_logo', logoUrl);
-    document.querySelectorAll('.brand img').forEach(img => img.src = logoUrl);
-    document.getElementById('adminLogoPreview').src = logoUrl;
-    if (supabase) await supabase.from('site_settings').upsert({ key: 'site_logo_url', value: logoUrl, is_public: true, updated_at: new Date().toISOString() });
-    document.getElementById('adminLogoMsg').textContent = 'Website logo updated!';
-  }
-
-  function saveAdminPayoutFn() {
-    ADMIN_PAYOUT = {
-      name: document.getElementById('adminAccountName').value.trim(),
-      num: document.getElementById('adminAccountNumber').value.trim(),
-      bank: document.getElementById('adminBankName').value,
-      sub: document.getElementById('adminPaystackSubaccount').value.trim()
-    };
-    localStorage.setItem('troista_admin_payout', JSON.stringify(ADMIN_PAYOUT));
-    document.getElementById('adminPayoutMsg').innerHTML = '<span class="ok">Receiving account saved!</span>';
-  }
-
-  async function loadAdminFn() {
-    if (getRole() !== 'admin' || !supabase) return;
-    const { data: users } = await supabase.from('users').select('*');
-    const { data: bks } = await supabase.from('bookings').select('*').order('created_at', { ascending: false }).limit(40);
-    const { data: ov } = await supabase.from('overprice_reports').select('*').order('created_at', { ascending: false }).limit(30);
-    document.getElementById('statSignedUsers').innerText = (users || []).length;
-    const totalComm = (bks || []).filter(x => x.payment_status === 'SUCCESS').reduce((s, x) => s + Number(x.commission_amount || 0), 0);
-    document.getElementById('adminCommissionTotal').innerHTML = `Total 25% Admin Commission: ₦${totalComm.toLocaleString()}`;
-    document.getElementById('adminData').innerHTML = (bks || []).map(x => `<p><b>${esc(x.ref)}</b> • ${esc(x.title)} • ₦${Number(x.total_price).toLocaleString()} • ${esc(x.status)}</p>`).join('') || '<p>No bookings yet.</p>';
-    document.getElementById('adminOverprice').innerHTML = (ov || []).map(o => `<p>Seller: <b>${esc(o.seller_email)}</b> • ${esc(o.reason)} • ${esc(o.status)}</p>`).join('') || '<p>No reports.</p>';
-  }
-
-  async function loadKycAdminFn() {
-    if (getRole() !== 'admin' || !supabase) return;
-    const { data } = await supabase.from('kyc').select('*').order('created_at', { ascending: false }).limit(40);
-    document.getElementById('kycAdminList').innerHTML = (data || []).map(d => `<p><b>${esc(d.user_email)}</b> • ${esc(d.full_name)} • Status: <b>${esc(d.status)}</b> <button type="button" onclick="approveKycFn('${esc(d.id)}','approved')">Approve</button> <button type="button" onclick="approveKycFn('${esc(d.id)}','rejected')">Reject</button></p>`).join('') || '<p>No pending reviews.</p>';
-  }
-  async function approveKycFn(id, st) {
-    try { await callEdge('admin-kyc-review', { kyc_id: id, status: st }); loadKycAdminFn(); } catch (e) { alert(e.message); }
-  }
-  async function blockFn() {
-    const e = document.getElementById('blockEmail').value.trim().toLowerCase(); if (!e) return;
-    try { await callEdge('admin-block-account', { email: e, reason: 'Suspended by administrator' }); alert('Account suspended.'); } catch (err) { alert(err.message); }
-  }
-  async function removeSellerFn() {
-    const e = document.getElementById('removeSellerEmail').value.trim().toLowerCase(); if (!e) return;
-    try { await callEdge('admin-block-account', { email: e, reason: 'Seller removed by administrator' }); alert('Seller suspended.'); } catch (err) { alert(err.message); }
-  }
-
-  async function subscribeFreeMailFn() {
-    const nm = document.getElementById('subName').value.trim() || 'Traveler';
-    const em = document.getElementById('subEmail').value.trim().toLowerCase();
-    const interest = document.getElementById('subInterest').value;
-    if (!em || !em.includes('@')) return alert('Enter a valid email.');
-    if (supabase) await supabase.from('newsletter_subscribers').insert([{ name: nm, email: em, interest }]);
-    document.getElementById('subMsg').innerHTML = `<span style="color:var(--gold-bright);font-weight:700">Subscribed! Alerts will be sent to ${esc(em)}.</span>`;
-    document.getElementById('subEmail').value = '';
-  }
-
-  async function submitTestimonyPro() {
-    const nm = document.getElementById('testiName').value.trim();
-    const ro = document.getElementById('testiRole').value.trim() || 'Traveler';
-    const tx = document.getElementById('testiText').value.trim();
-    if (!nm || !tx) return alert('Enter your Name and Testimony.');
-    document.getElementById('testimoniesGrid').insertAdjacentHTML('afterbegin', `<div class="card"><div class="card-body"><div><span class="badge">${esc(ro)}</span><b>${esc(nm)}</b><p style="font-size:13px">"${esc(tx)}"</p></div></div></div>`);
-    if (supabase) await supabase.from('chats').insert([{ ref: 'TESTIMONY', from_name: nm, from_email: getEmail() || 'guest@troistatravel.com', message: `[${ro}] ${tx}` }]);
-    document.getElementById('testiMsg').innerHTML = '<span class="ok">Thank you! Your testimony has been published.</span>';
-  }
-
-  function getBloggerBase() { return (localStorage.getItem('troista_blogger_base') || BLOGGER_BASE).replace(/\/$/, ''); }
-  function bloggerUrlFor(k) {
-    const m = {
-      about: 'about', stays: 'stays-and-hotels', houses: 'houses-for-rent-and-sale',
-      flights: 'flight-booking', cars: 'car-rentals-and-sales', tours: 'fun-tours',
-      map: 'destinations-map', faq: 'frequently-asked-questions',
-      terms: 'terms-and-conditions', disclaimer: 'disclaimer', privacy: 'privacy-policy',
-      payment: 'payment-agreement', refund: 'refund-policy', cancellation: 'cancellation-policy',
-      cookie: 'cookie-policy', escrow: 'escrow-hold-policy', kyc: 'kyc-aml-policy',
-      seller: 'seller-agreement', buyer: 'buyer-agreement', testimonies: 'testimonies'
-    };
-    return `${getBloggerBase()}/p/${m[k] || 'about'}.html`;
-  }
-  function openBloggerPage(k) {
-    const base = getBloggerBase();
-    if (!base || base.includes('YOUR-BLOGSPOT-BLOG')) {
-      alert('Paste your Blogspot URL in BLOGGER_BASE (or in Admin Settings) to open your blog page.');
-      return false;
-    }
-    window.open(bloggerUrlFor(k), '_blank', 'noopener');
-    return false;
-  }
-
-  const POLICIES = {
-    about: 'ABOUT TROISTA TRAVEL\nTroista Travel (CAC RC 1234567) is a travel, real estate, and mobility marketplace headquartered in Kuje, Abuja, Nigeria. Contact: support@travelbooking.com | +234 800 000 0000.',
-    terms: 'TERMS & CONDITIONS\nBy creating an account or booking on Troista Travel, Buyers and Sellers agree to transact exclusively on-app, honor listed prices, and abide by our marketplace rules.',
-    privacy: 'PRIVACY POLICY\nTroista Travel collects account, contact, and transaction details strictly to process bookings, prevent fraud, and provide customer support.',
-    refund: 'REFUND POLICY\nEligible cancellations prior to service fulfillment or verified non-delivery claims are reviewed under our published refund guidelines.',
-    cancellation: 'CANCELLATION POLICY\nUnpaid bookings cancel with zero fees. Paid bookings follow the specific property, vehicle, airline, or tour provider cancellation terms.',
-    cookie: 'COOKIE POLICY\nEssential browser storage is used to maintain your session, currency, and language preferences.',
-    escrow: 'ESCROW & SETTLEMENT POLICY\nFor Hotels, Houses, and Cars, a 25% platform commission applies to completed transactions, with 75% allocated to the seller upon delivery confirmation.',
-    kyc: 'ONBOARDING & COMPLIANCE POLICY\nSellers complete standard onboarding review, ownership authorization checks, and payout account name matching prior to publishing listings.',
-    seller: 'SELLER AGREEMENT\nSellers warrant lawful authority to list properties or vehicles, accept the 25% platform commission, and commit to fixed listed pricing.',
-    buyer: 'BUYER AGREEMENT\nBuyers agree to pay listed prices through official checkout channels and confirm service completion accurately.',
-    disclaimer: 'DISCLAIMER\nTroista Travel operates as an online booking marketplace in Kuje, Abuja, Nigeria. Always keep all communications and payments inside the official platform.'
-  };
-
-  function openPolicy(k) {
-    const base = getBloggerBase();
-    const blogLink = (!base || base.includes('YOUR-BLOGSPOT-BLOG'))
-      ? '<span style="font-size:12px;color:var(--muted)">(Add your Blogspot URL in BLOGGER_BASE to link directly to your external policy page)</span>'
-      : `<a href="${bloggerUrlFor(k)}" target="_blank" rel="noopener">Open Full Page on Blogspot ↗</a>`;
-    document.getElementById('policyViewer').innerHTML = `<h3 style="margin-top:0">${esc(k.toUpperCase())}</h3><p>${esc(POLICIES[k] || POLICIES.terms).replace(/\n/g, '<br><br>')}</p>${blogLink}`;
-    document.getElementById('policyModal').style.display = 'flex';
-    return false;
-  }
-
-  function saveGoogleAnalyticsFn() {
-    const id = document.getElementById('gaMeasurementId').value.trim();
-    if (!id) return;
-    localStorage.setItem('troista_ga_id', id);
-    alert('Google Analytics ID saved: ' + id);
-  }
-
-  window.addEventListener('load', function () {
-    document.getElementById('email').value = localStorage.getItem('troista_email') || '';
-    document.getElementById('name').value = localStorage.getItem('troista_name') || '';
-    const savedLang = localStorage.getItem('troista_lang');
-    if (savedLang) { document.getElementById('langSelect').value = savedLang; changeLanguage(); }
-    const savedLogo = localStorage.getItem('troista_custom_logo');
-    if (savedLogo) {
-      document.querySelectorAll('.brand img').forEach(img => img.src = savedLogo);
-      const lp = document.getElementById('adminLogoPreview'); if (lp) lp.src = savedLogo;
-    }
-    updateVisibility();
-    checkGoogleSessionFn();
-    loadAll();
-    initMap();
-  });
-</script>
-</body>
-</html>
