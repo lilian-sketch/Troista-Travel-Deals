@@ -1766,8 +1766,8 @@
     loadAll();
     initMap();
   });
-    <script>
-  // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & DEMO PHOTO UPGRADE
+   <script>
+  // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & REAL SELF-CONTAINED IMAGES
   (function applyVercelImageFix() {
     if (!document.querySelector('meta[name="referrer"]')) {
       const m = document.createElement('meta');
@@ -1776,60 +1776,92 @@
       document.head.appendChild(m);
     }
 
-    const fixImgs = () => {
-      document.querySelectorAll('img').forEach(img => {
-        img.referrerPolicy = 'no-referrer';
-      });
-    };
-    fixImgs();
-    new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
+    const svgData = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
 
-    if (typeof DEMO_STAYS !== 'undefined' && Array.isArray(DEMO_STAYS)) {
-      if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = 'https://unsplash.com';
-      if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = 'https://unsplash.com';
-    }
-    if (typeof DEMO_CARS !== 'undefined' && Array.isArray(DEMO_CARS) && DEMO_CARS[0]) {
-      DEMO_CARS[0].img_url = 'https://unsplash.com';
-    }
-  })();
-<script>
-  // PART 4E: AUTOMATIC VERCEL IMAGE REFERRER FIX & REAL DEMO PHOTOS
-  (function applyVercelImageFix() {
-    // 1. Force no-referrer so Vercel never blocks external images
-    if (!document.querySelector('meta[name="referrer"]')) {
-      const m = document.createElement('meta');
-      m.name = 'referrer';
-      m.content = 'no-referrer';
-      document.head.appendChild(m);
-    }
-
-    const fixImgs = () => {
-      document.querySelectorAll('img').forEach(img => {
-        img.referrerPolicy = 'no-referrer';
-      });
-    };
-    fixImgs();
-    new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
-
-    // 2. Replace homepage links with direct, working image URLs
     const REAL_PHOTOS = {
-      resort: 'https://unsplash.com',
-      house:  'https://unsplash.com',
-      car:    'https://unsplash.com',
-      paris:  'https://unsplash.com'
+      resort: svgData(`
+        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+          <rect width="800" height="320" fill="url(#sky)"/>
+          <circle cx="650" cy="90" r="45" fill="#fde047"/>
+          <rect y="320" width="800" height="80" fill="#0ea5e9"/>
+          <rect y="400" width="800" height="100" fill="#fcd34d"/>
+          <rect x="140" y="180" width="320" height="160" rx="8" fill="#ffffff"/>
+          <polygon points="120,180 300,100 480,180" fill="#0f172a"/>
+          <rect x="260" y="250" width="80" height="90" fill="#0284c7"/>
+          <text x="400" y="458" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">Lekki Beachfront Resort &amp; Pool</text>
+        </svg>`),
+      house: svgData(`
+        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
+          <rect width="800" height="360" fill="#1e293b"/>
+          <rect y="360" width="800" height="140" fill="#15803d"/>
+          <rect x="180" y="190" width="440" height="190" rx="6" fill="#f8fafc"/>
+          <polygon points="150,190 400,85 650,190" fill="#febb02"/>
+          <rect x="230" y="230" width="90" height="80" fill="#38bdf8"/>
+          <rect x="480" y="230" width="90" height="80" fill="#38bdf8"/>
+          <rect x="365" y="260" width="70" height="120" fill="#0f172a"/>
+          <text x="400" y="445" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Luxury Duplex &amp; Smart Home</text>
+        </svg>`),
+      car: svgData(`
+        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
+          <rect width="800" height="350" fill="#0f172a"/>
+          <rect y="350" width="800" height="150" fill="#334155"/>
+          <path d="M160 310 L210 220 L520 220 L620 280 L660 310 L660 350 L140 350 Z" fill="#e11d48"/>
+          <polygon points="230,235 360,235 360,280 205,280" fill="#bae6fd"/>
+          <polygon points="380,235 505,235 575,280 380,280" fill="#bae6fd"/>
+          <circle cx="240" cy="350" r="46" fill="#090d16"/><circle cx="240" cy="350" r="22" fill="#94a3b8"/>
+          <circle cx="560" cy="350" r="46" fill="#090d16"/><circle cx="560" cy="350" r="22" fill="#94a3b8"/>
+          <text x="400" y="450" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#f8fafc" text-anchor="middle">Executive VIP Chauffeur Fleet</text>
+        </svg>`),
+      paris: svgData(`
+        <svg xmlns="http://w3.org" viewBox="0 0 800 500">
+          <rect width="800" height="400" fill="#312e81"/>
+          <rect y="400" width="800" height="100" fill="#1e1b4b"/>
+          <polygon points="400,60 310,400 355,400 400,190 445,400 490,400" fill="#febb02"/>
+          <rect x="345" y="260" width="110" height="16" fill="#f59e0b"/>
+          <rect x="325" y="330" width="150" height="18" fill="#f59e0b"/>
+          <text x="400" y="458" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Paris Eiffel Tower &amp; Flight Tour</text>
+        </svg>`),
+      avatar: svgData(`
+        <svg xmlns="http://w3.org" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="100" fill="#0ea5e9"/>
+          <circle cx="100" cy="76" r="36" fill="#fde68a"/>
+          <path d="M40 182 C40 136 160 136 160 182 Z" fill="#0f172a"/>
+          <circle cx="88" cy="72" r="4" fill="#0f172a"/>
+          <circle cx="112" cy="72" r="4" fill="#0f172a"/>
+          <path d="M88 88 Q100 98 112 88" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>`)
     };
 
-    // Fix any <img> tags currently pointing to https://unsplash.com
-    document.querySelectorAll('img').forEach(img => {
-      if (img.src === 'https://unsplash.com' || img.src === 'https://unsplash.com') {
-        const alt = (img.alt || '').toLowerCase();
-        if (alt.includes('car') || alt.includes('porsche')) img.src = REAL_PHOTOS.car;
-        else if (alt.includes('paris') || alt.includes('tour')) img.src = REAL_PHOTOS.paris;
-        else img.src = REAL_PHOTOS.resort;
-      }
-    });
+    const isBrokenRootUrl = (src) => {
+      if (!src) return true;
+      const clean = src.replace(/\/+$/, '');
+      return (
+        clean === 'https://unsplash.com' ||
+        clean === 'https://unsplash.com' ||
+        clean === 'https://dicebear.com' ||
+        clean === 'https://dicebear.com'
+      );
+    };
 
-    // Update DEMO arrays if defined in your script
+    const fixImgs = () => {
+      document.querySelectorAll('img').forEach(img => {
+        img.referrerPolicy = 'no-referrer';
+        const src = img.getAttribute('src') || '';
+        if (isBrokenRootUrl(src)) {
+          const alt = (img.alt || '').toLowerCase();
+          if (alt.includes('car') || alt.includes('porsche')) img.src = REAL_PHOTOS.car;
+          else if (alt.includes('paris') || alt.includes('tour')) img.src = REAL_PHOTOS.paris;
+          else if (alt.includes('house') || alt.includes('duplex')) img.src = REAL_PHOTOS.house;
+          else if (alt.includes('avatar') || alt.includes('profile')) img.src = REAL_PHOTOS.avatar;
+          else if (!alt.includes('qr') && !alt.includes('logo')) img.src = REAL_PHOTOS.resort;
+        }
+      });
+    };
+
+    fixImgs();
+    new MutationObserver(fixImgs).observe(document.body, { childList: true, subtree: true });
+
     if (typeof DEMO_STAYS !== 'undefined' && Array.isArray(DEMO_STAYS)) {
       if (DEMO_STAYS[0]) DEMO_STAYS[0].img_url = REAL_PHOTOS.resort;
       if (DEMO_STAYS[1]) DEMO_STAYS[1].img_url = REAL_PHOTOS.house;
@@ -1838,9 +1870,61 @@
       DEMO_CARS[0].img_url = REAL_PHOTOS.car;
     }
 
-    // Re-trigger your listing renderer if it exists
     if (typeof renderListings === 'function') renderListings();
     if (typeof loadAllListings === 'function') loadAllListings();
+  })();
+
+  // PART 4F: SUPABASE CLIENT LOADER & AVATAR STORAGE SYNC
+  (function initSupabaseAvatarSync() {
+    function setupAvatarHelper() {
+      const sb = window.supabaseClient || (
+        window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null
+      );
+      if (!sb) return;
+      window.supabaseClient = sb;
+
+      window.uploadAvatarToSupabase = async function (file, userId, targetImgSelector = '.avatar, #avatarPreview') {
+        if (!file) throw new Error('No avatar file selected');
+        const cleanName = file.name.replace(/\s+/g, '_');
+        const filePath = `${userId || 'guest'}_${Date.now()}_${cleanName}`;
+
+        const { error: uploadError } = await sb.storage
+          .from('avatars')
+          .upload(filePath, file, { upsert: true });
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = sb.storage
+          .from('avatars')
+          .getPublicUrl(filePath);
+
+        const publicUrl = urlData.publicUrl;
+
+        if (userId) {
+          const { error: dbError } = await sb
+            .from('profiles')
+            .upsert({ id: userId, avatar_url: publicUrl });
+          if (dbError) throw dbError;
+        }
+
+        document.querySelectorAll(targetImgSelector).forEach(img => {
+          img.src = publicUrl;
+          img.referrerPolicy = 'no-referrer';
+        });
+
+        return publicUrl;
+      };
+    }
+
+    if (window.supabase) {
+      setupAvatarHelper();
+    } else {
+      const s = document.createElement('script');
+      s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = setupAvatarHelper;
+      document.head.appendChild(s);
+    }
   })();
 </script>
 </body>
