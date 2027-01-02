@@ -613,3 +613,213 @@
         </div>
       </div>
     </div>
+    <!-- ========================================================= -->
+    <!-- 3. ADMIN CONTROL CENTER (HIDDEN FROM ALL NON-ADMINS)      -->
+    <!-- ========================================================= -->
+    <div class="auth-gated role-admin" id="adminDashboardWrap">
+      <div class="box" id="admin" style="border:3px solid var(--navy);border-top:6px solid var(--gold-bright)">
+        <h2>Admin Control Center (Restricted — Admin Only)</h2>
+        <div class="tabs">
+          <button type="button" class="btn-gold" onclick="loadAdminFn()">Load Platform Data</button>
+          <button type="button" class="btn" onclick="adminPreviewRole('buyer')">Inspect Buyer Dashboard</button>
+          <button type="button" class="btn" onclick="adminPreviewRole('seller')">Inspect Seller Dashboard</button>
+        </div>
+
+        <!-- NO-CODE LOGO & BLOGSPOT URL SETTINGS -->
+        <div class="box" style="background:var(--ash)">
+          <h3>Website Branding &amp; Blogspot URL (No Code Needed)</h3>
+          <label for="adminBloggerBase"><b>Official Blogspot Address</b></label>
+          <input id="adminBloggerBase" type="url" placeholder="https://blogspot.com" />
+          <button type="button" class="btn" onclick="saveBloggerBaseFn()">Save Blogspot Address</button>
+          <p id="bloggerBaseMsg"></p>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px">
+            <img id="adminLogoPreview" style="width:82px;height:82px;object-fit:contain;border:1px solid var(--ash-border);border-radius:12px;padding:7px;background:#fff" alt="Logo preview" />
+            <div style="flex:1;min-width:220px">
+              <input id="adminLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+              <input id="adminLogoUrl" type="url" placeholder="Or paste your hosted logo image URL" />
+              <button type="button" class="btn-gold" onclick="saveSiteLogoFn()">Save Website Logo</button>
+              <p id="adminLogoMsg"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS & RECEIVING ACCOUNTS -->
+        <div class="box" style="background:var(--ash)">
+          <h3>Analytics &amp; Receiving Accounts</h3>
+          <div class="grid" style="margin-bottom:10px">
+            <div class="stat-card"><b>Total Page Visits</b><p id="statTotalVisits">1</p></div>
+            <div class="stat-card"><b>Signed-In Members</b><p id="statSignedUsers">0</p></div>
+          </div>
+          <div class="flex">
+            <input id="gaMeasurementId" placeholder="Google Analytics ID (G-XXXXXXXXXX)" />
+            <button type="button" class="btn-gold" onclick="saveGoogleAnalyticsFn()">Save Analytics ID</button>
+          </div>
+          <div class="flex" style="margin-top:10px">
+            <input id="adminAccountName" placeholder="Account Name (TROISTA TRAVEL)" />
+            <input id="adminAccountNumber" placeholder="Settlement Account Number" />
+            <select id="adminBankName">
+              <option value="FirstBank Nigeria">FirstBank Nigeria</option>
+              <option value="OPay Digital Bank">OPay Digital Bank</option>
+              <option value="Paystack Settlement">Paystack Settlement</option>
+              <option value="Flutterwave Settlement">Flutterwave Settlement</option>
+            </select>
+            <input id="adminPaystackSubaccount" placeholder="Subaccount / Merchant ID" />
+          </div>
+          <button type="button" class="btn btn-ok" onclick="saveAdminPayoutFn()">Save Receiving Accounts</button>
+          <p id="adminPayoutMsg"></p>
+        </div>
+
+        <!-- MODERATION & APPROVALS -->
+        <div id="adminCommissionTotal" style="background:#fff8e1;padding:12px;border-radius:10px;font-weight:800;margin:10px 0"></div>
+        <h3>All Bookings</h3>
+        <div id="adminData"></div>
+        <h3>Seller Onboarding Approvals</h3>
+        <button type="button" class="btn" onclick="loadKycAdminFn()">Load Pending Seller Reviews</button>
+        <div id="kycAdminList"></div>
+        <h3>Dispute &amp; Price Reports</h3>
+        <div id="adminOverprice"></div>
+        <div class="flex" style="margin-top:10px">
+          <input id="blockEmail" placeholder="User Email to Suspend" />
+          <button type="button" class="btn btn-danger" onclick="blockFn()">Suspend Account</button>
+          <input id="removeSellerEmail" placeholder="Seller Email to Remove" />
+          <button type="button" class="btn btn-danger" onclick="removeSellerFn()">Suspend Seller</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. MEMBER CHATROOM & 4 AI SUPPORT SPECIALISTS             -->
+    <!-- ========================================================= -->
+    <div class="box auth-gated role-member" id="chatAndBotsSection">
+      <h2>Buyer–Seller Messages &amp; 4 AI Support Specialists</h2>
+      <div class="flex">
+        <div>
+          <h3>Transaction Chatroom</h3>
+          <input id="chatRef" placeholder="Enter Booking Ref (e.g., TT-1234)" />
+          <div class="chatwin" id="chatWin"><p style="color:var(--muted)">Enter a Booking Ref and click Load Chat.</p></div>
+          <input id="chatMsg" placeholder="Write message to buyer/seller..." />
+          <div class="flex">
+            <button type="button" class="btn" onclick="sendChatFn()">Send Message</button>
+            <button type="button" class="btn-gold" onclick="loadChatFn()">Load Chat</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Troista 24/7 AI Support Team</h3>
+          <label style="font-size:12px;font-weight:700">1. Tunde — IT, 2FA &amp; Security AI:</label>
+          <div class="flex">
+            <input id="itBotQ" placeholder="Ask Tunde about 2FA, video upload, or security..." />
+            <button type="button" class="btn" style="width:auto" onclick="askAiSpecialist('tunde','itBotQ','itBotAns')">Ask Tunde</button>
+          </div>
+          <p id="itBotAns" style="font-size:13px;background:var(--ash);padding:8px;border-radius:8px"></p>
+
+          <label style="font-size:12px;font-weight:700">2. Zainab — Customer Care AI (Payments &amp; Refunds):</label>
+          <div class="flex">
+            <input id="supportBotQ" placeholder="Ask Zainab about payments, transfers, or refunds..." />
+            <button type="button" class="btn-gold" style="width:auto" onclick="askAiSpecialist('zainab','supportBotQ','supportBotAns')">Ask Zainab</button>
+          </div>
+          <p id="supportBotAns" style="font-size:13px;background:var(--ash);padding:8px;border-radius:8px"></p>
+
+          <label style="font-size:12px;font-weight:700">3. Chidi — Dispute Resolution AI (Pricing &amp; Bids):</label>
+          <div class="flex">
+            <input id="disputeBotQ" placeholder="Ask Chidi about price changes, bids, or disputes..." />
+            <button type="button" class="btn btn-danger" style="width:auto" onclick="askAiSpecialist('chidi','disputeBotQ','disputeBotAns')">Ask Chidi</button>
+          </div>
+          <p id="disputeBotAns" style="font-size:13px;background:#fff5f5;padding:8px;border-radius:8px"></p>
+
+          <label style="font-size:12px;font-weight:700">4. Amaka — Booking &amp; Concierge AI (Trips &amp; Stays):</label>
+          <div class="flex">
+            <input id="conciergeBotQ" placeholder="Ask Amaka for stay, car, flight, or tour help..." />
+            <button type="button" class="btn btn-ok" style="width:auto" onclick="askAiSpecialist('amaka','conciergeBotQ','conciergeBotAns')">Ask Amaka</button>
+          </div>
+          <p id="conciergeBotAns" style="font-size:13px;background:#e8f5e9;padding:8px;border-radius:8px"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PUBLIC NEWSLETTER, TESTIMONIES, SAFE FAQ & ABOUT US       -->
+    <!-- ========================================================= -->
+    <div class="box" id="newsletterSection" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:var(--white);border:2px solid var(--gold-bright)">
+      <h2 style="color:var(--gold-bright);border-bottom-color:rgba(255,255,255,0.15)">Save Time, Save Money! Get Free Travel Deals &amp; Flight Alerts</h2>
+      <div class="flex">
+        <input id="subName" placeholder="Your Full Name" />
+        <input id="subEmail" type="email" placeholder="Your Email Address" />
+        <select id="subInterest">
+          <option value="ALL">All Deals (Flights, Tours, Stays &amp; Cars)</option>
+          <option value="FLIGHTS">Cheap Flight Alerts Only</option>
+          <option value="TOURS">Fun Places &amp; Holiday Tours</option>
+          <option value="PROPERTIES">Houses &amp; Cars Deals</option>
+        </select>
+        <button type="button" class="btn-gold" style="width:auto" onclick="subscribeFreeMailFn()">Subscribe Free</button>
+      </div>
+      <p id="subMsg" style="font-size:13px;margin-bottom:0"></p>
+    </div>
+
+    <div class="section" id="testimoniesSection">
+      <h2>⭐ Verified Traveler &amp; Buyer Testimonies</h2>
+      <div class="grid" id="testimoniesGrid" style="margin-bottom:14px">
+        <div class="card"><div class="card-body"><div><span class="badge">Flight &amp; Tour Traveler</span><b>Amina Yusuf — Abuja</b><p style="font-size:13px">"Booked my Abuja to London flight and airport pickup on Troista Travel. Smooth checkout and prompt support!"</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">House Renter</span><b>Chukwuma Okafor — Lagos</b><p style="font-size:13px">"Watching the property walkthrough video before booking gave me great peace of mind until check-in."</p></div></div></div>
+        <div class="card"><div class="card-body"><div><span class="badge">Car Hire Guest</span><b>Ibrahim Musa — Kano</b><p style="font-size:13px">"Clear pricing with zero surprise fees. Everything matched the listing description."</p></div></div></div>
+      </div>
+      <div class="flex">
+        <input id="testiName" placeholder="Your Name & City (e.g., Grace — Abuja)" />
+        <input id="testiRole" placeholder="What did you book? (e.g., Flight, Hotel, House, Car)" />
+        <input id="testiText" placeholder="Write your honest experience..." />
+        <button type="button" class="btn-gold" style="width:auto" onclick="submitTestimonyPro()">Submit Testimony</button>
+      </div>
+      <p id="testiMsg"></p>
+      <button type="button" class="btn" style="width:auto" onclick="openBloggerPage('testimonies')">View Full Testimonies on Blogspot</button>
+    </div>
+
+    <div class="section" id="faqSection">
+      <h2>❓ Frequently Asked Questions (FAQ)</h2>
+      <details class="faq-item" open>
+        <summary>1. How do payments work on Troista Travel?</summary>
+        <p>Buyers pay the listed price directly on-app via Paystack, Flutterwave, PayPal, Stripe, or Official Bank Transfer. Always keep all bookings and payments inside the Troista Travel platform.</p>
+      </details>
+      <details class="faq-item">
+        <summary>2. How can I list my hotel, house, car, or tour package?</summary>
+        <p>Click "Sign In / List Property" in the top header, choose a Seller account, accept the seller onboarding terms, and follow the listing steps inside your Seller Dashboard.</p>
+      </details>
+      <details class="faq-item">
+        <summary>3. What if a host or seller asks for extra money outside the app?</summary>
+        <p>Never pay outside the official Troista Travel checkout. You can report any price discrepancy or off-app payment request directly from your Buyer Dashboard.</p>
+      </details>
+      <details class="faq-item">
+        <summary>4. How many downward price offers can a buyer submit?</summary>
+        <p>Buyers may submit up to 3 downward offers on a listing. Repeated downward bidding beyond the limit pauses bidding privileges.</p>
+      </details>
+      <details class="faq-item">
+        <summary>5. Can I book flights or tours without listing property?</summary>
+        <p>Yes. Choose either a Buyer account or a Flight &amp; Tours account when creating your profile to search flights, book tours, and manage your trips.</p>
+      </details>
+    </div>
+
+    <div class="section" id="aboutSection">
+      <h2>About Troista Travel</h2>
+      <p><b>Troista Travel</b> (CAC RC 1234567) is a travel, real estate, and mobility marketplace headquartered in <b>Kuje, Abuja, Nigeria</b>, connecting property hosts, car fleet partners, airlines, and tour curators directly with travelers.</p>
+      <p><b>Head Office:</b> Kuje, Abuja, FCT, Nigeria • <b>Email:</b> support@travelbooking.com • <b>Phone:</b> +234 800 000 0000</p>
+      <button type="button" class="btn-gold" style="width:auto" onclick="openBloggerPage('about')">Read Full About Us on Blogspot</button>
+    </div>
+  </div>
+
+  <!-- FOOTER WITH ALL CLICKABLE POLICY LINKS -->
+  <footer class="site-footer">
+    <b>© 2027 Troista Travel. All Rights Reserved.</b><br />
+    Kuje, Abuja, Nigeria • CAC RC 1234567 • Support: <a href="mailto:support@travelbooking.com">support@travelbooking.com</a> | +234 800 000 0000
+    <div class="footer-policies" aria-label="Legal and Policy Links">
+      <a href="#" onclick="return openPolicy('about')">About Us</a>
+      <a href="#" onclick="return openPolicy('terms')">Terms &amp; Conditions</a>
+      <a href="#" onclick="return openPolicy('privacy')">Privacy Policy</a>
+      <a href="#" onclick="return openPolicy('refund')">Refund Policy</a>
+      <a href="#" onclick="return openPolicy('cancellation')">Cancellation Policy</a>
+      <a href="#" onclick="return openPolicy('cookie')">Cookie Policy</a>
+      <a href="#" onclick="return openPolicy('escrow')">Escrow &amp; Settlement Policy</a>
+      <a href="#" onclick="return openPolicy('kyc')">Onboarding &amp; Compliance Policy</a>
+      <a href="#" onclick="return openPolicy('seller')">Seller Agreement</a>
+      <a href="#" onclick="return openPolicy('buyer')">Buyer Agreement</a>
+      <a href="#" onclick="return openPolicy('disclaimer')">Disclaimer</a>
+    </div>
+  </footer>
